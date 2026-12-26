@@ -4,7 +4,10 @@ namespace Tests\Feature\Admin;
 
 use App\Models\AuditLog;
 use App\Models\Order;
+use App\Models\Customer;
+use App\Models\WalletTransaction;
 use App\Services\Orders\OrderPayments;
+use App\Services\Orders\OrderPlacer;
 use Illuminate\Support\Facades\Http;
 use Tests\Feature\CartAndCheckoutTest;
 
@@ -18,10 +21,21 @@ class OrdersAdminTest extends AdminTestCase
         \App\Models\DiscordWebhook::create(['event' => 'paid', 'url' => 'https://discord.com/api/webhooks/111111111111111111/PagoPagoPagoPagoPagoPago0001']);
     }
 
+    /** Pedido "Aguardando pagamento" (como os pedidos de antes dos créditos). */
     private function order(array $customer = []): Order
     {
         $this->post('/carrinho', ['produto' => 'vortex-gt-r']);
-        $this->post('/finalizar', CartAndCheckoutTest::customer($customer));
+
+        return app(OrderPlacer::class)->place(CartAndCheckoutTest::placerData($customer), '127.0.0.1');
+    }
+
+    /** Pedido pago com créditos por um jogador logado. */
+    private function paidOrder(): Order
+    {
+        $this->loginCustomer();
+        $this->post('/carrinho', ['produto' => 'vortex-gt-r']);
+        $this->post('/finalizar', CartAndCheckoutTest::customer())->assertRedirect();
+        auth('customer')->logout();
 
         return Order::latest('id')->firstOrFail();
     }
@@ -111,11 +125,37 @@ class OrdersAdminTest extends AdminTestCase
         $this->get("/painel/pedidos/{$order->id}")->assertSee('Avisos no Discord')->assertSee('Enviado')->assertDontSee('PagoPagoPago');
     }
 
-    public function test_dashboard_mostra_pedidos_aguardando(): void
+    public function test_estornar_pedido_pago_com_creditos(): void
     {
-        $this->order();
+        $order = $this->paidOrder();
+        $customer = Customer::firstOrFail();
+        $this->assertSame(100000 - 8990, $customer->balance_cents);
 
-        $this->asOwner()->get('/painel')->assertSee('Pedidos aguardando pagamento')->assertSee('Pedidos');
+        $this->actingAs($this->admin(), 'admin')->post("/painel/pedidos/{$order->id}/estornar")->assertForbidden();
+
+        $this->asOwner()->get("/painel/pedidos/{$order->id}")->assertSee('Créditos da loja')->assertSee('Estornar em créditos');
+        $this->post("/painel/pedidos/{$order->id}/estornar")->assertSessionHas('success');
+
+        $this->assertSame(Order::STATUS_REFUNDED, $order->fresh()->status);
+        $this->assertSame(100000, $customer->fresh()->balance_cents);
+        $refund = WalletTransaction::where('type', WalletTransaction::REFUND)->firstOrFail();
+        $this->assertSame(8990, $refund->amount_cents);
+        $this->assertSame($this->owner()->id, $refund->admin_id);
+        $this->assertSame(1, AuditLog::where('event', 'order.refunded')->count());
+        $this->assertSame('skipped', $order->notifications()->where('event', 'canceled')->value('status')); // sem webhook de cancelado
+
+        // Não estorna duas vezes, nem pedido que não foi pago com créditos.
+        $this->post("/painel/pedidos/{$order->id}/estornar")->assertSessionHas('error');
+        $pending = $this->order();
+        $this->post("/painel/pedidos/{$pending->id}/estornar")->assertSessionHas('error');
+        $this->assertSame(100000, $customer->fresh()->balance_cents);
+    }
+
+    public function test_dashboard_mostra_pedidos_pagos_e_jogadores(): void
+    {
+        $this->paidOrder();
+
+        $this->asOwner()->get('/painel')->assertSee('Pedidos pagos')->assertSee('Jogadores');
     }
 
     public function test_visitante_nao_acessa_pedidos_do_painel(): void

@@ -2,14 +2,13 @@
 
 namespace App\Services\Integrations;
 
+use App\Contracts\Integrations\Payable;
 use App\Contracts\Integrations\PaymentGateway;
-use App\Models\Order;
+use App\Services\Payments\CheckoutLink;
+use App\Services\Payments\PaymentCheck;
 use App\Services\Payments\PaymentException;
-use App\Services\Payments\PixCharge;
-use App\Services\Payments\ProviderStatus;
-use Illuminate\Http\Request;
 
-/** Sem credenciais: pagamentos desativados (pedidos ficam aguardando pagamento). */
+/** Pagamentos desligados: não é possível recarregar créditos e nada é cobrado. */
 class DisabledPaymentGateway implements PaymentGateway
 {
     public function isEnabled(): bool
@@ -22,23 +21,13 @@ class DisabledPaymentGateway implements PaymentGateway
         return 'desativado';
     }
 
-    public function createPix(Order $order): PixCharge
+    public function createCheckout(Payable $payable, string $redirectUrl, string $webhookUrl): CheckoutLink
     {
         throw new PaymentException('O pagamento online ainda não está disponível.');
     }
 
-    public function fetch(string $providerId): ProviderStatus
+    public function check(Payable $payable, string $transactionNsu, string $slug): PaymentCheck
     {
         throw new PaymentException('O pagamento online ainda não está disponível.');
-    }
-
-    public function cancel(string $providerId): bool
-    {
-        return false;
-    }
-
-    public function verifyWebhook(Request $request): ?string
-    {
-        return null;
     }
 }

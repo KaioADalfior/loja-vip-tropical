@@ -1,13 +1,14 @@
 # TROPICAL ROLEPLAY — Loja VIP
 
 Loja VIP do servidor TROPICAL ROLEPLAY (GTA V Roleplay · FiveM), com carrinho, pedidos e pagamento
-**Pix pelo Mercado Pago**. A entrega automática no servidor FiveM ainda não está integrada.
-Sem as credenciais do Mercado Pago, a loja funciona em modo demonstrativo.
+pagamento pela **InfinitePay** (Pix ou cartão em até 12x). A entrega automática no servidor FiveM ainda não
+está integrada. Com a InfinitePay desligada (padrão), a loja funciona em modo demonstrativo.
 
 - **Framework:** Laravel 13 (PHP 8.3+)
 - **Banco:** SQLite (desenvolvimento) → MySQL na hospedagem
-- **Frontend:** Blade + CSS próprio (design tokens) + JavaScript puro, compilados pelo Vite
-- **Fontes:** Poppins e Anton, auto-hospedadas
+- **Loja:** Blade + **Livewire 4** (carrinho, catálogo e status do pagamento sem recarregar) + **Tailwind CSS 4**
+- **Painel:** Blade + CSS próprio com a mesma paleta (tema claro)
+- **Build:** Vite · **Fonte:** Plus Jakarta Sans, auto-hospedada
 
 ## Requisitos
 
@@ -88,18 +89,21 @@ O jogador adiciona produtos ao carrinho e finaliza informando nome completo, CPF
 
 ## Identidade visual
 
-Tema tropical inspirado no GTA V, só na loja pública (o painel mantém o visual original).
-Detalhes, paleta e onde trocar logo e banner: [`docs/IDENTIDADE-VISUAL.md`](docs/IDENTIDADE-VISUAL.md).
+Tema claro com a paleta da logo: areia, azul-oceano, azul-petróleo e verde-palmeira, na loja e no painel.
+Cores, componentes e onde trocar logo e banner: [`docs/IDENTIDADE-VISUAL.md`](docs/IDENTIDADE-VISUAL.md).
 
-## Pagamento Pix
+## Contas, créditos e pagamento
 
-Configure `MP_ACCESS_TOKEN` e `MP_WEBHOOK_SECRET` no `.env` e o webhook no painel do Mercado Pago.
-Guia completo: [`docs/PAGAMENTOS.md`](docs/PAGAMENTOS.md).
+- **Login com Discord:** crie um aplicativo no Discord e preencha `DISCORD_CLIENT_ID` e `DISCORD_CLIENT_SECRET`.
+  Guia: [`docs/CONTAS-E-CREDITOS.md`](docs/CONTAS-E-CREDITOS.md).
+- **Recargas (InfinitePay):** desligadas por padrão (`INFINITEPAY_ENABLED=false`): nada é cobrado. Para ligar,
+  ative o checkout integrado no app da InfinitePay e preencha `INFINITEPAY_HANDLE`.
+  Guia: [`docs/PAGAMENTOS.md`](docs/PAGAMENTOS.md).
 
 ## Discord
 
-Três webhooks, cadastrados em **Painel → Webhooks** (somente o Dono): **Pedido realizado**,
-**Pedido cancelado** e **Pedido pago**. CPF e contatos vão mascarados.
+Quatro webhooks, cadastrados em **Painel → Webhooks** (somente o Dono): **Pedido realizado**,
+**Pedido cancelado**, **Pedido pago** e **Recarga de créditos**. CPF e contatos vão mascarados.
 As ações do painel ficam apenas em **Painel → Logs**.
 
 Guia completo: [`docs/DISCORD.md`](docs/DISCORD.md).

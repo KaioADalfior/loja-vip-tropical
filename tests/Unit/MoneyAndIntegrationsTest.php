@@ -33,10 +33,9 @@ class MoneyAndIntegrationsTest extends TestCase
     public function test_integracoes_futuras_estao_desativadas(): void
     {
         $this->assertFalse((new DisabledPaymentGateway)->isEnabled());
-        $this->assertFalse((new DisabledPaymentGateway)->cancel('qualquer'));
         $this->assertFalse((new DisabledProductDelivery)->isEnabled());
 
         $this->expectException(\App\Services\Payments\PaymentException::class);
-        (new DisabledPaymentGateway)->createPix(new \App\Models\Order);
+        (new DisabledPaymentGateway)->createCheckout(new \App\Models\Topup, 'https://loja.test/volta', 'https://loja.test/aviso');
     }
 }

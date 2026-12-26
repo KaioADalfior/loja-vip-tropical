@@ -95,20 +95,18 @@ class TropicalRebrandTest extends TestCase
             ->assertDontSee('logo-detroit', false);
     }
 
-    public function test_painel_mantem_o_visual_e_so_troca_a_logo(): void
+    public function test_painel_usa_a_logo_e_arquivos_proprios(): void
     {
         $admin = Admin::create(['name' => 'Dono', 'email' => 'dono@tropical.test', 'password' => 'SenhaForte!2026x', 'role' => 'owner', 'is_active' => true]);
 
         $page = $this->actingAs($admin, 'admin')->get('/painel')->assertOk();
         $page->assertSee('images/brand/logo-tropical.webp', false)
             ->assertSee('class="admin-scale"', false)
-            ->assertDontSee('tropical-heading', false)
             ->assertDontSee('Bem-vindo à Tropical');
 
-        // O tema tropical só é importado pela loja
-        $this->assertStringNotContainsString('theme.css', file_get_contents(resource_path('css/admin.css')));
-        $this->assertStringNotContainsString('tropical.css', file_get_contents(resource_path('css/admin.css')));
-        $this->assertStringContainsString("@import './store/theme.css';", file_get_contents(resource_path('css/store.css')));
+        // Loja (Tailwind) e painel carregam arquivos separados
+        $this->assertStringContainsString("@import 'tailwindcss';", file_get_contents(resource_path('css/app.css')));
+        $this->assertStringNotContainsString('tailwindcss', file_get_contents(resource_path('css/admin.css')));
     }
 
     public function test_segunda_migracao_troca_los_santos_por_tropical(): void

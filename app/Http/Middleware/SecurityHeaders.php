@@ -47,7 +47,7 @@ class SecurityHeaders
         $style = ["'self'", "'unsafe-inline'"]; // atributos style="" (variáveis CSS de animação)
         $connect = ["'self'"];
         $font = ["'self'", 'data:'];
-        $img = ["'self'", 'data:', 'blob:'];
+        $img = ["'self'", 'data:', 'blob:', 'https://cdn.discordapp.com']; // avatar do Discord na conta do jogador
 
         // Desenvolvimento (npm run dev): libera o servidor do Vite.
         if (Vite::isRunningHot()) {

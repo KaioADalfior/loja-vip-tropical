@@ -28,13 +28,14 @@ final readonly class CatalogQuery
 
     public static function fromRequest(Request $request): self
     {
-        $category = $request->query('categoria');
+        return self::fromValues($request->query('categoria'), $request->query('busca'), $request->query('ordem'));
+    }
+
+    /** Aceita qualquer valor (vindo da URL ou do Livewire) e descarta o que for inválido. */
+    public static function fromValues(mixed $category, mixed $term, mixed $sort): self
+    {
         $category = is_string($category) && preg_match('/^[a-z0-9-]{1,80}$/', $category) ? $category : null;
-
-        $term = $request->query('busca');
         $term = is_string($term) ? Str::of($term)->squish()->limit(self::MAX_TERM_LENGTH, '')->toString() : '';
-
-        $sort = $request->query('ordem');
         $sort = is_string($sort) && array_key_exists($sort, self::SORTS) ? $sort : 'relevancia';
 
         return new self($category, $term !== '' ? $term : null, $sort);

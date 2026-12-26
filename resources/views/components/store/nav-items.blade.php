@@ -1,3 +1,4 @@
+@props(['activeClass' => '', 'idleClass' => ''])
 @php
     $items = [
         ['route' => 'home', 'label' => 'Início', 'match' => 'home'],
@@ -9,9 +10,7 @@
 @foreach ($items as $item)
     @php $active = request()->routeIs($item['match']); @endphp
     <li>
-        <a href="{{ route($item['route']) }}"
-           {{ $attributes->class(['is-active' => $active]) }}
-           @if ($active) aria-current="page" @endif>
+        <a href="{{ route($item['route']) }}" {{ $attributes->class([$activeClass => $active, $idleClass => ! $active]) }} @if ($active) aria-current="page" @endif>
             {{ $item['label'] }}
         </a>
     </li>

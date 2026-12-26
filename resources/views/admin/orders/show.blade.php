@@ -48,15 +48,23 @@
                 <h2 class="admin-card__title"><x-icon name="credit-card" /> Pagamento</h2>
                 <dl class="admin-dl">
                     <div><dt>Situação</dt><dd>{{ $order->statusLabel() }}</dd></div>
-                    @if ($order->payment_ref)
-                        <div><dt>Forma</dt><dd>Pix · {{ $order->payment_provider === 'mercadopago' ? 'Mercado Pago' : $order->payment_provider }}</dd></div>
-                        <div><dt>ID no provedor</dt><dd><code>{{ $order->payment_ref }}</code></dd></div>
+                    @if ($order->paymentProviderLabel())
+                        <div><dt>Provedor</dt><dd>{{ $order->paymentProviderLabel() }}@if ($order->paymentMethodLabel()) · {{ $order->paymentMethodLabel() }}@endif</dd></div>
                     @endif
-                    @if ($order->pix_expires_at && $order->isPending())
-                        <div><dt>Pix válido até</dt><dd>{{ $order->pix_expires_at->timezone(config('app.timezone'))->format('d/m/Y H:i') }}@if ($order->pix_expires_at->isPast()) <span class="admin-badge discord-failed">Vencido</span>@endif</dd></div>
+                    @if ($order->payment_nsu)
+                        <div><dt>Transação (NSU)</dt><dd><code>{{ $order->payment_nsu }}</code></dd></div>
+                    @endif
+                    @if ($order->payment_ref)
+                        <div><dt>Cobrança</dt><dd><code>{{ $order->payment_ref }}</code></dd></div>
+                    @endif
+                    @if ($order->payment_receipt_url)
+                        <div><dt>Comprovante</dt><dd><a href="{{ $order->payment_receipt_url }}" target="_blank" rel="noopener noreferrer">Abrir na InfinitePay</a></dd></div>
+                    @endif
+                    @if ($order->payment_expires_at && $order->isPending())
+                        <div><dt>Pagar até</dt><dd>{{ $order->payment_expires_at->timezone(config('app.timezone'))->format('d/m/Y H:i') }}@if ($order->payment_expires_at->isPast()) <span class="admin-badge discord-failed">Vencido</span>@endif</dd></div>
                     @endif
                     @if ($order->payment_error && $order->isPending())
-                        <div><dt>Erro ao gerar Pix</dt><dd class="admin-log-error">{{ $order->payment_error }}</dd></div>
+                        <div><dt>Erro ao gerar o link</dt><dd class="admin-log-error">{{ $order->payment_error }}</dd></div>
                     @endif
                     @if ($order->paid_at)
                         <div><dt>Pago em</dt><dd>{{ $order->paid_at->format('d/m/Y H:i:s') }}</dd></div>
@@ -65,22 +73,18 @@
                         <div><dt>Cancelado em</dt><dd>{{ $order->canceled_at->format('d/m/Y H:i:s') }}</dd></div>
                     @endif
                 </dl>
-                @if ($order->isPending() && $store->paymentsEnabled() && $order->payment_ref)
-                    <p class="admin-card__text">A confirmação chega sozinha pelo webhook do Mercado Pago. Se o jogador diz que pagou e nada mudou, confira agora:</p>
-                    <form method="POST" action="{{ route('admin.orders.sync-payment', $order) }}">
-                        @csrf
-                        <x-ui.button type="submit" variant="ghost" size="sm" icon="refresh-cw">Conferir no Mercado Pago</x-ui.button>
-                    </form>
-                @elseif ($order->isPending() && ! $store->paymentsEnabled())
-                    <p class="admin-card__text">O Mercado Pago não está configurado (MP_ACCESS_TOKEN no .env). Sem ele, os pedidos ficam aguardando pagamento.</p>
+                @if ($order->isPaid() && $order->payment_provider === \App\Models\Order::PROVIDER_CREDITS)
+                    <p class="admin-card__text">Pago com os créditos do jogador. Se o item não puder ser entregue, o Dono pode estornar o valor para o saldo dele.</p>
+                @elseif ($order->status === \App\Models\Order::STATUS_REFUNDED)
+                    <p class="admin-card__text">O valor deste pedido voltou para o saldo de créditos do jogador.</p>
                 @endif
             </section>
 
             <section class="admin-card">
                 <h2 class="admin-card__title"><x-icon name="webhook" /> Avisos no Discord</h2>
                 <ul class="admin-notify-list">
-                    @foreach (\App\Models\DiscordWebhook::EVENTS as $event => [$label])
-                        @php $n = $order->notifications->firstWhere('event', $event); @endphp
+                    @foreach (\App\Models\DiscordWebhook::ORDER_EVENTS as $event)
+                        @php $label = \App\Models\DiscordWebhook::label($event); $n = $order->notifications->firstWhere('event', $event); @endphp
                         <li>
                             <span>
                                 <strong>{{ $label }}</strong>
@@ -112,6 +116,9 @@
                 <h2 class="admin-card__title"><x-icon name="user" /> Jogador</h2>
                 <dl class="admin-dl">
                     <div><dt>Nome completo</dt><dd>{{ $order->customer_name }}</dd></div>
+                    @if ($order->customer)
+                        <div><dt>Conta</dt><dd><a href="{{ route('admin.customers.show', $order->customer) }}" class="admin-link">{{ $order->customer->displayName() }}</a></dd></div>
+                    @endif
                     <div>
                         <dt>CPF</dt>
                         <dd>
@@ -136,6 +143,15 @@
                 </dl>
                 <p class="admin-card__text">Dados pessoais protegidos pela LGPD. Use apenas para atender este pedido.@can('manage-settings') Ver o CPF completo fica registrado nos logs.@endcan</p>
             </section>
+
+            @if ($order->isPaid() && $order->payment_provider === \App\Models\Order::PROVIDER_CREDITS && $order->customer_id)
+                @can('manage-settings')
+                    <form method="POST" action="{{ route('admin.orders.refund', $order) }}" data-confirm="Estornar {{ $order->formattedTotal() }} para os créditos do jogador e cancelar o pedido {{ $order->code }}?">
+                        @csrf
+                        <x-ui.button type="submit" variant="ghost" icon="refresh-cw" class="admin-btn-danger">Estornar em créditos</x-ui.button>
+                    </form>
+                @endcan
+            @endif
 
             @if ($order->isPending())
                 <form method="POST" action="{{ route('admin.orders.cancel', $order) }}" data-confirm="Cancelar o pedido {{ $order->code }}?">

@@ -4,57 +4,24 @@ namespace App\Http\Controllers\Store;
 
 use App\Contracts\CatalogRepository;
 use App\Data\CatalogQuery;
+use App\Services\Catalog\CatalogSearch;
 use App\Http\Controllers\Controller;
 use App\Services\Analytics\ProductViewTracker;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 
 class CatalogController extends Controller
 {
-    public const PER_PAGE = 12;
+    public const PER_PAGE = CatalogSearch::PER_PAGE;
 
     /**
      * Catálogo com filtro por categoria, busca, ordenação e paginação.
+     * A página carrega já filtrada (funciona sem JavaScript); o componente Livewire
+     * ProductCatalog atualiza os resultados sem recarregar.
      */
-    public function index(Request $request, CatalogRepository $catalog): View
+    public function index(Request $request, CatalogSearch $search): View
     {
-        $query = CatalogQuery::fromRequest($request);
-        $activeCategory = $query->category ? $catalog->findCategory($query->category) : null;
-
-        // Categoria inexistente na URL: ignora o filtro em vez de quebrar a página.
-        if ($query->category && ! $activeCategory) {
-            $query = new CatalogQuery(null, $query->term, $query->sort);
-        }
-
-        $results = $catalog->search($query);
-
-        $page = max(1, (int) $request->query('pagina', 1));
-        $paginator = new LengthAwarePaginator(
-            items: array_slice($results, ($page - 1) * self::PER_PAGE, self::PER_PAGE),
-            total: count($results),
-            perPage: self::PER_PAGE,
-            currentPage: $page,
-            options: ['path' => route('products.index'), 'pageName' => 'pagina'],
-        );
-        $paginator->appends($query->toQuery());
-
-        // Família exibida na segunda linha de filtros (subcategorias da categoria principal ativa).
-        $family = null;
-        if ($activeCategory?->isSubcategory()) {
-            $family = $catalog->findCategory($activeCategory->parentSlug);
-        } elseif ($activeCategory?->hasChildren()) {
-            $family = $activeCategory;
-        }
-
-        return view('store.catalog.index', [
-            'products' => $paginator,
-            'categories' => $catalog->categories(),
-            'activeCategory' => $activeCategory,
-            'family' => $family,
-            'query' => $query,
-            'totalProducts' => count($catalog->products()),
-        ]);
+        return view('store.catalog.index', $search->run(CatalogQuery::fromRequest($request), (int) $request->query('pagina', 1)));
     }
 
     /**

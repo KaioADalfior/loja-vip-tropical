@@ -59,11 +59,20 @@ Um teste automático percorre **todas** as rotas do painel e confirma que nenhum
 | 🔧 Cabeçalho `Host` falso (links envenenados) | Fora do ambiente local, só o domínio do `APP_URL` é aceito (resposta 400) |
 | Upload malicioso | Só JPG/PNG/WEBP verificados pelo conteúdo, tamanho e dimensões limitados, nome aleatório, SVG recusado. 🔧 A pasta de uploads bloqueia a execução de PHP (`storage/app/public/.htaccess`) |
 
-## 6. Pagamento Pix (Mercado Pago)
+## 6. Contas e créditos
 
-- Access Token e chave secreta só no `.env`; o webhook exige assinatura válida (HMAC-SHA256) e a loja
-  sempre confirma valor, referência e situação **consultando a API** do Mercado Pago.
-- Detalhes em `docs/PAGAMENTOS.md`.
+- Login somente com o Discord (OAuth2 com `state` de uso único; sessão renovada ao entrar; Client Secret só no `.env`).
+- Saldo muda só pela carteira: linha do jogador travada, lançamento no extrato e saldo na mesma transação;
+  saldo nunca negativo; extrato não pode ser editado nem apagado. Ajustes manuais: só o Dono, com motivo e log.
+- Jogador bloqueado perde o acesso na hora. Detalhes em `docs/CONTAS-E-CREDITOS.md`.
+
+## 6.1 Pagamento das recargas (InfinitePay)
+
+- A loja não recebe dados de cartão: o jogador paga na página da InfinitePay.
+- A InfinitePay não assina os avisos: cada recarga tem endereços de volta e de aviso assinados (HMAC com a
+  `APP_KEY`) e todo pagamento é **conferido na API** (`/payment_check`) antes de virar crédito.
+- Valor menor que o total não confirma; o botão de pagar só aceita links da InfinitePay.
+- Chave de API (opcional) só no `.env`. Detalhes em `docs/PAGAMENTOS.md`.
 
 ## 7. Webhooks do Discord
 
@@ -86,8 +95,10 @@ APP_ENV=production
 APP_DEBUG=false
 APP_URL=https://seu-dominio.com.br
 SESSION_SECURE_COOKIE=true
-MP_ACCESS_TOKEN=APP_USR-...   # credencial de PRODUÇÃO
-MP_WEBHOOK_SECRET=...
+INFINITEPAY_ENABLED=false     # true somente quando for começar a cobrar
+INFINITEPAY_HANDLE=...        # InfiniteTag, sem o "$"
+DISCORD_CLIENT_ID=...         # login dos jogadores
+DISCORD_CLIENT_SECRET=...
 # TRUSTED_PROXIES=*        # somente se usar Cloudflare/proxy
 ```
 

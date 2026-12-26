@@ -6,6 +6,7 @@ use App\Support\Cpf;
 use App\Support\Mask;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
@@ -17,21 +18,27 @@ class Order extends Model
 
     public const STATUS_CANCELED = 'canceled';
 
+    public const STATUS_REFUNDED = 'refunded';
+
     public const STATUSES = [
         self::STATUS_PENDING => 'Aguardando pagamento',
         self::STATUS_PAID => 'Pago',
         self::STATUS_CANCELED => 'Cancelado',
+        self::STATUS_REFUNDED => 'Estornado em créditos',
     ];
 
+    /** Pedidos pagos com o saldo de créditos. */
+    public const PROVIDER_CREDITS = 'creditos';
+
     protected $fillable = [
-        'code', 'status', 'customer_name', 'customer_cpf', 'cpf_last_digits', 'discord_id', 'character_id',
+        'customer_id', 'code', 'status', 'customer_name', 'customer_cpf', 'cpf_last_digits', 'discord_id', 'character_id',
         'customer_email', 'customer_phone', 'total_cents', 'ip_address', 'consented_at',
         'payment_provider', 'payment_ref', 'paid_at', 'canceled_at',
-        'pix_qr_code', 'pix_qr_image', 'pix_ticket_url', 'pix_expires_at', 'payment_error',
+        'payment_url', 'payment_expires_at', 'payment_nsu', 'payment_method', 'payment_receipt_url', 'payment_error',
     ];
 
     /** Dados pessoais nunca saem em JSON/serialização. */
-    protected $hidden = ['customer_cpf', 'customer_email', 'customer_phone', 'ip_address', 'pix_qr_code', 'pix_qr_image'];
+    protected $hidden = ['customer_cpf', 'customer_email', 'customer_phone', 'ip_address', 'payment_url', 'payment_receipt_url'];
 
     protected function casts(): array
     {
@@ -43,8 +50,13 @@ class Order extends Model
             'consented_at' => 'datetime',
             'paid_at' => 'datetime',
             'canceled_at' => 'datetime',
-            'pix_expires_at' => 'datetime',
+            'payment_expires_at' => 'datetime',
         ];
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     public function items(): HasMany
@@ -73,10 +85,32 @@ class Order extends Model
         return $this->status === self::STATUS_PENDING;
     }
 
-    /** Pix gerado e ainda dentro do prazo. */
-    public function hasActivePix(): bool
+    /** Link de pagamento gerado e ainda dentro do prazo. */
+    public function hasPaymentLink(): bool
     {
-        return $this->isPending() && filled($this->pix_qr_code) && $this->pix_expires_at?->isFuture();
+        return $this->isPending() && filled($this->payment_url) && ! $this->payment_expires_at?->isPast();
+    }
+
+    /** "Pix" ou "Cartão de crédito", quando o provedor informou. */
+    public function paymentMethodLabel(): ?string
+    {
+        return match ($this->payment_method) {
+            'pix' => 'Pix',
+            'credit_card' => 'Cartão de crédito',
+            default => null,
+        };
+    }
+
+    /** Nome do provedor para exibição. */
+    public function paymentProviderLabel(): ?string
+    {
+        return match ($this->payment_provider) {
+            null, '' => null,
+            'infinitepay' => 'InfinitePay',
+            self::PROVIDER_CREDITS => 'Créditos da loja',
+            'mercadopago' => 'Mercado Pago',
+            default => $this->payment_provider,
+        };
     }
 
     public function isPaid(): bool

@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Store\CartController;
 use App\Http\Controllers\Store\CatalogController;
+use App\Http\Controllers\Store\AccountController;
 use App\Http\Controllers\Store\CheckoutController;
+use App\Http\Controllers\Store\DiscordLoginController;
 use App\Http\Controllers\Store\HomeController;
+use App\Http\Controllers\Store\TopupController;
 use App\Http\Controllers\Store\InfoController;
 use App\Http\Controllers\Store\VipController;
 use Illuminate\Support\Facades\Route;
@@ -29,9 +32,28 @@ Route::post('/carrinho', [CartController::class, 'add'])->middleware('throttle:c
 Route::patch('/carrinho/{slug}', [CartController::class, 'update'])->where('slug', '[a-z0-9-]+')->middleware('throttle:cart')->name('cart.update');
 Route::delete('/carrinho/{slug}', [CartController::class, 'destroy'])->where('slug', '[a-z0-9-]+')->middleware('throttle:cart')->name('cart.remove');
 
-// Finalização do pedido (dados do jogador) e pagamento via Pix (Mercado Pago)
-Route::get('/finalizar', [CheckoutController::class, 'show'])->name('checkout.show');
-Route::post('/finalizar', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
+// Conta do jogador: login SOMENTE com o Discord
+Route::get('/entrar', [DiscordLoginController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.discord');
+Route::get('/entrar/discord/retorno', [DiscordLoginController::class, 'callback'])->middleware('throttle:20,1')->name('auth.discord.callback');
+Route::post('/sair', [DiscordLoginController::class, 'logout'])->name('auth.logout');
+
+// Volta da InfinitePay depois de pagar uma recarga (endereço assinado; confere o pagamento na API).
+Route::get('/creditos/recarga/{code}/retorno/{token}', [TopupController::class, 'paymentReturn'])
+    ->where(['code' => 'REC-[A-Z0-9]{6}', 'token' => '[a-f0-9]{40}'])->middleware('throttle:30,1')->name('topups.return');
+
+Route::middleware(['auth:customer', 'customer.active'])->group(function () {
+    Route::get('/minha-conta', [AccountController::class, 'show'])->name('account.show');
+    Route::put('/minha-conta/dados', [AccountController::class, 'updateProfile'])->middleware('throttle:10,1')->name('account.profile');
+
+    // Créditos: recarga pela InfinitePay (Pix ou cartão). A recarga é criada pelo componente Livewire.
+    Route::get('/creditos', [TopupController::class, 'index'])->name('topups.index');
+    Route::get('/creditos/recarga/{code}', [TopupController::class, 'show'])->where('code', 'REC-[A-Z0-9]{6}')->name('topups.show');
+    Route::post('/creditos/recarga/{code}/pagamento', [TopupController::class, 'regenerateLink'])
+        ->where('code', 'REC-[A-Z0-9]{6}')->middleware('throttle:5,10')->name('topups.payment-link');
+
+    // Finalização: compra paga com créditos (o pedido já nasce "Pago").
+    Route::get('/finalizar', [CheckoutController::class, 'show'])->name('checkout.show');
+    Route::post('/finalizar', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
+});
+
 Route::get('/pedido/{code}', [CheckoutController::class, 'order'])->where('code', 'DTR-[A-Z0-9]{6}')->name('orders.show');
-Route::get('/pedido/{code}/situacao', [CheckoutController::class, 'status'])->where('code', 'DTR-[A-Z0-9]{6}')->middleware('throttle:60,1')->name('orders.status');
-Route::post('/pedido/{code}/pix', [CheckoutController::class, 'regeneratePix'])->where('code', 'DTR-[A-Z0-9]{6}')->middleware('throttle:5,10')->name('orders.pix');

@@ -36,9 +36,9 @@ return [
     'hero_subtitle' => 'VIPs, veículos, propriedades e personalização para quem quer viver o melhor do Roleplay na Tropical.',
 
     // Banner principal (caminhos relativos a public/). Editável no painel na Etapa 7.
-    'hero_image' => 'images/banners/hero-tropical-2560.webp',
-    'hero_image_small' => 'images/banners/hero-tropical-1440.webp',
-    'hero_image_fallback' => 'images/banners/hero-tropical-1440.jpg',
+    'hero_image' => 'images/banners/hero-praia-2560.webp',
+    'hero_image_small' => 'images/banners/hero-praia-1440.webp',
+    'hero_image_fallback' => 'images/banners/hero-praia-1440.jpg',
 
     // Obrigatório pelas regras da Cfx.re. Deixe vazio até ser definido.
     'contact_email' => env('STORE_CONTACT_EMAIL'),
@@ -48,7 +48,7 @@ return [
     // Endereço do painel administrativo (ex.: /painel). Altere no .env para dificultar varreduras.
     'admin_path' => trim((string) env('ADMIN_PATH', 'painel'), '/'),
 
-    // O modo demonstrativo é automático: fica ativo enquanto o Mercado Pago não estiver
-    // configurado (MP_ACCESS_TOKEN). Veja StoreSettings::isDemo().
+    // O modo demonstrativo é automático: fica ativo enquanto a InfinitePay estiver desligada
+    // (INFINITEPAY_ENABLED=false ou sem INFINITEPAY_HANDLE). Veja StoreSettings::isDemo().
 
 ];

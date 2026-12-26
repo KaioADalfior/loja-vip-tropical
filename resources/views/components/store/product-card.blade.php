@@ -3,35 +3,41 @@
     'variant' => 0,
 ])
 {{-- Card de produto: imagem quadrada, nome, preço "À vista no Pix" e botão "Comprar agora" (abre a página do produto). --}}
-<article {{ $attributes->class('pcard') }}>
-    <a href="{{ route('products.show', $product->slug) }}" class="pcard__media" tabindex="-1" aria-hidden="true">
+<article {{ $attributes->class('pcard group flex flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white transition hover:-translate-y-0.5 hover:border-ocean-200 hover:shadow-lg hover:shadow-ink-900/5') }}>
+    <a href="{{ route('products.show', $product->slug) }}" class="relative block" tabindex="-1" aria-hidden="true">
         <x-store.product-media :product="$product" :variant="$variant" />
-        @if ($product->hasDiscount())
-            <span class="discount-tag"><x-icon name="trending-down" /> -{{ $product->discountPercent() }}%</span>
-        @endif
-        @if ($product->badge)
-            <span class="pcard__badge">{{ $product->badge }}</span>
-        @endif
+        <span class="absolute left-3 top-3 flex flex-wrap gap-1.5">
+            @if ($product->hasDiscount())
+                <x-ui.badge color="ocean" class="bg-ocean-600! text-white! ring-0!">-{{ $product->discountPercent() }}%</x-ui.badge>
+            @endif
+            @if ($product->badge)
+                <x-ui.badge color="white" class="uppercase tracking-wide">{{ $product->badge }}</x-ui.badge>
+            @endif
+        </span>
     </a>
 
-    <div class="pcard__body">
-        <h3 class="pcard__title">
-            <a href="{{ route('products.show', $product->slug) }}">{{ $product->name }}</a>
+    <div class="flex flex-1 flex-col p-4">
+        <h3 class="text-[15px] font-semibold leading-snug text-ink-900">
+            <a href="{{ route('products.show', $product->slug) }}" class="hover:text-ocean-700">{{ $product->name }}</a>
         </h3>
 
-        <div class="pcard__pricing">
-            <p class="pcard__price">
-                @if ($product->hasDiscount())
-                    <s class="pcard__old"><span class="visually-hidden">De </span>{{ $product->formattedComparePrice() }}</s>
-                @endif
-                <span class="pcard__value">{{ $product->formattedPrice() }}</span>
-                <span class="pcard__method">À vista no Pix</span>
+        <div class="mb-4 mt-3 flex items-end justify-between gap-3">
+            <p class="leading-tight">
+                <span class="block whitespace-nowrap text-lg font-extrabold tracking-tight text-ink-950 max-sm:text-base">
+                    {{ $product->formattedPrice() }}
+                    @if ($product->hasDiscount())
+                        <s class="whitespace-nowrap text-xs font-medium text-ink-400 max-sm:block"><span class="sr-only">De </span>{{ $product->formattedComparePrice() }}</s>
+                    @endif
+                </span>
+                <span class="mt-0.5 flex items-center gap-1 text-xs font-medium text-palm-600"><x-icon name="zap" class="size-3" /> À vista no Pix</span>
             </p>
-            <span class="pcard__pix" title="Pagamento via Pix"><x-icon name="pix" label="Pix" /></span>
+            <span class="pcard__pix grid size-8 shrink-0 place-items-center rounded-lg bg-palm-50 text-palm-600 ring-1 ring-palm-100" title="Pagamento via Pix">
+                <x-icon name="pix" class="size-4" label="Pix" />
+            </span>
         </div>
 
-        <a href="{{ route('products.show', $product->slug) }}" class="shop-btn shop-btn--primary pcard__buy" aria-label="Comprar {{ $product->name }}">
-            <x-icon name="shopping-basket" /> Comprar agora
+        <a href="{{ route('products.show', $product->slug) }}" class="mt-auto inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-ink-900 text-sm font-semibold text-white transition hover:bg-ocean-600" aria-label="Comprar {{ $product->name }}">
+            Comprar agora
         </a>
     </div>
 </article>

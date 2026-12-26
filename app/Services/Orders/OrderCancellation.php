@@ -2,17 +2,21 @@
 
 namespace App\Services\Orders;
 
-use App\Contracts\Integrations\PaymentGateway;
 use App\Models\DiscordWebhook;
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 
-/** Cancela um pedido aguardando pagamento (painel, Pix expirado...) e avisa o Discord. */
+/**
+ * Cancela um pedido aguardando pagamento (painel, prazo encerrado...) e avisa o Discord.
+ *
+ * A InfinitePay não permite cancelar o link de pagamento pela API. Se o jogador pagar um pedido
+ * já cancelado, o pagamento é conferido e registrado nos logs para a equipe liberar ou estornar.
+ */
 class OrderCancellation
 {
-    public function __construct(private PaymentGateway $gateway, private OrderNotifier $notifier) {}
+    public function __construct(private OrderNotifier $notifier) {}
 
-    public function cancel(Order $order, string $actor, bool $cancelAtProvider = true): bool
+    public function cancel(Order $order, string $actor): bool
     {
         $changed = DB::transaction(function () use ($order) {
             $fresh = Order::whereKey($order->id)->lockForUpdate()->first();
@@ -31,12 +35,6 @@ class OrderCancellation
         }
 
         $order->refresh();
-
-        // O Pix deixa de poder ser pago.
-        if ($cancelAtProvider && $order->payment_ref && $order->payment_provider === $this->gateway->name()) {
-            $this->gateway->cancel($order->payment_ref);
-        }
-
         $this->notifier->notify($order, DiscordWebhook::CANCELED, $actor);
 
         return true;

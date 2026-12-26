@@ -9,5 +9,5 @@ use Illuminate\Support\Facades\Schedule;
 | No computador: php artisan schedule:work
 */
 
-// Pix vencidos: confere no Mercado Pago e cancela os pedidos não pagos.
-Schedule::command('pedidos:expirar-pix')->everyFiveMinutes()->withoutOverlapping();
+// Recargas: confere avisos pendentes na InfinitePay e cancela recargas com prazo vencido.
+Schedule::command('pedidos:conferir-pagamentos')->everyFiveMinutes()->withoutOverlapping();

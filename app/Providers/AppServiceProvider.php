@@ -12,6 +12,7 @@ use App\Services\Banners\EloquentBannerRepository;
 use App\Services\Catalog\EloquentCatalogRepository;
 use App\Services\Integrations\DisabledPaymentGateway;
 use App\Services\Integrations\DisabledProductDelivery;
+use App\Services\Payments\InfinitePayGateway;
 use App\Services\Settings\StoreSettings;
 use App\Services\Vip\EloquentVipRepository;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -28,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        // Uma instância por requisição: o catálogo é calculado uma vez e reaproveitado pelo Livewire.
+        $this->app->scoped(\App\Services\Catalog\CatalogSearch::class);
+
         $this->app->singleton(StoreSettings::class);
         $this->app->scoped(\App\Services\Cart\Cart::class);
 
@@ -37,17 +41,17 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(VipRepository::class, EloquentVipRepository::class);
         $this->app->singleton(BannerRepository::class, EloquentBannerRepository::class);
 
-        // Integrações futuras — desativadas nesta versão (sem pagamentos e sem FiveM).
-        // Pix pelo Mercado Pago quando há credencial; senão, pagamentos desativados.
+        // Pagamento pela InfinitePay somente quando ligado no .env (INFINITEPAY_ENABLED=true) e com a
+        // InfiniteTag preenchida; senão, pagamentos desativados. Entrega no FiveM: ainda não integrada.
         $this->app->singleton(PaymentGateway::class, function () {
-            $config = config('services.mercadopago');
+            $config = config('services.infinitepay');
+            $handle = InfinitePayGateway::normalizeHandle((string) ($config['handle'] ?? ''));
 
-            return filled($config['access_token'] ?? null)
-                ? new \App\Services\Payments\MercadoPagoGateway(
-                    accessToken: (string) $config['access_token'],
-                    webhookSecret: $config['webhook_secret'] ?? null,
-                    expirationMinutes: (int) ($config['pix_expiration'] ?? 30),
-                    baseUrl: rtrim((string) ($config['base_url'] ?? 'https://api.mercadopago.com'), '/'),
+            return ($config['enabled'] ?? false) && $handle !== null
+                ? new InfinitePayGateway(
+                    handle: $handle,
+                    apiKey: filled($config['api_key'] ?? null) ? (string) $config['api_key'] : null,
+                    baseUrl: rtrim((string) ($config['base_url'] ?? 'https://api.checkout.infinitepay.io'), '/'),
                     timeout: (int) ($config['timeout'] ?? 10),
                 )
                 : new DisabledPaymentGateway;
@@ -60,6 +64,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Desenvolvimento: se o "composer dev" foi fechado e deixou o public/hot para trás,
+        // a loja usa o build em vez de abrir sem estilo.
+        if ($this->app->environment('local') && ! $this->app->runningInConsole()) {
+            \App\Support\ViteHotFile::ignoreIfServerIsDown();
+        }
+
         // API pública: 60 requisições por minuto por IP.
         RateLimiter::for('api-public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
 

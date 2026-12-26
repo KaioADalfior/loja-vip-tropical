@@ -15,7 +15,7 @@
     inset: 0;
     z-index: 0;
     background:
-        radial-gradient(50% 60% at 50% 0%, rgb(47 123 255 / 0.22), transparent 70%),
+        radial-gradient(50% 60% at 50% 0%, rgb(19 131 185 / 0.14), transparent 70%),
         var(--c-bg);
 }
 
@@ -26,7 +26,7 @@
     right: 0;
     bottom: 0;
     height: 160px;
-    background: linear-gradient(180deg, rgb(47 123 255 / 0.4), rgb(47 123 255 / 0.05));
+    background: linear-gradient(180deg, rgb(19 131 185 / 0.25), rgb(19 131 185 / 0.03));
     -webkit-mask: var(--skyline) center bottom / auto 100% repeat-x;
     mask: var(--skyline) center bottom / auto 100% repeat-x;
     opacity: 0.4;
@@ -42,7 +42,7 @@
     width: min(420px, 100%);
     padding: 36px clamp(22px, 5vw, 36px);
     text-align: center;
-    background: rgb(20 22 27 / 0.92);
+    background: rgb(255 255 255 / 0.96);
     border: 1px solid var(--c-border);
     clip-path: polygon(0 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer), 100% 100%, var(--chamfer) 100%, 0 calc(100% - var(--chamfer)));
     backdrop-filter: blur(10px);
@@ -242,7 +242,7 @@
 }
 
 .admin-plan.tier-gold { --tier: var(--c-gold); }
-.admin-plan.tier-diamond { --tier: #7fd6ff; }
+.admin-plan.tier-diamond { --tier: #1383b9; }
 
 .admin-plan__head {
     display: flex;
@@ -384,8 +384,8 @@
 }
 
 /* Situação do envio ao Discord */
-.admin-badge.discord-sent { color: var(--c-money); background: rgb(61 214 140 / 0.12); }
-.admin-badge.discord-failed { color: var(--c-danger); background: rgb(255 93 93 / 0.12); }
+.admin-badge.discord-sent { color: var(--c-money); background: rgb(35 135 90 / 0.12); }
+.admin-badge.discord-failed { color: var(--c-danger); background: rgb(220 38 38 / 0.12); }
 .admin-badge.discord-pending { color: var(--c-blue-hover); background: var(--c-blue-a20); }
 .admin-badge.discord-skipped { color: var(--c-text-3); }
 
@@ -401,8 +401,8 @@
 /* --------------------------------------------------------------------------
    Pedidos
    -------------------------------------------------------------------------- */
-.admin-badge.order-pending_payment { color: var(--c-gold); background: rgb(201 162 77 / 0.14); }
-.admin-badge.order-paid { color: var(--c-money); background: rgb(61 214 140 / 0.12); }
+.admin-badge.order-pending_payment { color: var(--c-gold); background: rgb(184 134 43 / 0.14); }
+.admin-badge.order-paid { color: var(--c-money); background: rgb(35 135 90 / 0.12); }
 .admin-badge.order-canceled { color: var(--c-text-3); }
 
 .admin-badge--lg {
@@ -561,9 +561,9 @@
     margin-bottom: 0;
 }
 
-.webhook-placed { border-left: 3px solid #2f7bff; }
-.webhook-canceled { border-left: 3px solid #ff5d5d; }
-.webhook-paid { border-left: 3px solid #3dd68c; }
+.webhook-placed { border-left: 3px solid #1383b9; }
+.webhook-canceled { border-left: 3px solid #dc2626; }
+.webhook-paid { border-left: 3px solid #23875a; }
 
 .admin-webhook__current {
     display: flex;

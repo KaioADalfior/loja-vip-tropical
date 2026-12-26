@@ -129,7 +129,7 @@ class StoreSettings
         ];
     }
 
-    /** Modo demonstrativo = pagamento online desativado (sem credenciais do Mercado Pago). */
+    /** Modo demonstrativo = pagamento online desligado (InfinitePay desativada no .env). */
     public function isDemo(): bool
     {
         return ! app(\App\Contracts\Integrations\PaymentGateway::class)->isEnabled();

@@ -8,7 +8,7 @@
 
 body.admin {
     background:
-        radial-gradient(60% 40% at 100% 0%, rgb(47 123 255 / 0.08), transparent 70%),
+        radial-gradient(60% 40% at 100% 0%, rgb(19 131 185 / 0.05), transparent 70%),
         var(--c-bg);
 }
 
@@ -39,17 +39,20 @@ body.admin::before {
     border-bottom: 1px solid var(--c-border);
 }
 
-.admin-sidebar__brand img {
-    width: auto;
-    height: 40px;
+.admin-sidebar__name {
+    display: grid;
+    line-height: 1.2;
 }
 
-.admin-sidebar__brand span {
+.admin-sidebar__name strong {
+    font-size: var(--fs-sm);
+    font-weight: 800;
+    color: var(--c-text);
+}
+
+.admin-sidebar__name small {
     font-size: var(--fs-xs);
-    font-weight: 600;
-    letter-spacing: var(--ls-label);
-    text-transform: uppercase;
-    color: var(--c-blue-hover);
+    color: var(--c-text-3);
 }
 
 .admin-nav {
@@ -114,7 +117,7 @@ body.admin::before {
     position: fixed;
     inset: 0;
     z-index: 55;
-    background: rgb(0 0 0 / 0.6);
+    background: rgb(15 35 40 / 0.4);
 }
 
 .admin-main {
@@ -131,7 +134,7 @@ body.admin::before {
     gap: 16px;
     height: var(--admin-topbar);
     padding: 0 clamp(16px, 3vw, 32px);
-    background: rgb(10 11 14 / 0.85);
+    background: rgb(255 255 255 / 0.9);
     border-bottom: 1px solid var(--c-border);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);

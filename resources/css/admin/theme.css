@@ -1,0 +1,272 @@
+/* ==========================================================================
+   Painel — ajustes do tema claro (areia e oceano), alinhado ao visual da loja.
+   Carregado por último em admin.css.
+   ========================================================================== */
+body.admin {
+    color: var(--c-text);
+    background: var(--c-bg);
+}
+
+body.admin::before {
+    display: none;
+}
+
+/* Botões: cantos arredondados, sem recortes diagonais nem caixa alta */
+.admin .btn {
+    clip-path: none;
+    border-radius: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.admin .btn--sm {
+    border-radius: 10px;
+}
+
+.admin .btn--primary {
+    color: #fff;
+    background: var(--c-blue);
+    box-shadow: 0 1px 2px rgb(17 87 122 / 0.15);
+}
+
+.admin .btn--primary::after {
+    display: none;
+}
+
+.admin .btn--primary:hover {
+    background: var(--c-blue-hover);
+    filter: none;
+}
+
+.admin .btn--ghost,
+.admin .btn--outline {
+    color: var(--c-text);
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--c-border-strong);
+}
+
+.admin .btn--ghost::before,
+.admin .btn--outline::before {
+    display: none;
+}
+
+.admin .btn--ghost:hover,
+.admin .btn--outline:hover {
+    color: var(--c-text);
+    background: var(--c-surface-3);
+}
+
+.admin .btn--danger {
+    background: var(--c-danger);
+    filter: none;
+}
+
+/* Títulos */
+.admin-page-header__title,
+.admin-login__title {
+    font-family: var(--f-body);
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-transform: none;
+    color: var(--c-text);
+}
+
+.admin-card__head h2,
+.admin-card__title {
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    color: var(--c-text-2);
+}
+
+.admin-plan__name,
+.admin-stat__value {
+    font-family: var(--f-body);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-transform: none;
+}
+
+/* Cartões e tabelas */
+.admin-card,
+.admin-table-wrap,
+.admin-stat,
+.admin-plan,
+.admin-banner {
+    background: var(--c-surface);
+    border: 1px solid var(--c-border);
+    border-radius: 16px;
+    box-shadow: none;
+    clip-path: none;
+}
+
+.admin-table th {
+    background: var(--c-bg);
+    color: var(--c-text-3);
+    letter-spacing: 0.06em;
+}
+
+.admin-table tbody tr:hover td {
+    background: var(--c-bg);
+}
+
+/* Formulários */
+.admin-form input[type='text'],
+.admin-form input[type='number'],
+.admin-form input[type='email'],
+.admin-form input[type='url'],
+.admin-form input[type='password'],
+.admin-form textarea,
+.admin .field input,
+.admin .field select,
+.admin-login input {
+    color: var(--c-text);
+    background: #fff;
+    border: 1px solid var(--c-border-strong);
+    border-radius: 12px;
+}
+
+.admin-form input:focus,
+.admin-form textarea:focus,
+.admin .field input:focus,
+.admin .field select:focus,
+.admin-login input:focus {
+    border-color: var(--c-blue);
+    box-shadow: 0 0 0 4px var(--c-blue-a20);
+    outline: none;
+}
+
+.admin-input-prefix span {
+    background: var(--c-surface-3);
+    color: var(--c-text-3);
+}
+
+.admin-toggle__track {
+    background: var(--c-border-strong);
+}
+
+/* Menu lateral */
+.admin-sidebar {
+    background: #fff;
+}
+
+.admin-sidebar__logo {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 40px;
+    border-radius: 12px;
+    background: #18323a;
+}
+
+.admin-sidebar__logo img {
+    width: 34px;
+    height: auto;
+}
+
+.admin-nav__link {
+    border-radius: 12px;
+    font-weight: 600;
+    color: var(--c-text-2);
+}
+
+.admin-nav__link:hover {
+    color: var(--c-text);
+    background: var(--c-surface-3);
+}
+
+.admin-nav__link.is-active {
+    color: var(--c-blue);
+    background: var(--c-blue-a10);
+    box-shadow: none;
+}
+
+.admin-nav__link.is-active::before {
+    display: none;
+}
+
+.admin-topbar {
+    border-bottom: 1px solid var(--c-border);
+}
+
+.admin-avatar {
+    color: #fff;
+    background: var(--c-blue);
+}
+
+/* Diálogo de confirmação */
+.admin-dialog {
+    color: var(--c-text);
+    background: #fff;
+    border: 1px solid var(--c-border);
+    border-radius: 20px;
+    box-shadow: var(--shadow-2);
+}
+
+/* Login */
+.admin-login__card {
+    background: #fff;
+    border: 1px solid var(--c-border);
+    border-radius: 24px;
+    box-shadow: var(--shadow-2);
+    clip-path: none;
+}
+
+.admin-login__logo {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 68px;
+    margin-inline: auto;
+    border-radius: 18px;
+    background: #18323a;
+}
+
+.admin-login__logo img {
+    width: 62px;
+    height: auto;
+}
+
+.admin-login__bg {
+    background:
+        linear-gradient(180deg, rgb(253 251 247 / 0.55), rgb(253 251 247 / 0.92) 70%),
+        var(--hero) center / cover no-repeat;
+}
+
+.admin-login__bg::after {
+    display: none;
+}
+
+/* Títulos que eram em caixa alta no tema antigo */
+.admin-plan__head h2,
+.admin-plan__price,
+.admin-banner__body h2 {
+    font-family: var(--f-body);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-transform: none;
+}
+
+/* Logo (branca) aparece sobre fundo escuro, como na loja */
+.image-input--contain .image-input__preview {
+    background: #18323a;
+}
+
+/* ------------------------------------------------------------ Créditos, jogadores e recargas */
+.admin-stats--2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-bottom: 18px; }
+.admin-stats--2 .admin-stat { cursor: default; }
+.admin-row-line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 0; border-bottom: 1px solid var(--c-border); margin: 0; }
+.admin-row-line:last-child { border-bottom: 0; }
+.admin-row-line .admin-money { margin-left: auto; }
+.admin-stack { display: grid; gap: 12px; }
+.admin-grid-2 { display: grid; gap: 14px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.admin-grid-3 { display: grid; gap: 14px 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.admin-grid-2 + .admin-grid-2 { margin-top: 14px; }
+.admin-status-tabs a.is-active { color: var(--c-blue-deep); }
+@media (max-width: 720px) { .admin-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.admin-badge.topup-pending { color: var(--c-gold); background: rgb(184 134 43 / 0.14); }
+.admin-badge.topup-paid { color: var(--c-money); background: rgb(35 135 90 / 0.12); }
+.admin-badge.topup-canceled { color: var(--c-text-3); }
+.admin-badge.order-refunded { color: var(--c-blue); background: rgb(19 131 185 / 0.12); }

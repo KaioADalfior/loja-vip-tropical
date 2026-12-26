@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Os três webhooks do Discord (um por evento de pedido).
+ * Os webhooks do Discord: três eventos de pedido e as recargas de créditos.
  * A URL fica criptografada no banco e nunca é serializada.
  */
 class DiscordWebhook extends Model
@@ -16,12 +16,18 @@ class DiscordWebhook extends Model
 
     public const PAID = 'paid';
 
+    public const TOPUP = 'topup';
+
     /** Evento => [rótulo, descrição] — na ordem exibida no painel. */
     public const EVENTS = [
-        self::PLACED => ['Pedido realizado', 'Quando um jogador finaliza um pedido (ainda aguardando pagamento).'],
-        self::CANCELED => ['Pedido cancelado', 'Quando um pedido é cancelado.'],
-        self::PAID => ['Pedido pago', 'Quando o pagamento de um pedido é confirmado.'],
+        self::PLACED => ['Pedido realizado', 'Quando um jogador finaliza um pedido.'],
+        self::CANCELED => ['Pedido cancelado', 'Quando um pedido é cancelado ou estornado em créditos.'],
+        self::PAID => ['Pedido pago', 'Quando um pedido é pago com créditos: libere os itens no servidor.'],
+        self::TOPUP => ['Recarga de créditos', 'Quando um jogador carrega créditos e o pagamento é confirmado.'],
     ];
+
+    /** Eventos ligados a pedidos (aparecem na página do pedido no painel). */
+    public const ORDER_EVENTS = [self::PLACED, self::CANCELED, self::PAID];
 
     protected $fillable = ['event', 'url'];
 

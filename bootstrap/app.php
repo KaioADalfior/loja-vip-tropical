@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AdminSecurityHeaders;
 use App\Http\Middleware\EnsureAdminIsActive;
+use App\Http\Middleware\EnsureCustomerIsActive;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -40,10 +41,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin.active' => EnsureAdminIsActive::class,
             'admin.headers' => AdminSecurityHeaders::class,
+            'customer.active' => EnsureCustomerIsActive::class,
         ]);
 
-        // Visitante não autenticado tentando acessar o painel → tela de login do painel.
-        $middleware->redirectGuestsTo(fn () => route('admin.login'));
+        // Visitante sem login: no painel → tela de login do painel; na loja → entrar com o Discord.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->routeIs('admin.*')
+            ? route('admin.login')
+            : route('auth.discord', ['voltar' => '/'.ltrim($request->path(), '/')]));
         // Admin já logado acessando a tela de login → dashboard.
         $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
     })

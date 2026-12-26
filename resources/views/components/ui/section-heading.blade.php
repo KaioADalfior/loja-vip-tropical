@@ -2,16 +2,11 @@
     'eyebrow' => null,
     'title',
     'subtitle' => null,
-    'align' => 'left',
-    'as' => 'h2',
     'titleId' => null,
+    'center' => false,
 ])
-<header {{ $attributes->class(['section-heading', 'section-heading--center' => $align === 'center']) }}>
-    @if ($eyebrow)
-        <span class="eyebrow">{{ $eyebrow }}</span>
-    @endif
-    <{{ $as }} class="section-heading__title" @if ($titleId) id="{{ $titleId }}" @endif>{{ $title }}</{{ $as }}>
-    @if ($subtitle)
-        <p class="section-heading__subtitle">{{ $subtitle }}</p>
-    @endif
-</header>
+<div {{ $attributes->class(['max-w-2xl', 'mx-auto text-center' => $center]) }}>
+    @if ($eyebrow)<p class="eyebrow">{{ $eyebrow }}</p>@endif
+    <h2 @if ($titleId) id="{{ $titleId }}" @endif class="mt-1 text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">{{ $title }}</h2>
+    @if ($subtitle)<p class="mt-3 text-ink-600">{{ $subtitle }}</p>@endif
+</div>

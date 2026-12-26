@@ -8,7 +8,9 @@ use App\Models\AuditLog;
 use App\Models\DiscordWebhook;
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\Orders\OrderNotifier;
 use App\Services\Orders\OrderPayments;
+use App\Services\Orders\OrderPlacer;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +18,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
-/** Os três webhooks do Discord: pedido realizado, pedido cancelado e pedido pago. */
+/** Webhooks do Discord: pedido realizado, pedido cancelado, pedido pago (e recarga, em TopupTest). */
 class OrderWebhooksTest extends TestCase
 {
     private const PLACED = 'https://discord.com/api/webhooks/111111111111111111/RealizadoRealizadoRealizado01';
@@ -44,14 +46,17 @@ class OrderWebhooksTest extends TestCase
         return Admin::firstOrCreate(['email' => 'dono@teste.com'], ['name' => 'Kaio Dono', 'password' => 'SenhaForte123', 'role' => 'owner', 'is_active' => true]);
     }
 
+    /** Pedido "Aguardando pagamento" + aviso "Pedido realizado" (o mecanismo de avisos, sem a carteira). */
     private function placeOrder(array $items = ['vortex-gt-r' => 2], array $customer = []): Order
     {
         foreach ($items as $slug => $qty) {
             $this->post('/carrinho', ['produto' => $slug, 'quantidade' => $qty]);
         }
-        $this->post('/finalizar', CartAndCheckoutTest::customer($customer));
 
-        return Order::latest('id')->firstOrFail();
+        $order = app(OrderPlacer::class)->place(CartAndCheckoutTest::placerData($customer), '127.0.0.1');
+        app(OrderNotifier::class)->notify($order, DiscordWebhook::PLACED);
+
+        return $order->fresh();
     }
 
     private function sentTo(string $url): array
@@ -126,6 +131,20 @@ class OrderWebhooksTest extends TestCase
         $this->assertSame('sent', $order->notifications()->where('event', 'paid')->value('status'));
     }
 
+    public function test_compra_com_creditos_avisa_realizado_e_pago(): void
+    {
+        $this->loginCustomer();
+        $this->post('/carrinho', ['produto' => 'vortex-gt-r']);
+        $this->post('/finalizar', CartAndCheckoutTest::customer())->assertRedirect();
+        $order = Order::firstOrFail();
+
+        $this->assertCount(1, $this->sentTo(self::PLACED));
+        $paid = $this->sentTo(self::PAID);
+        $this->assertCount(1, $paid);
+        $this->assertSame("Pedido pago · {$order->code}", $paid[0]['embeds'][0]['title']);
+        $this->assertSame('Créditos da loja · '.$order->payment_ref, $this->fields($paid[0])['Pagamento']);
+    }
+
     public function test_pagamento_confirmado_duas_vezes_avisa_uma_vez(): void
     {
         $order = $this->placeOrder();
@@ -192,6 +211,7 @@ class OrderWebhooksTest extends TestCase
     {
         $this->responder = fn () => Http::response(null, 404);
 
+        $this->loginCustomer();
         $this->post('/carrinho', ['produto' => 'vortex-gt-r']);
         $order = null;
         $this->post('/finalizar', CartAndCheckoutTest::customer())->assertRedirect();
@@ -267,6 +287,7 @@ class OrderWebhooksTest extends TestCase
         (new \ReflectionProperty($this->app, 'isRunningInConsole'))->setValue($this->app, false);
         $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class); // CSRF só é dispensado no modo console
 
+        $this->loginCustomer();
         $this->post('/carrinho', ['produto' => 'vortex-gt-r']);
         $this->post('/finalizar', CartAndCheckoutTest::customer())->assertRedirect();
 

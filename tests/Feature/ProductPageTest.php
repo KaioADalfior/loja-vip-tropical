@@ -78,7 +78,7 @@ class ProductPageTest extends TestCase
     public function test_mostra_produtos_relacionados_da_mesma_categoria(): void
     {
         $this->get('/produtos/vortex-gt-r')
-            ->assertSee('Produtos similares')
+            ->assertSee('Você também pode gostar')
             ->assertSee('Phantom S Coupé')
             ->assertSee('Raptor Street');
     }

@@ -1,42 +1,53 @@
 # Identidade visual — TROPICAL ROLEPLAY
 
-A loja pública usa o tema **"pôr do sol em Los Santos"**: céu violeta, sol laranja/rosa, mar
-turquesa e folhas de palmeira, com títulos condensados e letreiros pincelados (estilo GTA V).
-O **painel administrativo continua com o visual original** e só recebeu a logo nova.
+Tema **claro, areia e oceano**, com a paleta tirada da logo. Visual limpo e profissional: fundo cor de
+areia, cartões brancos, azul-oceano nas ações e azul-petróleo nos textos. Loja e painel seguem a mesma
+identidade.
 
-## Onde fica cada coisa
+## Tecnologias
 
-| Arquivo | O que é |
+| Parte | Como é feito |
 |---|---|
-| `resources/css/store/theme.css` | Cores e fontes da loja (redefine os tokens só na loja) |
-| `resources/css/store/tropical.css` | Visual tropical: cabeçalho, banner, categorias, cards, VIP, rodapé |
-| `resources/css/base/tokens.css` | Cores originais (usadas pelo painel) — **não altere** para mudar a loja |
-| `resources/images/tropical/fronds.svg` | Folhas de palmeira (decoração) |
-| `public/images/brand/logo-tropical.png` / `.webp` | Logo oficial |
-| `public/images/brand/favicon-48.png`, `apple-touch-icon.png`, `icon-512.png` | Ícones do site |
-| `public/images/banners/hero-tropical-*.webp/.jpg` | Banner padrão (arte original, sem imagens do jogo) |
+| Loja | Blade + **Livewire 4** + **Tailwind CSS 4** (`resources/css/app.css`, `resources/js/app.js`) |
+| Painel | Blade + CSS próprio com as mesmas cores (`resources/css/admin.css`, `resources/js/admin.js`) |
+| Fonte | Plus Jakarta Sans (pacote `@fontsource-variable/plus-jakarta-sans`, sem serviços externos) |
+| Ícones | Lucide (`resources/icons`), via `<x-icon name="..." />` |
+
+### Componentes Livewire (`app/Livewire`)
+
+| Componente | O que faz |
+|---|---|
+| `CartCounter` | Botão do carrinho no topo; a quantidade atualiza sozinha |
+| `AddToCart` | Quantidade, "Comprar agora" e "Adicionar ao carrinho" na página do produto |
+| `CartPage` | Alterar quantidade e remover itens do carrinho |
+| `ProductCatalog` | Busca, categoria, ordenação e paginação em `/produtos` (filtros ficam na URL) |
+| `OrderPayment` | Botão "Pagar agora" (InfinitePay) e confirmação automática na página do pedido |
+
+Todos funcionam com a política de segurança da loja (CSP): o Livewire está no modo `csp_safe`
+(`config/livewire.php`) e os scripts usam o *nonce* da página. Sem JavaScript, os formulários continuam
+funcionando pelas rotas normais.
 
 ## Paleta
 
-| Uso | Cor |
+| Nome no Tailwind | Uso | Cor |
+|---|---|---|
+| `sand-50` / `sand-200` | Fundo / bordas | `#FDFBF7` / `#EFE5D5` |
+| `ocean-600` | Botões, links, destaques | `#1383B9` |
+| `ocean-50` | Fundos de ícones e selos | `#EEF7FC` |
+| `ink-900` / `ink-600` | Textos | `#18323A` / `#4A6A71` |
+| `ink-950` | Rodapé | `#0F2328` |
+| `palm-600` | "À vista no Pix", confirmações | `#23875A` |
+| `bark-600` | Avisos | `#665147` |
+
+As cores ficam no bloco `@theme` de `resources/css/app.css` (loja) e em `resources/css/base/tokens.css` (painel).
+
+## Imagens
+
+| Arquivo | Uso |
 |---|---|
-| Fundo | `#0D0A16` |
-| Destaque (botões, links ativos) | degradê `#FFB347 → #FF6A2B → #FF3D7F` |
-| Turquesa (selos, links) | `#2EE6D0` |
-| Verde palmeira (preços, confirmações) | `#3DDC84` |
-| Texto | `#FBF7FF` / `#BCB1CF` |
+| `public/images/brand/logo-tropical.png` / `.webp` | Logo (sobre um quadrado escuro no topo, para as letras brancas aparecerem) |
+| `public/images/banners/hero-praia-*.webp/.jpg` | Banner padrão e arte dos produtos sem foto (ilustração original) |
 
-Fontes: **Anton** (títulos), **Poppins** (textos) e **Permanent Marker** (letreiros pincelados).
-Todas são auto-hospedadas (pacotes `@fontsource`).
-
-## Logo
-
-A logo enviada tem 200×200 px. Ela fica nítida no cabeçalho e no rodapé, mas para telas de alta
-resolução e para o ícone de compartilhamento (`icon-512.png`) o ideal é uma versão maior
-(PNG transparente com 1000 px ou mais). Para trocar, substitua `public/images/brand/logo-tropical.png`
-e `.webp`, ou envie pelo painel em **Configurações → Logo**.
-
-## Banner
-
-O banner da página inicial continua editável em **Painel → Banners**. Sem banner cadastrado,
-a loja usa a arte padrão `hero-tropical-*`.
+O banner da página inicial continua editável em **Painel → Banners**. Produtos sem imagem mostram a
+ilustração de praia com o ícone da categoria. Para fotos de produto, use imagens **quadradas**
+(ex.: 1408×1408): elas aparecem inteiras no card e na página do produto.

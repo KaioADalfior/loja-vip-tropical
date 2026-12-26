@@ -9,10 +9,10 @@
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
 <body class="admin admin-login">
-    <div class="admin-login__bg" aria-hidden="true" style="--skyline: url('{{ asset('images/brand/skyline.webp') }}')"></div>
+    <div class="admin-login__bg" aria-hidden="true" style="--hero: url('{{ asset('images/banners/hero-praia-1440.webp') }}')"></div>
 
     <main class="admin-login__card">
-        <img src="{{ $store->logoUrl() }}" alt="{{ $store->name() }}" class="admin-login__logo" width="175" height="126">
+        <span class="admin-login__logo"><img src="{{ $store->logoUrl() }}" alt="{{ $store->name() }}" width="175" height="126"></span>
         <span class="eyebrow">Painel administrativo</span>
         <h1 class="admin-login__title">Acesso restrito</h1>
 

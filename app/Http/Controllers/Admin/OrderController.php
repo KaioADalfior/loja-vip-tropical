@@ -8,7 +8,9 @@ use App\Models\Order;
 use App\Services\Audit\AuditLogger;
 use App\Services\Orders\OrderCancellation;
 use App\Services\Orders\OrderNotifier;
-use App\Services\Payments\PixPayments;
+use App\Models\WalletTransaction;
+use App\Services\Wallet\Wallet;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -65,7 +67,6 @@ class OrderController extends Controller
     {
         $admin = $request->user('admin');
 
-        // Também cancela o Pix no Mercado Pago, para que não possa mais ser pago.
         if (! $cancellation->cancel($order, $admin ? "{$admin->name} (painel)" : 'Painel')) {
             return back()->with('error', 'Somente pedidos aguardando pagamento podem ser cancelados.');
         }
@@ -75,20 +76,34 @@ class OrderController extends Controller
         return back()->with('success', "Pedido {$order->code} cancelado.");
     }
 
-    /** Consulta o Mercado Pago agora (ex.: o webhook não chegou). */
-    public function syncPayment(Order $order, PixPayments $pix): RedirectResponse
+    /** Devolve o valor de um pedido pago com créditos ao saldo do jogador (somente Dono). */
+    public function refund(Request $request, Order $order, AuditLogger $audit, Wallet $wallet, OrderNotifier $notifier): RedirectResponse
     {
-        try {
-            $result = $pix->sync($order);
-        } catch (\App\Services\Payments\PaymentException $e) {
-            return back()->with('error', $e->getMessage());
+        Gate::authorize('manage-settings');
+        $admin = $request->user('admin');
+
+        $refunded = DB::transaction(function () use ($order, $wallet, $admin) {
+            $fresh = Order::whereKey($order->id)->lockForUpdate()->first();
+
+            if (! $fresh || ! $fresh->isPaid() || $fresh->payment_provider !== Order::PROVIDER_CREDITS || ! $fresh->customer) {
+                return false;
+            }
+
+            $fresh->forceFill(['status' => Order::STATUS_REFUNDED, 'canceled_at' => now()])->save();
+            $wallet->credit($fresh->customer, $fresh->total_cents, WalletTransaction::REFUND, "Estorno do pedido {$fresh->code}", order: $fresh, admin: $admin);
+
+            return true;
+        });
+
+        if (! $refunded) {
+            return back()->with('error', 'Somente pedidos pagos com créditos podem ser estornados.');
         }
 
-        return back()->with('success', match ($result) {
-            Order::STATUS_PAID => 'Pagamento confirmado pelo Mercado Pago.',
-            Order::STATUS_CANCELED => 'O Pix expirou ou foi cancelado no Mercado Pago. Pedido cancelado.',
-            default => 'Situação conferida no Mercado Pago: nada mudou.',
-        });
+        $order->refresh();
+        $notifier->notify($order, DiscordWebhook::CANCELED, $admin ? "{$admin->name} (estorno em créditos)" : 'Painel (estorno em créditos)');
+        $audit->record('order.refunded', "Pedido {$order->code} estornado em créditos", $order, ['pedido' => $order->code, 'valor' => $order->formattedTotal()]);
+
+        return back()->with('success', "Pedido {$order->code} estornado: {$order->formattedTotal()} voltaram para os créditos do jogador.");
     }
 
     /** Reenvia um aviso ao Discord (ex.: o webhook estava errado ou o Discord estava fora do ar). */

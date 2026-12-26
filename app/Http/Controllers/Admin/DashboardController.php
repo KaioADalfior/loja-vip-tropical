@@ -26,7 +26,8 @@ class DashboardController extends Controller
                 ['label' => 'Categorias', 'value' => $categories->where('is_active', true)->count(), 'total' => $categories->count(), 'icon' => 'folder', 'route' => 'admin.categories.index'],
                 ['label' => 'Planos VIP ativos', 'value' => VipPlan::where('is_active', true)->count(), 'total' => VipPlan::count(), 'icon' => 'crown', 'route' => 'admin.plans.index'],
                 ['label' => 'Visitas a produtos (7 dias)', 'value' => (int) ProductViewStat::where('date', '>=', now()->subDays(6)->toDateString())->sum('views'), 'total' => null, 'icon' => 'eye', 'route' => 'admin.products.index'],
-                ['label' => 'Pedidos aguardando pagamento', 'value' => Order::where('status', Order::STATUS_PENDING)->count(), 'total' => Order::count(), 'icon' => 'receipt', 'route' => 'admin.orders.index'],
+                ['label' => 'Pedidos pagos', 'value' => Order::where('status', Order::STATUS_PAID)->count(), 'total' => Order::count(), 'icon' => 'receipt', 'route' => 'admin.orders.index'],
+                ['label' => 'Jogadores', 'value' => \App\Models\Customer::count(), 'total' => null, 'icon' => 'users', 'route' => 'admin.customers.index'],
             ],
             'missingWebhooks' => collect(DiscordWebhook::EVENTS)
                 ->filter(fn ($v, $event) => ! DiscordWebhook::where('event', $event)->exists())
@@ -46,16 +47,19 @@ class DashboardController extends Controller
      */
     private function securityWarnings(\Illuminate\Http\Request $request): array
     {
-        $mp = config('services.mercadopago');
-        $mpOn = filled($mp['access_token'] ?? null);
+        $ip = config('services.infinitepay');
+        $ipOn = (bool) ($ip['enabled'] ?? false);
 
         $warnings = [
-            $mpOn && ! filled($mp['webhook_secret'] ?? null) ? 'Defina MP_WEBHOOK_SECRET: sem a chave secreta, os avisos de pagamento do Mercado Pago são recusados.' : null,
+            ! app(\App\Services\Auth\DiscordOAuth::class)->isConfigured()
+                ? 'Defina DISCORD_CLIENT_ID e DISCORD_CLIENT_SECRET no .env: sem o login com Discord, os jogadores não conseguem entrar, recarregar nem comprar.' : null,
+            $ipOn && \App\Services\Payments\InfinitePayGateway::normalizeHandle((string) ($ip['handle'] ?? '')) === null
+                ? 'INFINITEPAY_ENABLED está ligado, mas a INFINITEPAY_HANDLE (InfiniteTag) está vazia ou inválida: os pagamentos continuam desligados.' : null,
         ];
 
         if (app()->environment('production')) {
             $warnings = [...$warnings,
-                $mpOn && str_starts_with((string) $mp['access_token'], 'TEST-') ? 'O Mercado Pago está com credencial de TESTE: nenhum pagamento real será recebido.' : null,
+                $ipOn && ! str_starts_with((string) config('app.url'), 'https://') ? 'Defina APP_URL com https://: a InfinitePay precisa desse endereço para avisar os pagamentos e devolver o jogador à loja.' : null,
                 config('app.debug') ? 'APP_DEBUG está ligado: erros mostram detalhes internos do sistema. Use APP_DEBUG=false.' : null,
                 ! $request->isSecure() ? 'O site não está em HTTPS. Ative o certificado SSL na hospedagem.' : null,
                 $request->isSecure() && ! config('session.secure') ? 'Defina SESSION_SECURE_COOKIE=true para o cookie de sessão só trafegar em HTTPS.' : null,

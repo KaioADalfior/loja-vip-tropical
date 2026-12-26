@@ -1,14 +1,17 @@
 # Discord — TROPICAL ROLEPLAY Loja VIP
 
-A loja usa **três webhooks**, todos sobre pedidos dos jogadores:
+A loja usa **quatro webhooks**:
 
 | Webhook | Quando chega mensagem | Cor |
 |---|---|---|
-| **Pedido realizado** | O jogador finalizou o pedido (ainda aguardando pagamento) | Azul |
-| **Pedido cancelado** | O pedido foi cancelado no painel | Vermelho |
-| **Pedido pago** | O pagamento foi confirmado — hora de liberar os itens | Verde |
+| **Pedido realizado** | O jogador finalizou uma compra | Azul |
+| **Pedido cancelado** | O pedido foi cancelado ou estornado em créditos no painel | Vermelho |
+| **Pedido pago** | A compra foi paga com créditos — hora de liberar os itens | Verde |
+| **Recarga de créditos** | Uma recarga foi confirmada na InfinitePay | Azul-oceano |
 
-Pode usar um canal diferente para cada um ou o mesmo canal para os três.
+Como toda compra é paga com créditos na hora, cada compra gera **Pedido realizado** e **Pedido pago**. Se
+preferir uma mensagem só, deixe **Pedido realizado** sem webhook.
+Pode usar um canal diferente para cada um ou o mesmo canal para todos.
 
 As ações do painel (login, produto editado, configurações…) **não** vão para o Discord: ficam registradas em
 **Painel → Logs**.
@@ -29,7 +32,8 @@ No canal desejado: **Editar canal → Integrações → Webhooks → Novo webhoo
 
 Código do pedido, nome completo, Discord (perfil clicável + ID), **CPF mascarado** (`***.456.789-**`),
 ID do personagem, e-mail e WhatsApp **mascarados**, itens (quantidade, valor e categoria) e total.
-No cancelamento aparece quem cancelou; no pagamento, a forma de pagamento.
+No cancelamento aparece quem cancelou; no pagamento, "Créditos da loja" e o número do lançamento no extrato.
+Na recarga: jogador (Discord), valor pago, bônus, créditos, forma (Pix/cartão) e NSU — sem CPF nem contatos.
 Os dados completos ficam apenas no painel, criptografados.
 
 ## 4. Acompanhar os envios

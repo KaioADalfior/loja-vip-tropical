@@ -3,207 +3,212 @@
         [$taglineMain, $taglineAccent] = $banner->titleParts();
     @endphp
 
-    {{-- ===================== HERO ===================== --}}
-    <section class="hero" aria-labelledby="hero-title" data-hero>
-        <div class="hero__media" aria-hidden="true">
+    {{-- ===================== BANNER ===================== --}}
+    <section class="mx-auto max-w-7xl px-4 pt-6 sm:px-6" aria-labelledby="hero-title">
+        <div class="relative isolate overflow-hidden rounded-[28px] bg-ocean-200">
             <picture>
                 <source media="(max-width: 900px)" srcset="{{ $banner->imageSmallUrl() }}" @if (str_ends_with($banner->imageSmallUrl(), '.webp')) type="image/webp" @endif>
                 <source srcset="{{ $banner->imageUrl() }}" @if (str_ends_with($banner->imageUrl(), '.webp')) type="image/webp" @endif>
-                <img src="{{ $banner->imageFallbackUrl() }}" alt="" class="hero__img" fetchpriority="high" decoding="async" data-hero-img>
+                <img src="{{ $banner->imageFallbackUrl() }}" alt="" class="absolute inset-0 -z-10 size-full object-cover object-[70%_50%]" fetchpriority="high" decoding="async">
             </picture>
-            <div class="hero__shade"></div>
-            <div class="hero__sweep"></div>
-            <div class="hero__sun" aria-hidden="true"></div>
-            <div class="hero__fronds hero__fronds--left"></div>
-            <div class="hero__fronds hero__fronds--right"></div>
-        </div>
+            <div class="absolute inset-0 -z-10 bg-gradient-to-r from-sand-50/95 via-sand-50/75 to-sand-50/0 md:via-sand-50/45" aria-hidden="true"></div>
 
-        <div class="container hero__inner">
-            <div class="hero__content">
-                <p class="hero__kicker hero__anim" style="--d: 0">
-                    <span class="hero__script">Bem-vindo à Tropical</span>
-                    <span class="tag-chip">Loja oficial · {{ $store->name() }}</span>
-                </p>
+            <div class="max-w-xl px-6 py-14 sm:px-12 sm:py-24">
+                <x-ui.badge color="white" class="backdrop-blur">
+                    <span class="size-1.5 rounded-full bg-palm-500"></span> Bem-vindo à Tropical · Loja oficial
+                </x-ui.badge>
 
-                <h1 id="hero-title" class="hero__title hero__anim" style="--d: 1">
+                <h1 id="hero-title" class="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight text-ink-950 sm:text-6xl">
                     {{ $taglineMain }}
                     @if ($taglineAccent)
-                        <span class="hero__title-accent">{{ $taglineAccent }}</span>
+                        <span class="text-ocean-600">{{ $taglineAccent }}</span>
                     @endif
                 </h1>
 
                 @if ($banner->subtitle)
-                    <p class="hero__subtitle hero__anim" style="--d: 2">{{ $banner->subtitle }}</p>
+                    <p class="mt-5 max-w-md text-base leading-7 text-ink-700 sm:text-lg">{{ $banner->subtitle }}</p>
                 @endif
 
-                <div class="hero__actions hero__anim" style="--d: 3">
+                <div class="mt-8 flex flex-wrap gap-3">
                     <x-ui.button :href="route('products.index')" size="lg" icon-end="arrow-right">Explorar produtos</x-ui.button>
-                    <x-ui.button :href="route('vip')" variant="ghost" size="lg" icon="crown">Ver planos VIP</x-ui.button>
+                    <x-ui.button :href="route('vip')" variant="secondary" size="lg" icon="crown">Planos VIP</x-ui.button>
                 </div>
-
-                <ul class="hero__chips hero__anim" style="--d: 4" aria-label="Destaques da loja">
-                    <li><x-icon name="layers-2" /> {{ count($categories) }} categorias</li>
-                    <li><x-icon name="crown" /> Planos VIP</li>
-                    <li><x-icon name="shield-check" /> Itens 100% virtuais</li>
-                </ul>
             </div>
         </div>
 
-        <a href="#destaques" class="hero__scroll" aria-label="Rolar para os produtos">
-            <span></span>
-        </a>
-        <svg class="hero__wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path d="M0 48 C 180 18 360 18 540 40 S 900 72 1080 46 S 1320 14 1440 34 L1440 80 L0 80 Z" />
-        </svg>
+        <ul class="mt-4 grid gap-3 sm:grid-cols-3" aria-label="Por que comprar aqui">
+            @foreach ([
+                ['wallet', $store->paymentsEnabled() ? 'Créditos na hora' : 'Pix em breve', $store->paymentsEnabled() ? 'Carregue com Pix ou cartão e compre na hora' : 'Pagamento online em preparação'],
+                ['user-check', 'Ativação pela equipe', 'Itens vinculados ao seu personagem'],
+                ['headset', 'Suporte no Discord', 'Atendimento direto com a staff'],
+            ] as [$icon, $title, $text])
+                <li class="flex items-center gap-3.5 rounded-2xl border border-sand-200 bg-white px-5 py-4">
+                    <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-ocean-50 text-ocean-700"><x-icon :name="$icon" class="size-5" /></span>
+                    <span>
+                        <span class="block text-sm font-bold text-ink-900">{{ $title }}</span>
+                        <span class="block text-xs text-ink-500">{{ $text }}</span>
+                    </span>
+                </li>
+            @endforeach
+        </ul>
     </section>
 
     {{-- ===================== CATEGORIAS ===================== --}}
     @if ($categories)
-        <section class="section section--tight cat-tiles" aria-labelledby="categorias-title">
-            <div class="container">
-                <div class="tropical-heading">
-                    <span class="tropical-heading__script">Escolha o seu estilo</span>
-                    <h2 id="categorias-title" class="tropical-heading__title">Categorias</h2>
-                </div>
-                <ul class="cat-tiles__grid">
-                    @foreach ($categories as $category)
-                        <li data-reveal style="--stagger: {{ $loop->index }}">
-                            <a href="{{ route('products.index', ['categoria' => $category->slug]) }}" class="cat-tile">
-                                <span class="cat-tile__icon"><x-icon :name="$category->icon" /></span>
-                                <span class="cat-tile__name">{{ $category->name }}</span>
-                                <span class="cat-tile__count">{{ $category->productCount }} {{ $category->productCount === 1 ? 'item' : 'itens' }}</span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
+        <section class="mx-auto mt-20 max-w-7xl px-4 sm:px-6" aria-labelledby="categorias-title">
+            <x-ui.section-heading eyebrow="Categorias" title="Encontre o que você procura" title-id="categorias-title" />
+            <ul class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+                @foreach ($categories as $category)
+                    <li>
+                        <a href="{{ route('products.index', ['categoria' => $category->slug]) }}"
+                           class="cat-tile group flex h-full items-center gap-3 rounded-2xl border border-sand-200 bg-white p-3.5 transition hover:border-ocean-200 hover:shadow-md hover:shadow-ink-900/5">
+                            <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-ocean-50 text-ocean-700 transition group-hover:bg-ocean-600 group-hover:text-white">
+                                <x-icon :name="$category->icon" class="size-5" />
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block truncate text-sm font-bold text-ink-900">{{ $category->name }}</span>
+                                <span class="block text-xs text-ink-500">{{ $category->productCount }} {{ $category->productCount === 1 ? 'item' : 'itens' }}</span>
+                            </span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
         </section>
     @endif
 
-    {{-- ===================== VITRINE ===================== --}}
-    @php $firstTab = $tabs[0]['slug'] ?? null; @endphp
-    <section class="section section--tight shop shop--home" id="destaques" aria-labelledby="vitrine-title" data-shop>
-        <h2 id="vitrine-title" class="visually-hidden">Produtos</h2>
-        <div class="container shop__layout">
-            <x-store.category-sidebar
-                mode="tabs"
-                :categories="$categories"
-                :active="$firstTab"
-                :first="($tabs[0]['slug'] ?? null) === 'destaques' ? ['slug' => 'destaques', 'label' => 'Destaques'] : null" />
+    {{-- ===================== VITRINE (abas por categoria) ===================== --}}
+    <section class="mx-auto mt-20 max-w-7xl px-4 sm:px-6" id="destaques" aria-labelledby="vitrine-title" data-shop>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <x-ui.section-heading eyebrow="Vitrine" title="Produtos em destaque" title-id="vitrine-title" />
+            <x-ui.button :href="route('products.index')" variant="link" icon-end="arrow-right">Ver catálogo completo</x-ui.button>
+        </div>
 
-            <div class="shop__content">
-                @forelse ($tabs as $tab)
-                    <div class="shop__panel" id="loja-{{ $tab['slug'] }}" data-shop-panel="{{ $tab['slug'] }}" @unless ($loop->first) hidden @endunless>
-                        <div class="shop__head">
-                            <h3 class="block-title">{{ $tab['title'] }}</h3>
-                            <a href="{{ $tab['url'] }}" class="link-arrow">
-                                {{ $tab['total'] > count($tab['products']) ? 'Ver todos ('.$tab['total'].')' : 'Abrir no catálogo' }} <x-icon name="arrow-right" />
-                            </a>
-                        </div>
-                        @if ($tab['products'])
-                            <div class="pgrid pgrid--wide">
-                                @foreach ($tab['products'] as $product)
-                                    <x-store.product-card :product="$product" :variant="$loop->index" />
-                                @endforeach
-                            </div>
-                        @else
-                            <p class="empty-state">Ainda não há produtos nesta categoria.</p>
-                        @endif
-                    </div>
-                @empty
-                    <p class="empty-state">Nenhum produto disponível no momento.</p>
-                @endforelse
+        @php $mainTabs = collect($tabs)->filter(fn ($t) => $t['slug'] === 'destaques' || collect($categories)->contains('slug', $t['slug'])); @endphp
+        @if ($tabs)
+            <div class="-mx-4 mt-6 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Categorias da vitrine" data-shop-nav>
+                <div class="flex w-max gap-2">
+                    @foreach ($mainTabs as $tab)
+                        <button type="button" role="tab" data-shop-tab="{{ $tab['slug'] }}" aria-controls="loja-{{ $tab['slug'] }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}"
+                                class="h-10 rounded-full px-4 text-sm font-semibold text-ink-600 ring-1 ring-sand-300 transition hover:text-ink-900 aria-selected:bg-ink-900 aria-selected:text-white aria-selected:ring-ink-900">
+                            {{ $tab['title'] }}
+                        </button>
+                    @endforeach
+                </div>
             </div>
+
+            {{-- Subcategorias de cada categoria principal --}}
+            @foreach ($categories as $category)
+                @if ($category->hasChildren())
+                    <div class="mt-3 flex flex-wrap gap-2" id="sub-{{ $category->slug }}-tabs" data-shop-sub="{{ $category->slug }}" hidden>
+                        <button type="button" data-shop-tab="{{ $category->slug }}" class="h-8 rounded-full px-3 text-xs font-semibold text-ocean-700 ring-1 ring-ocean-200 aria-selected:bg-ocean-600 aria-selected:text-white aria-selected:ring-ocean-600">Todos</button>
+                        @foreach ($category->children as $child)
+                            <button type="button" data-shop-tab="{{ $child->slug }}" class="h-8 rounded-full px-3 text-xs font-semibold text-ocean-700 ring-1 ring-ocean-200 aria-selected:bg-ocean-600 aria-selected:text-white aria-selected:ring-ocean-600">{{ $child->name }}</button>
+                        @endforeach
+                    </div>
+                @endif
+            @endforeach
+        @endif
+
+        <div class="mt-6">
+            @forelse ($tabs as $tab)
+                <div id="loja-{{ $tab['slug'] }}" role="tabpanel" data-shop-panel="{{ $tab['slug'] }}" @unless ($loop->first) hidden @endunless>
+                    <h3 class="sr-only">{{ $tab['title'] }}</h3>
+                    @if ($tab['products'])
+                        <div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+                            @foreach ($tab['products'] as $product)
+                                <x-store.product-card :product="$product" :variant="$loop->index" />
+                            @endforeach
+                        </div>
+                        @if ($tab['total'] > count($tab['products']))
+                            <div class="mt-6 text-center">
+                                <x-ui.button :href="$tab['url']" variant="secondary" icon-end="arrow-right">Ver todos ({{ $tab['total'] }})</x-ui.button>
+                            </div>
+                        @endif
+                    @else
+                        <p class="rounded-2xl border border-dashed border-sand-300 px-6 py-12 text-center text-sm text-ink-500">Ainda não há produtos nesta categoria.</p>
+                    @endif
+                </div>
+            @empty
+                <p class="rounded-2xl border border-dashed border-sand-300 px-6 py-12 text-center text-sm text-ink-500">Nenhum produto disponível no momento.</p>
+            @endforelse
         </div>
     </section>
 
-    {{-- ===================== PLANOS VIP (resumo) ===================== --}}
+    {{-- ===================== PLANOS VIP ===================== --}}
     @if ($plans)
-        <section class="section vip-teaser" aria-labelledby="vip-teaser-title">
-            <div class="vip-teaser__bg" aria-hidden="true"></div>
-            <div class="container">
-                <div class="tropical-heading tropical-heading--center">
-                    <span class="tropical-heading__script">Viva a cidade no topo</span>
-                    <h2 id="vip-teaser-title" class="tropical-heading__title">Benefícios VIP</h2>
-                    <p class="tropical-heading__text">Prioridade na fila, vagas extras, tags exclusivas e muito mais. Escolha o plano que combina com a sua história.</p>
-                </div>
-                <div class="vip-teaser__grid">
+        <section class="mt-24 bg-sand-100 py-20" aria-labelledby="vip-teaser-title">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6">
+                <x-ui.section-heading center eyebrow="Planos VIP" title="Benefícios VIP" title-id="vip-teaser-title"
+                    subtitle="Prioridade na fila, vagas extras, tags exclusivas e muito mais. Escolha o plano que combina com a sua história." />
+
+                <div class="mt-12 grid gap-6 md:grid-cols-3">
                     @foreach ($plans as $plan)
-                        <article @class(['vip-card', 'vip-card--'.$plan->tier, 'vip-card--featured' => $plan->recommended]) data-reveal style="--stagger: {{ $loop->index }}">
+                        <article @class([
+                            'relative flex flex-col rounded-3xl bg-white p-7',
+                            'border-2 border-ocean-600 shadow-xl shadow-ocean-900/10' => $plan->recommended,
+                            'border border-sand-200' => ! $plan->recommended,
+                        ])>
                             @if ($plan->recommended)
-                                <span class="vip-card__ribbon"><x-icon name="star" /> Mais escolhido</span>
+                                <span class="absolute -top-3 left-7 rounded-full bg-ocean-600 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">Mais escolhido</span>
                             @endif
-                            <span class="vip-card__icon"><x-icon :name="$plan->icon" /></span>
-                            <h3 class="vip-card__name">{{ $plan->name }}</h3>
-                            <p class="vip-card__price">{{ $plan->formattedPrice() }} <small>/ {{ $plan->durationLabel() }}</small></p>
-                            <ul class="vip-card__benefits">
+                            <div class="flex items-center gap-3">
+                                <span @class(['grid size-10 place-items-center rounded-xl',
+                                    'bg-ocean-50 text-diamond' => $plan->tier === 'diamond',
+                                    'bg-amber-50 text-gold' => $plan->tier === 'gold',
+                                    'bg-sand-100 text-silver' => ! in_array($plan->tier, ['gold', 'diamond'])])>
+                                    <x-icon :name="$plan->icon" class="size-5" />
+                                </span>
+                                <h3 class="text-lg font-bold text-ink-900">{{ $plan->name }}</h3>
+                            </div>
+                            <p class="mt-5 flex items-baseline gap-1">
+                                <span class="text-4xl font-extrabold tracking-tight text-ink-950">{{ $plan->formattedPrice() }}</span>
+                                <span class="text-sm text-ink-500">/ {{ $plan->durationLabel() }}</span>
+                            </p>
+                            <ul class="mt-6 flex-1 space-y-3 text-sm text-ink-700">
                                 @foreach (array_slice($plan->benefits, 0, 4) as $benefit)
-                                    <li><x-icon name="check" /> {{ $benefit }}</li>
+                                    <li class="flex gap-3"><x-icon name="check" class="mt-0.5 size-4 text-palm-600" /> {{ $benefit }}</li>
                                 @endforeach
                             </ul>
+                            <x-ui.button :href="route('vip')" :variant="$plan->recommended ? 'primary' : 'secondary'" block class="mt-8">Ver detalhes</x-ui.button>
                         </article>
                     @endforeach
                 </div>
-                <div class="vip-teaser__actions">
-                    <x-ui.button :href="route('vip')" size="lg" icon="crown" icon-end="arrow-right">Ver todos os benefícios</x-ui.button>
-                </div>
             </div>
         </section>
     @endif
 
-    {{-- ===================== GARANTIAS ===================== --}}
-    <section class="section section--tight" aria-label="Como funciona">
-        <div class="container">
-            <ul class="feature-grid">
-                <li class="feature" data-reveal>
-                    <span class="feature__badge"><x-icon name="check" class="feature__icon" /></span>
-                    <h3 class="feature__title">Ativação acompanhada</h3>
-                    <p class="feature__text">A equipe da cidade libera os benefícios direto no seu personagem.</p>
-                </li>
-                <li class="feature" data-reveal style="--stagger: 1">
-                    <span class="feature__badge"><x-icon name="lock" class="feature__icon" /></span>
-                    <h3 class="feature__title">Segurança</h3>
-                    <p class="feature__text">Itens 100% virtuais, válidos apenas dentro do servidor. Seus dados ficam protegidos.</p>
-                </li>
-                <li class="feature" data-reveal style="--stagger: 2">
-                    <span class="feature__badge"><x-icon name="headset" class="feature__icon" /></span>
-                    <h3 class="feature__title">Suporte no Discord</h3>
-                    <p class="feature__text">Dúvidas sobre algum item? A equipe responde pelo Discord oficial.</p>
-                </li>
-            </ul>
+    {{-- ===================== DÚVIDAS ===================== --}}
+    <section class="mx-auto mt-20 grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr]" aria-labelledby="duvidas-title">
+        <div>
+            <x-ui.section-heading eyebrow="Dúvidas" title="Perguntas frequentes" title-id="duvidas-title"
+                subtitle="Tudo o que você precisa saber antes de comprar." />
+            <x-ui.button :href="route('info')" variant="link" icon-end="arrow-right" class="mt-4">Mais informações</x-ui.button>
+        </div>
+        <div class="divide-y divide-sand-200 rounded-2xl border border-sand-200 bg-white">
+            @foreach ($faq as $item)
+                <details class="group px-5 py-1" name="faq-home">
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
+                        {{ $item['q'] }}
+                        <x-icon name="chevron-down" class="size-5 text-ink-400 transition group-open:rotate-180" />
+                    </summary>
+                    <p class="pb-5 text-sm leading-6 text-ink-600">{{ $item['a'] }}</p>
+                </details>
+            @endforeach
         </div>
     </section>
 
-
-    {{-- ===================== DÚVIDAS E CONTATO ===================== --}}
-    <section class="section section--tight help" aria-labelledby="duvidas-title">
-        <div class="container help__grid">
-            <div class="help__faq">
-                <h2 id="duvidas-title" class="visually-hidden">Dúvidas frequentes</h2>
-                @foreach ($faq as $item)
-                    <details class="panel faq-item" name="faq-home">
-                        <summary>{{ $item['q'] }} <x-icon name="chevron-down" /></summary>
-                        <p>{{ $item['a'] }}</p>
-                    </details>
-                @endforeach
-                <a href="{{ route('info') }}" class="link-arrow">Mais informações <x-icon name="arrow-right" /></a>
-            </div>
-
-            <div class="panel contact-card">
-                <h2 class="contact-card__title">Entre em contato</h2>
-                <p class="contact-card__text">Fale com a equipe pelas nossas redes.</p>
-                <div class="contact-card__links">
-                    @if ($store->instagramUrl())
-                        <a href="{{ $store->instagramUrl() }}" target="_blank" rel="noopener noreferrer" class="contact-card__link"><x-icon name="instagram" /><span class="visually-hidden">Instagram</span></a>
-                    @endif
-                    @if ($store->discordUrl())
-                        <a href="{{ $store->discordUrl() }}" target="_blank" rel="noopener noreferrer" class="contact-card__link"><x-icon name="discord" /><span class="visually-hidden">Discord</span></a>
-                    @endif
-                    @if ($store->contactEmail())
-                        <a href="mailto:{{ $store->contactEmail() }}" class="contact-card__link"><x-icon name="mail" /><span class="visually-hidden">E-mail</span></a>
-                    @endif
+    @if ($store->discordUrl())
+        <section class="mx-auto mt-20 max-w-7xl px-4 sm:px-6">
+            <div class="flex flex-col items-start justify-between gap-6 rounded-3xl bg-ocean-600 px-8 py-10 text-white sm:flex-row sm:items-center sm:px-12">
+                <div>
+                    <h2 class="text-2xl font-extrabold tracking-tight">Ficou com alguma dúvida?</h2>
+                    <p class="mt-2 max-w-lg text-ocean-100">Nossa equipe responde no Discord. Informe o código do pedido para agilizar o atendimento.</p>
                 </div>
+                <a href="{{ $store->discordUrl() }}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-ocean-700 transition hover:bg-ocean-50">
+                    <x-icon name="discord" class="size-[18px]" /> Abrir o Discord
+                </a>
             </div>
-        </div>
-    </section>
+        </section>
+    @endif
 </x-layouts.store>

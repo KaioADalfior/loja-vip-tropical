@@ -124,9 +124,9 @@
 }
 
 .admin-alert--success {
-    color: #c9f5de;
-    background: rgb(61 214 140 / 0.08);
-    border-color: rgb(61 214 140 / 0.35);
+    color: #1d6f4b;
+    background: rgb(35 135 90 / 0.08);
+    border-color: rgb(35 135 90 / 0.35);
 }
 
 .admin-alert--success .icon {
@@ -134,9 +134,9 @@
 }
 
 .admin-alert--danger {
-    color: #ffd6d6;
-    background: rgb(255 93 93 / 0.08);
-    border-color: rgb(255 93 93 / 0.4);
+    color: #b91c1c;
+    background: rgb(220 38 38 / 0.08);
+    border-color: rgb(220 38 38 / 0.4);
 }
 
 .admin-alert--danger .icon {
@@ -144,9 +144,9 @@
 }
 
 .admin-alert--warning {
-    color: #f6e7c4;
-    background: rgb(201 162 77 / 0.08);
-    border-color: rgb(201 162 77 / 0.4);
+    color: #7a5a1e;
+    background: rgb(184 134 43 / 0.08);
+    border-color: rgb(184 134 43 / 0.4);
 }
 
 .admin-alert--warning .icon {
@@ -179,7 +179,7 @@
 .admin-badge.is-on,
 .admin-badge.tone-success {
     color: var(--c-money);
-    background: rgb(61 214 140 / 0.12);
+    background: rgb(35 135 90 / 0.12);
 }
 
 .admin-badge.is-accent,
@@ -191,12 +191,12 @@
 .admin-badge.is-warn,
 .admin-badge.tone-warning {
     color: var(--c-gold);
-    background: rgb(201 162 77 / 0.14);
+    background: rgb(184 134 43 / 0.14);
 }
 
 .admin-badge.tone-danger {
     color: var(--c-danger);
-    background: rgb(255 93 93 / 0.12);
+    background: rgb(220 38 38 / 0.12);
 }
 
 .admin-badge.is-gold {
@@ -230,7 +230,7 @@
 .admin-icon-btn.is-danger:hover {
     color: var(--c-danger);
     border-color: var(--c-danger);
-    background: rgb(255 93 93 / 0.08);
+    background: rgb(220 38 38 / 0.08);
 }
 
 /* Tabelas */
@@ -770,7 +770,7 @@
 }
 
 .admin-dialog::backdrop {
-    background: rgb(0 0 0 / 0.65);
+    background: rgb(15 35 40 / 0.45);
     backdrop-filter: blur(3px);
 }
 
@@ -788,7 +788,7 @@
     width: 52px;
     height: 52px;
     color: var(--c-danger);
-    background: rgb(255 93 93 / 0.1);
+    background: rgb(220 38 38 / 0.1);
     border-radius: 50%;
 }
 
@@ -809,7 +809,7 @@
 
 /* Subcategorias na lista de categorias */
 .admin-row-sub td {
-    background: rgb(255 255 255 / 0.012);
+    background: #fdfbf7;
 }
 
 .admin-tree {
@@ -826,7 +826,7 @@
     aspect-ratio: 3 / 1;
     padding: 16px;
     background:
-        repeating-conic-gradient(rgb(255 255 255 / 0.03) 0 25%, transparent 0 50%) 0 0 / 16px 16px,
+        repeating-conic-gradient(rgb(24 50 58 / 0.04) 0 25%, transparent 0 50%) 0 0 / 16px 16px,
         var(--c-bg-2);
 }
 

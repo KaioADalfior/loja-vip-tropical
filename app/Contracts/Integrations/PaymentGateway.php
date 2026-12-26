@@ -2,35 +2,36 @@
 
 namespace App\Contracts\Integrations;
 
-use App\Models\Order;
+use App\Services\Payments\CheckoutLink;
+use App\Services\Payments\PaymentCheck;
 use App\Services\Payments\PaymentException;
-use App\Services\Payments\PixCharge;
-use App\Services\Payments\ProviderStatus;
-use Illuminate\Http\Request;
 
 /**
- * Provedor de pagamento Pix. Implementação: MercadoPagoGateway (Orders API).
- * Sem credenciais configuradas, a loja usa DisabledPaymentGateway (pedido fica aguardando).
+ * Provedor de pagamento das recargas de créditos. Implementação: InfinitePayGateway (Checkout
+ * Integrado: o jogador paga com Pix ou cartão na página da InfinitePay). Desligado, a loja usa
+ * DisabledPaymentGateway (não é possível recarregar e nada é cobrado).
  */
 interface PaymentGateway
 {
     public function isEnabled(): bool;
 
-    /** Nome curto salvo em orders.payment_provider (ex.: "mercadopago"). */
+    /** Nome curto salvo em topups.payment_provider (ex.: "infinitepay"). */
     public function name(): string;
 
-    /** Gera a cobrança Pix do pedido. @throws PaymentException */
-    public function createPix(Order $order): PixCharge;
-
-    /** Consulta a situação atual da cobrança no provedor (fonte da verdade). @throws PaymentException */
-    public function fetch(string $providerId): ProviderStatus;
-
-    /** Cancela a cobrança no provedor (quando ainda não foi paga). Nunca lança exceção. */
-    public function cancel(string $providerId): bool;
+    /**
+     * Cria o link de pagamento.
+     *
+     * @param  string  $redirectUrl  para onde o jogador volta depois de pagar
+     * @param  string  $webhookUrl  endereço que o provedor chama quando o pagamento é aprovado
+     *
+     * @throws PaymentException
+     */
+    public function createCheckout(Payable $payable, string $redirectUrl, string $webhookUrl): CheckoutLink;
 
     /**
-     * Confere a assinatura de uma notificação (webhook) e devolve o ID da cobrança
-     * a consultar. null = notificação inválida ou que não interessa.
+     * Pergunta ao provedor se a transação informada pagou esta cobrança (fonte da verdade).
+     *
+     * @throws PaymentException quando o provedor não responde
      */
-    public function verifyWebhook(Request $request): ?string;
+    public function check(Payable $payable, string $transactionNsu, string $slug): PaymentCheck;
 }

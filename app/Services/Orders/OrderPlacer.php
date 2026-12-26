@@ -9,7 +9,7 @@ use App\Services\Cart\CartLine;
 use App\Support\Cpf;
 use Illuminate\Support\Facades\DB;
 
-/** Transforma o carrinho em um pedido "Aguardando pagamento". */
+/** Transforma o carrinho em um pedido (status inicial: "Aguardando pagamento"). */
 class OrderPlacer
 {
     public function __construct(private Cart $cart) {}
@@ -17,7 +17,19 @@ class OrderPlacer
     /**
      * @param  array{customer_name: string, customer_cpf: string, discord_id: string, character_id: ?string, customer_email: ?string, customer_phone: ?string}  $customer
      */
-    public function place(array $customer, ?string $ip): ?Order
+    public function place(array $customer, ?string $ip, ?int $customerId = null): ?Order
+    {
+        $order = $this->create($customer, $ip, $customerId);
+
+        if ($order) {
+            $this->cart->clear();
+        }
+
+        return $order;
+    }
+
+    /** Cria o pedido sem esvaziar o carrinho (quem chama esvazia depois de concluir). */
+    public function create(array $customer, ?string $ip, ?int $customerId = null): ?Order
     {
         $lines = $this->cart->lines();
 
@@ -25,11 +37,12 @@ class OrderPlacer
             return null;
         }
 
-        $order = DB::transaction(function () use ($lines, $customer, $ip) {
+        return DB::transaction(function () use ($lines, $customer, $ip, $customerId) {
             // Categoria atual de cada produto (nome completo "Carros › Carros VIP" fica salvo no item).
             $products = Product::with('category.parent')->findMany(array_map(fn (CartLine $l) => $l->productId, $lines))->keyBy('id');
 
             $order = Order::create([
+                'customer_id' => $customerId,
                 'code' => Order::newCode(),
                 'status' => Order::STATUS_PENDING,
                 'customer_name' => $customer['customer_name'],
@@ -60,9 +73,5 @@ class OrderPlacer
 
             return $order;
         });
-
-        $this->cart->clear();
-
-        return $order;
     }
 }

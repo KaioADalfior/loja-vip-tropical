@@ -24,14 +24,14 @@ class StorePagesTest extends TestCase
 
         $response->assertOk()
             ->assertSee($expected)
-            ->assertSee('class="site-header"', false)
-            ->assertSee('class="site-footer"', false)
+            ->assertSee('class="site-header ', false)
+            ->assertSee('class="site-footer ', false)
             ->assertSee('Versão demonstrativa')
             ->assertSee('images/brand/logo-tropical.webp', false);
     }
 
     #[DataProvider('pagesProvider')]
-    public function test_aviso_legal_da_rockstar_presente_em_todas_as_paginas(string $uri): void
+    public function test_aviso_legal_da_rockstar_presente_em_todas_as_paginas(string $uri, string $expected): void
     {
         $this->get($uri)->assertSee('Não é afiliado, aprovado, patrocinado ou endossado pela Rockstar Games');
     }

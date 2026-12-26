@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Services\Audit\AuditLogger;
+use App\Services\Wallet\CreditSettings;
+use App\Support\Money;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+/** Regras das recargas: pacotes, valor mínimo/máximo e faixas de bônus (somente Dono). */
+class CreditSettingsController extends Controller
+{
+    public const MAX_PACKAGES = 6;
+    public const MAX_TIERS = 5;
+
+    public function edit(CreditSettings $credits): View
+    {
+        Gate::authorize('manage-settings');
+
+        return view('admin.credits.edit', ['credits' => $credits]);
+    }
+
+    public function update(Request $request, CreditSettings $credits, AuditLogger $audit): RedirectResponse
+    {
+        Gate::authorize('manage-settings');
+
+        $data = $request->validate([
+            'min' => ['required', 'string', 'max:12'],
+            'max' => ['required', 'string', 'max:12'],
+            'packages' => ['array', 'max:'.self::MAX_PACKAGES],
+            'packages.*' => ['nullable', 'string', 'max:12'],
+            'bonus' => ['array', 'max:'.self::MAX_TIERS],
+            'bonus.*.min' => ['nullable', 'string', 'max:12'],
+            'bonus.*.percent' => ['nullable', 'integer', 'between:1,100'],
+        ], [], ['min' => 'valor mínimo', 'max' => 'valor máximo', 'bonus.*.percent' => 'porcentagem do bônus']);
+
+        $min = Money::parseBrl($data['min']);
+        $max = Money::parseBrl($data['max']);
+        $errors = [];
+
+        if ($min === null || $min < CreditSettings::LIMIT_MIN) {
+            $errors['min'] = 'O valor mínimo precisa ser de pelo menos '.Money::brl(CreditSettings::LIMIT_MIN).' (mínimo da InfinitePay).';
+        }
+        if ($max === null || $max > CreditSettings::LIMIT_MAX || ($min !== null && $max < $min)) {
+            $errors['max'] = 'O valor máximo precisa ficar entre o mínimo e '.Money::brl(CreditSettings::LIMIT_MAX).'.';
+        }
+
+        $packages = [];
+        foreach ($data['packages'] ?? [] as $i => $value) {
+            if (blank($value)) {
+                continue;
+            }
+            $cents = Money::parseBrl($value);
+            if ($cents === null || ($min !== null && $cents < $min) || ($max !== null && $cents > $max)) {
+                $errors["packages.{$i}"] = 'Cada pacote precisa ficar entre o valor mínimo e o máximo.';
+            } else {
+                $packages[] = $cents;
+            }
+        }
+
+        $tiers = [];
+        foreach ($data['bonus'] ?? [] as $i => $tier) {
+            if (blank($tier['min'] ?? null) && blank($tier['percent'] ?? null)) {
+                continue;
+            }
+            $cents = Money::parseBrl($tier['min'] ?? '');
+            if ($cents === null || $cents < CreditSettings::LIMIT_MIN || blank($tier['percent'] ?? null)) {
+                $errors["bonus.{$i}.min"] = 'Preencha o valor a partir do qual vale o bônus e a porcentagem.';
+            } else {
+                $tiers[] = ['min' => $cents, 'percent' => (int) $tier['percent']];
+            }
+        }
+
+        if ($errors) {
+            return back()->withErrors($errors)->withInput();
+        }
+
+        $packages = array_values(array_unique($packages));
+        sort($packages);
+        $credits->save($packages, $min, $max, $tiers);
+
+        $audit->record('credits.settings_changed', 'Regras de recarga e bônus alteradas', properties: [
+            'mínimo' => Money::brl($min), 'máximo' => Money::brl($max),
+            'pacotes' => implode(', ', array_map(fn ($c) => Money::brl($c), $packages)) ?: 'padrão',
+            'bônus' => implode(', ', array_map(fn ($t) => 'a partir de '.Money::brl($t['min']).': +'.$t['percent'].'%', $tiers)) ?: 'sem bônus',
+        ]);
+
+        return redirect()->route('admin.credits.edit')->with('success', 'Regras de recarga salvas.');
+    }
+}

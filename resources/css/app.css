@@ -1,0 +1,155 @@
+/*
+ * TROPICAL ROLEPLAY — estilos da loja e do painel (Tailwind CSS 4).
+ * Paleta tirada da logo: areia, azul-oceano, azul-petróleo e verde-palmeira.
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+@plugin '@tailwindcss/typography';
+
+@source '../views';
+@source '../../app/View';
+@source '../../app/Livewire';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+    /* Areia (fundos e bordas) */
+    --color-sand-50: #fdfbf7;
+    --color-sand-100: #f8f2e8;
+    --color-sand-200: #efe5d5;
+    --color-sand-300: #e1ceb5;
+    --color-sand-400: #cdb08d;
+    --color-sand-500: #a98b67;
+
+    /* Azul-oceano (ação principal) */
+    --color-ocean-50: #eef7fc;
+    --color-ocean-100: #d8edf8;
+    --color-ocean-200: #b3dbf0;
+    --color-ocean-300: #86c3e4;
+    --color-ocean-400: #61a4cc;
+    --color-ocean-500: #2b93c7;
+    --color-ocean-600: #1383b9;
+    --color-ocean-700: #0f6b98;
+    --color-ocean-800: #11577a;
+    --color-ocean-900: #134865;
+
+    /* Azul-petróleo (textos e superfícies escuras) */
+    --color-ink-300: #b6c6c9;
+    --color-ink-400: #8fa5a9;
+    --color-ink-500: #67838a;
+    --color-ink-600: #4a6a71;
+    --color-ink-700: #33555c;
+    --color-ink-800: #23444b;
+    --color-ink-900: #18323a;
+    --color-ink-950: #0f2328;
+
+    /* Verde-palmeira (Pix, sucesso) */
+    --color-palm-50: #ecf8f1;
+    --color-palm-100: #d3efdf;
+    --color-palm-500: #2f9e6b;
+    --color-palm-600: #23875a;
+    --color-palm-700: #1d6f4b;
+
+    /* Madeira (detalhes quentes) */
+    --color-bark-50: #f7f1ed;
+    --color-bark-500: #8a6d5f;
+    --color-bark-600: #665147;
+
+    /* VIP */
+    --color-silver: #8b98a5;
+    --color-gold: #b8862b;
+    --color-diamond: #1383b9;
+
+    --radius-4xl: 2rem;
+}
+
+@layer base {
+    html {
+        -webkit-font-smoothing: antialiased;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-sand-50 font-sans text-ink-900;
+    }
+
+    ::selection {
+        @apply bg-ocean-200 text-ink-950;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-ocean-500;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    /* Ícones (resources/icons). Tamanho padrão; utilitários como size-4 substituem. */
+    .icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .card {
+        @apply rounded-2xl border border-sand-200 bg-white;
+    }
+
+    .input {
+        @apply block h-11 w-full rounded-xl border border-sand-300 bg-white px-3.5 text-sm text-ink-900 shadow-xs transition placeholder:text-ink-400 focus:border-ocean-500 focus:outline-none focus:ring-4 focus:ring-ocean-100 disabled:bg-sand-100 aria-invalid:border-red-500 aria-invalid:focus:ring-red-100;
+    }
+
+    textarea.input {
+        @apply h-auto min-h-28 py-3 leading-6;
+    }
+
+    select.input {
+        @apply appearance-none bg-[length:1rem] bg-[right_0.85rem_center] bg-no-repeat pr-10;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2367838a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+
+    .label {
+        @apply mb-1.5 block text-sm font-semibold text-ink-800;
+    }
+
+    .hint {
+        @apply mt-1.5 text-xs text-ink-500;
+    }
+
+    .field-error {
+        @apply mt-1.5 flex items-center gap-1.5 text-xs font-medium text-red-600;
+    }
+
+    .eyebrow {
+        @apply text-sm font-semibold text-ocean-700;
+    }
+
+    /* Texto vindo do painel (descrição do produto em Markdown) */
+    .rich-text {
+        @apply prose prose-sm max-w-none text-ink-700 sm:prose-base prose-headings:font-bold prose-headings:text-ink-900 prose-a:text-ocean-700 prose-strong:text-ink-900 prose-li:marker:text-ocean-500;
+    }
+
+    .cart-btn__count {
+        @apply grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-[11px] font-bold text-ocean-700;
+    }
+
+    .visually-hidden {
+        @apply sr-only;
+    }
+}

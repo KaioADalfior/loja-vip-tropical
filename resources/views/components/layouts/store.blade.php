@@ -7,14 +7,14 @@
     $pageDescription = $description ?? $store->get('short_description');
 @endphp
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="scroll-pt-24">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $pageDescription }}">
-    <meta name="theme-color" content="#0D0A16">
-    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#FDFBF7">
+    <meta name="color-scheme" content="light">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ $store->name() }}">
@@ -24,14 +24,13 @@
 
     <link rel="icon" type="image/png" sizes="48x48" href="{{ asset('images/brand/favicon-48.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('images/brand/apple-touch-icon.png') }}">
-    @php $logoType = str_ends_with(strtolower(parse_url($store->logoUrl(), PHP_URL_PATH) ?? ''), '.png') ? 'image/png' : 'image/webp'; @endphp
-    <link rel="preload" as="image" href="{{ $store->logoUrl() }}" type="{{ $logoType }}">
 
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">document.documentElement.classList.add('js')</script>
-    @vite(['resources/css/store.css', 'resources/js/store.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
 </head>
-<body class="store">
-    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<body class="store flex min-h-screen flex-col">
+    <a href="#conteudo" class="sr-only z-50 rounded-lg bg-ink-900 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Pular para o conteúdo</a>
 
     @if ($store->isDemo())
         <x-store.demo-bar />
@@ -39,21 +38,23 @@
 
     <x-store.header />
 
-    @if (session('cart_added') || session('cart_error'))
-        <div @class(['toast', 'toast--error' => session('cart_error')]) role="status" data-toast>
-            <x-icon :name="session('cart_error') ? 'circle-alert' : 'circle-check'" />
-            <span>{{ session('cart_error') ?? session('cart_added') }}</span>
-            @if (session('cart_added') && ! request()->routeIs('cart.*'))
-                <a href="{{ route('cart.show') }}" class="toast__link">Ver carrinho</a>
-            @endif
-            <button type="button" class="toast__close" data-toast-close aria-label="Fechar aviso"><x-icon name="x" /></button>
-        </div>
-    @endif
-
-    <main id="conteudo" tabindex="-1">
+    <main id="conteudo" tabindex="-1" class="flex-1 focus:outline-none">
         {{ $slot }}
     </main>
 
     <x-store.footer />
+
+    {{-- Avisos (toast) --}}
+    <div class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4 sm:bottom-6 sm:items-end sm:px-6" data-toasts aria-live="polite">
+        @if (session('cart_added') || session('cart_error') || session('notice'))
+            <x-store.toast :type="session('cart_error') ? 'error' : 'success'" :link="session('cart_added') && ! request()->routeIs('cart.*')" data-toast>
+                {{ session('cart_error') ?? session('cart_added') ?? session('notice') }}
+            </x-store.toast>
+        @endif
+    </div>
+    <template id="toast-success"><x-store.toast type="success" link>&nbsp;</x-store.toast></template>
+    <template id="toast-error"><x-store.toast type="error">&nbsp;</x-store.toast></template>
+
+    @livewireScripts
 </body>
 </html>

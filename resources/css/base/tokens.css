@@ -1,40 +1,40 @@
 /* ==========================================================================
-   Design tokens — identidade visual TROPICAL ROLEPLAY
-   Compartilhados entre loja e painel administrativo.
+   Design tokens do PAINEL (tema claro: areia e oceano).
+   A loja usa o Tailwind (resources/css/app.css) com a mesma paleta.
    ========================================================================== */
 :root {
     /* Superfícies */
-    --c-bg: #0a0b0e;
-    --c-bg-2: #0e1014;
-    --c-bg-3: #07080a;
-    --c-surface: #14161b;
-    --c-surface-2: #1b1e25;
-    --c-surface-3: #22262f;
-    --c-border: #2a2e38;
-    --c-border-strong: #3a3f4c;
+    --c-bg: #fdfbf7;
+    --c-bg-2: #f8f2e8;
+    --c-bg-3: #f8f2e8;
+    --c-surface: #ffffff;
+    --c-surface-2: #fdfbf7;
+    --c-surface-3: #f8f2e8;
+    --c-border: #efe5d5;
+    --c-border-strong: #e1ceb5;
 
     /* Azul de destaque (o painel usa estes valores; a loja os redefine em store/theme.css) */
-    --c-blue: #2f7bff;
-    --c-blue-hover: #5b9bff;
-    --c-blue-deep: #1447b8;
-    --c-blue-ink: #0d1a33;
-    --c-blue-a10: rgb(47 123 255 / 0.1);
-    --c-blue-a20: rgb(47 123 255 / 0.2);
-    --c-blue-a35: rgb(47 123 255 / 0.35);
+    --c-blue: #1383b9;
+    --c-blue-hover: #0f6b98;
+    --c-blue-deep: #11577a;
+    --c-blue-ink: #eef7fc;
+    --c-blue-a10: rgb(19 131 185 / 0.08);
+    --c-blue-a20: rgb(19 131 185 / 0.16);
+    --c-blue-a35: rgb(19 131 185 / 0.3);
 
     /* Texto */
-    --c-text: #f2f4f8;
-    --c-text-2: #9aa3b2;
-    --c-text-3: #6b7383;
+    --c-text: #18323a;
+    --c-text-2: #4a6a71;
+    --c-text-3: #67838a;
 
     /* Complementares (uso pontual) */
-    --c-gold: #c9a24d;
-    --c-money: #3dd68c;
-    --c-danger: #ff5d5d;
+    --c-gold: #b8862b;
+    --c-money: #23875a;
+    --c-danger: #dc2626;
 
     /* Tipografia */
-    --f-body: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --f-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+    --f-body: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --f-display: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
 
     --fs-xs: 0.75rem;
     --fs-sm: 0.875rem;
@@ -54,15 +54,15 @@
     --header-h: 76px;
 
     /* Formas */
-    --radius-sm: 4px;
-    --radius: 8px;
-    --radius-lg: 14px;
-    --chamfer: 12px;
+    --radius-sm: 8px;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --chamfer: 0px;
 
     /* Sombras e brilhos */
-    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
-    --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px rgb(0 0 0 / 0.5);
-    --glow-blue: 0 0 0 1px var(--c-blue-a35), 0 8px 32px var(--c-blue-a35);
+    --shadow-1: 0 1px 2px rgb(24 50 58 / 0.04), 0 8px 24px rgb(24 50 58 / 0.06);
+    --shadow-2: 0 2px 4px rgb(24 50 58 / 0.06), 0 24px 48px rgb(24 50 58 / 0.12);
+    --glow-blue: 0 0 0 4px var(--c-blue-a20);
 
     /* Movimento */
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);

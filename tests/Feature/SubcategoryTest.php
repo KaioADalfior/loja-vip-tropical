@@ -36,7 +36,7 @@ class SubcategoryTest extends AdminTestCase
         $response->assertSee('Catálogo · Carros')->assertSee('Carros › Carros Importados');
         // A família fica aberta na barra lateral e a subcategoria aparece como ativa.
         $this->assertMatchesRegularExpression('/id="sub-carros-link"(?![^>]*hidden)/', $response->getContent());
-        $this->assertMatchesRegularExpression('/cat-item--sub is-active[^>]*aria-current="page"/', $response->getContent());
+        $this->assertMatchesRegularExpression('/id="sub-carros-link"[^>]*>.*?setCategory\(\'carros-importados\'\)[^>]*aria-current="page"/s', $response->getContent());
     }
 
     public function test_pagina_do_produto_mostra_a_hierarquia_no_caminho(): void

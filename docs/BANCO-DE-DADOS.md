@@ -43,7 +43,10 @@ As migrations são as mesmas para os dois bancos: nada é específico de SQLite.
 | `settings` | Configurações públicas (chave/valor) | Nome, logo, link do Discord, e-mail, frases, desconto trimestral. **Nunca guardar segredos aqui** |
 | `admins` | Administradores do painel | Separada de `users` (reservada para jogadores no futuro). Senha com hash |
 | `audit_logs` | Registro de ações administrativas | Exibido em Painel → Logs (não vai ao Discord) |
-| `orders` | Pedidos dos jogadores | `code` (DTR-XXXXXX), `status` (`pending_payment`, `paid`, `canceled`). **CPF, e-mail e telefone criptografados** com a `APP_KEY`. Pagamento: `payment_provider`, `payment_ref` (ID no Mercado Pago), `pix_qr_code`, `pix_qr_image`, `pix_expires_at`, `payment_error` |
+| `customers` | Jogadores (login com Discord) | `discord_id` (único), nome/avatar do Discord, `balance_cents` (saldo de créditos), `is_blocked`. **CPF, e-mail e telefone criptografados** |
+| `wallet_transactions` | Extrato de créditos (nunca editado nem apagado) | `type` (`topup`, `bonus`, `purchase`, `refund`, `adjustment`), `amount_cents` (+/−), `balance_after_cents`, ligação com recarga, pedido ou administrador |
+| `topups` | Recargas pela InfinitePay | `code` (REC-XXXXXX), `amount_cents`, `bonus_cents`, `status` (`pending`, `paid`, `canceled`), dados do pagamento e do aviso no Discord |
+| `orders` | Pedidos dos jogadores | `code` (DTR-XXXXXX), `customer_id`, `status` (`pending_payment`, `paid`, `canceled`, `refunded`). **CPF, e-mail e telefone criptografados** com a `APP_KEY`. Pagamento: `payment_provider` (`creditos`), `payment_ref` (nº do lançamento no extrato), `paid_at`. As colunas `payment_url`, `payment_expires_at`, `payment_nsu`, `payment_method`, `payment_receipt_url` e `payment_error` ficaram de uma versão anterior e não são mais usadas nos pedidos |
 | `order_items` | Itens de cada pedido | Cópia de nome, categoria e preço no momento da compra |
 | `order_notifications` | Avisos enviados ao Discord | Um por pedido e evento (`placed`, `canceled`, `paid`), com situação e motivo de falha |
 | `discord_webhooks` | Os três webhooks | `event` + `url` **criptografada** com a `APP_KEY`; nunca sai na API/HTML |

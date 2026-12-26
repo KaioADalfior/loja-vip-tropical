@@ -1,5 +1,6 @@
 /* ==========================================================================
    TROPICAL ROLEPLAY — Painel administrativo (entrada do Vite, separada da loja)
+   Tema claro com a paleta da logo (areia e oceano), igual à loja.
    ========================================================================== */
 @import './base/fonts.css';
 @import './base/tokens.css';
@@ -14,3 +15,4 @@
 @import './admin/layout.css';
 @import './admin/components.css';
 @import './admin/pages.css';
+@import './admin/theme.css';

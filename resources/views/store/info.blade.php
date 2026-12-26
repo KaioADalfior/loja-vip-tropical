@@ -2,24 +2,35 @@
     <x-ui.page-hero eyebrow="Central de informações" title="Informações"
         subtitle="Como a loja funciona, termos de compra e avisos importantes." />
 
-    <section class="section section--tight">
-        <div class="container prose-grid">
-            <article class="info-block" id="como-funciona" data-reveal>
+    <section class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[220px_1fr]">
+        <nav class="hidden lg:block" aria-label="Nesta página">
+            <ul class="sticky top-24 space-y-1 text-sm font-medium">
+                <li><a href="#como-funciona" class="block rounded-lg px-3 py-2 text-ink-600 hover:bg-sand-100 hover:text-ink-900">Como funciona</a></li>
+                <li><a href="#termos" class="block rounded-lg px-3 py-2 text-ink-600 hover:bg-sand-100 hover:text-ink-900">Termos de compra</a></li>
+                <li><a href="#privacidade" class="block rounded-lg px-3 py-2 text-ink-600 hover:bg-sand-100 hover:text-ink-900">Privacidade</a></li>
+                <li><a href="#avisos" class="block rounded-lg px-3 py-2 text-ink-600 hover:bg-sand-100 hover:text-ink-900">Avisos importantes</a></li>
+            </ul>
+        </nav>
+        <div class="space-y-6">
+            <article class="rich-text scroll-mt-24 rounded-3xl border border-sand-200 bg-white p-6 sm:p-10" id="como-funciona">
                 <h2>Como funciona</h2>
                 <p>
-                    Escolha os produtos, adicione ao carrinho e finalize informando seus dados. O pedido fica registrado
-                    com um código (ex.: DTR-7K3QX9) como <strong>“Aguardando pagamento”</strong>.
+                    Entre com a sua <strong>conta do Discord</strong> (a loja não pede senha) e carregue <strong>créditos</strong>.
                     @if ($store->paymentsEnabled())
-                        Em seguida, pague com Pix pelo QR Code ou pelo “copia e cola”. O Pix vale por tempo limitado;
-                        se vencer sem pagamento, o pedido é cancelado automaticamente.
+                        A recarga é paga com Pix ou cartão em até 12x, na página segura da InfinitePay, e os créditos caem na sua
+                        conta assim que o pagamento é confirmado.
                     @else
-                        O pagamento online ainda não está disponível: nenhum valor é cobrado por esta página.
+                        A recarga online ainda não está disponível: nenhum valor é cobrado por esta página.
                     @endif
-                    Quando o pagamento for confirmado, a equipe é avisada e libera os itens no seu personagem.
+                </p>
+                <p>
+                    Com saldo, escolha os produtos e finalize: o valor sai dos seus créditos na hora, o pedido recebe um código
+                    (ex.: DTR-7K3QX9) e já fica como <strong>“Pago”</strong>. A equipe é avisada e libera os itens no seu personagem.
+                    Saldo, extrato, pedidos e recargas ficam em <strong>Minha conta</strong>.
                 </p>
             </article>
 
-            <article class="info-block info-block--terms" id="termos" data-reveal>
+            <article class="rich-text scroll-mt-24 rounded-3xl border border-sand-200 bg-white p-6 sm:p-10" id="termos">
                 <h2>Termos de Compra · TROPICAL RP</h2>
                 <p>
                     Agradecemos por escolher apoiar o projeto TROPICAL RP! Sua contribuição é essencial para manter nosso
@@ -35,6 +46,13 @@
                 <p>
                     Não oferecemos reembolso devido à natureza das doações. Elas são destinadas a apoiar o projeto e não
                     têm caráter comercial.
+                </p>
+
+                <h3>Créditos da loja</h3>
+                <p>
+                    Os créditos ficam vinculados à sua conta do Discord, são pessoais e intransferíveis e só podem ser usados
+                    nesta loja. Eles não têm validade e não podem ser trocados por dinheiro. Bônus de recarga são promocionais
+                    e podem mudar a qualquer momento; o bônus vale como estava no momento da recarga.
                 </p>
 
                 <h3>Necessidade de doações</h3>
@@ -62,16 +80,18 @@
                     cidade e aproveite ao máximo a sua jornada no TROPICAL RP!
                 </p>
 
-                <p class="info-block__agree">Ao efetuar uma doação, você está de acordo com os termos acima!</p>
+                <p class="rounded-xl border-l-4 border-ocean-600 bg-ocean-50 px-5 py-4 font-bold uppercase tracking-wide text-ink-900">Ao efetuar uma doação, você está de acordo com os termos acima!</p>
             </article>
 
-            <article class="info-block" id="privacidade" data-reveal>
+            <article class="rich-text scroll-mt-24 rounded-3xl border border-sand-200 bg-white p-6 sm:p-10" id="privacidade">
                 <h2>Privacidade e dados pessoais</h2>
                 <p>
-                    Ao finalizar um pedido pedimos nome completo, CPF, e-mail e ID do Discord (obrigatórios) e, se você quiser,
+                    Ao finalizar uma compra pedimos nome completo, CPF e e-mail (obrigatórios; o ID do Discord vem do login) e, se você quiser,
                     ID do personagem e WhatsApp. Esses dados servem apenas para identificar o comprador, entregar
                     os itens ao personagem correto e falar com você sobre o pedido. Não vendemos seus dados. Eles são
-                    compartilhados apenas com o processador do pagamento (Mercado Pago: nome, e-mail e CPF, para gerar o Pix).
+                    compartilhados apenas com o processador do pagamento das recargas (InfinitePay: nome e e-mail). Dados do cartão
+                    são digitados direto na página da InfinitePay e a loja não tem acesso a eles. Do Discord, a loja recebe apenas
+                    seu ID, nome de usuário, avatar e e-mail verificado, para criar sua conta.
                 </p>
                 <p>
                     CPF, e-mail e WhatsApp são guardados <strong>criptografados</strong>. No canal interno da equipe no
@@ -84,7 +104,7 @@
                 </p>
             </article>
 
-            <article class="info-block" id="avisos" data-reveal>
+            <article class="rich-text scroll-mt-24 rounded-3xl border border-sand-200 bg-white p-6 sm:p-10" id="avisos">
                 <h2>Avisos importantes</h2>
                 <p>
                     {{ $store->name() }} é um servidor independente e não é afiliado, aprovado ou patrocinado

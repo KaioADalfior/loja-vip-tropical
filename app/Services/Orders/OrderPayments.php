@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Ponto ÚNICO para confirmar pagamentos.
  *
- * A integração de pagamento (webhook do Mercado Pago) deve chamar markPaid() somente
- * depois de validar a notificação com o provedor. O aviso "Pedido pago" do Discord nasce aqui.
+ * A integração de pagamento (InfinitePay) deve chamar markPaid() somente depois de conferir
+ * a transação na API do provedor. O aviso "Pedido pago" do Discord nasce aqui.
  */
 class OrderPayments
 {

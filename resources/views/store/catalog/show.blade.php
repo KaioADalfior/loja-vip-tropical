@@ -1,150 +1,132 @@
 <x-layouts.store :title="$product->name" :description="$product->summary">
-    <section class="pdp">
-        <div class="container">
-            <nav class="breadcrumb" aria-label="Você está em">
-                <a href="{{ route('home') }}">Início</a>
-                <x-icon name="chevron-right" />
-                <a href="{{ route('products.index') }}">Produtos</a>
-                <x-icon name="chevron-right" />
-                @if ($product->category->parentSlug)
-                    <a href="{{ route('products.index', ['categoria' => $product->category->parentSlug]) }}">{{ $product->category->parentName }}</a>
-                    <x-icon name="chevron-right" />
+    <div class="mx-auto max-w-7xl px-4 sm:px-6">
+        <nav class="flex flex-wrap items-center gap-1.5 py-6 text-sm text-ink-500" aria-label="Você está em">
+            <a href="{{ route('home') }}" class="hover:text-ink-900">Início</a>
+            <x-icon name="chevron-right" class="size-4 text-ink-300" />
+            <a href="{{ route('products.index') }}" class="hover:text-ink-900">Produtos</a>
+            @if ($product->category->parentSlug)
+                <x-icon name="chevron-right" class="size-4 text-ink-300" />
+                <a href="{{ route('products.index', ['categoria' => $product->category->parentSlug]) }}" class="hover:text-ink-900">{{ $product->category->parentName }}</a>
+            @endif
+            <x-icon name="chevron-right" class="size-4 text-ink-300" />
+            <a href="{{ route('products.index', ['categoria' => $product->category->slug]) }}" class="hover:text-ink-900">{{ $product->category->name }}</a>
+            <x-icon name="chevron-right" class="size-4 text-ink-300" />
+            <span class="font-medium text-ink-900" aria-current="page">{{ $product->name }}</span>
+        </nav>
+
+        <article class="pdp-hero grid gap-8 lg:grid-cols-2 lg:gap-12" aria-labelledby="produto-title">
+            <div class="relative h-fit overflow-hidden rounded-3xl border border-sand-200 bg-white p-3">
+                <x-store.product-media :product="$product" size="large" class="rounded-2xl" />
+                @if ($product->hasDiscount())
+                    <x-ui.badge class="absolute left-6 top-6 bg-ocean-600! text-white! ring-0!">-{{ $product->discountPercent() }}%</x-ui.badge>
                 @endif
-                <a href="{{ route('products.index', ['categoria' => $product->category->slug]) }}">{{ $product->category->name }}</a>
-                <x-icon name="chevron-right" />
-                <span aria-current="page">{{ $product->name }}</span>
-            </nav>
+            </div>
 
-            <div class="pdp__layout">
-                {{-- ============ Coluna principal ============ --}}
-                <div class="pdp__main">
-                    <article class="panel pdp-hero">
-                        <div class="pdp-hero__media">
-                            <x-store.product-media :product="$product" size="large" :variant="crc32($product->slug)" />
-                            @if ($product->hasDiscount())
-                                <span class="discount-tag discount-tag--lg"><x-icon name="trending-down" /> -{{ $product->discountPercent() }}%</span>
-                            @endif
-                        </div>
+            <div class="lg:py-2">
+                <div class="flex flex-wrap gap-2">
+                    <x-ui.badge :icon="$product->category->icon">{{ $product->category->fullName() }}</x-ui.badge>
+                    @if ($product->badge)
+                        <x-ui.badge color="sand" class="uppercase tracking-wide">{{ $product->badge }}</x-ui.badge>
+                    @endif
+                </div>
 
-                        <div class="pdp-hero__info">
-                            <h1 class="pdp-hero__title">{{ $product->name }}</h1>
+                <h1 id="produto-title" class="mt-4 text-3xl font-extrabold tracking-tight text-ink-950 sm:text-4xl">{{ $product->name }}</h1>
+                @if ($product->summary)
+                    <p class="mt-3 text-[15px] leading-7 text-ink-600">{{ $product->summary }}</p>
+                @endif
 
-                            <ul class="pdp-hero__chips" aria-label="Informações rápidas">
-                                <li class="info-chip">
-                                    <a href="{{ route('products.index', ['categoria' => $product->category->slug]) }}">
-                                        <x-icon :name="$product->category->icon" /> {{ $product->category->fullName() }}
-                                    </a>
-                                </li>
-                                @if ($product->badge)
-                                    <li class="info-chip info-chip--accent"><x-icon name="zap" /> {{ $product->badge }}</li>
-                                @endif
-                            </ul>
+                <div class="mt-6">
+                    @if ($product->hasDiscount())
+                        <p class="text-sm text-ink-500">De <s>{{ $product->formattedComparePrice() }}</s> por</p>
+                    @endif
+                    <div class="flex flex-wrap items-end gap-x-3 gap-y-1">
+                        <p class="text-4xl font-extrabold tracking-tight text-ink-950">{{ $product->formattedPrice() }}</p>
+                        <p class="mb-1.5 flex items-center gap-1 text-sm font-semibold text-palm-600">
+                            <x-icon name="zap" class="size-4" /> À vista no Pix @if ($store->isDemo())<span class="font-normal text-ink-400">· preço demonstrativo</span>@endif
+                        </p>
+                    </div>
+                </div>
 
-                            <div class="pdp-hero__price">
-                                @if ($product->hasDiscount())
-                                    <span class="pdp-hero__old">De <s>{{ $product->formattedComparePrice() }}</s></span>
-                                @endif
-                                <span class="pdp-hero__value">{{ $product->formattedPrice() }}</span>
-                                <span class="pdp-hero__method">{{ $store->isDemo() ? 'À vista no Pix · preço demonstrativo' : 'À vista no Pix' }}</span>
-                            </div>
+                <div class="mt-8">
+                    <livewire:add-to-cart :slug="$product->slug" :name="$product->name" />
+                </div>
 
-                            <div class="pdp-hero__actions">
-                                <form method="POST" action="{{ route('cart.add') }}" class="pdp-hero__buy pdp-hero__buybox">
-                                    @csrf
-                                    <input type="hidden" name="produto" value="{{ $product->slug }}">
-                                    <button type="submit" name="comprar" value="1" class="shop-btn shop-btn--primary shop-btn--lg">
-                                        <x-icon name="shopping-basket" /> Comprar agora
-                                    </button>
-                                    <button type="submit" class="shop-btn shop-btn--ghost shop-btn--lg">
-                                        <x-icon name="plus" /> Adicionar ao carrinho
-                                    </button>
-                                </form>
-                                <div class="pdp-hero__links">
-                                    <a href="{{ $backUrl }}" class="pdp-hero__link"><x-icon name="arrow-left" /> Voltar ao catálogo</a>
-                                    @if ($store->discordUrl())
-                                        <a href="{{ $store->discordUrl() }}" class="pdp-hero__link" target="_blank" rel="noopener noreferrer"><x-icon name="discord" /> Tirar dúvidas</a>
-                                    @endif
-                                    <button type="button" class="pdp-hero__link" data-copy-link="{{ route('products.show', $product->slug) }}">
-                                        <x-icon name="link" /> <span data-copy-label>Copiar link</span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
+                <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                    <a href="{{ $backUrl }}" class="inline-flex items-center gap-1.5 font-medium text-ink-600 hover:text-ink-900"><x-icon name="arrow-left" class="size-4" /> Voltar ao catálogo</a>
+                    @if ($store->discordUrl())
+                        <a href="{{ $store->discordUrl() }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-medium text-ink-600 hover:text-ink-900"><x-icon name="discord" class="size-4" /> Tirar dúvidas</a>
+                    @endif
+                    <button type="button" class="inline-flex items-center gap-1.5 font-medium text-ink-600 hover:text-ink-900" data-copy-link="{{ route('products.show', $product->slug) }}">
+                        <x-icon name="link" class="size-4" /> <span data-copy-label>Copiar link</span>
+                    </button>
+                </div>
 
-                    <article class="panel pdp-desc" aria-labelledby="descricao-title">
-                        <h2 id="descricao-title" class="panel__title">Descrição</h2>
+                <ul class="mt-8 divide-y divide-sand-200 rounded-2xl border border-sand-200 bg-white" aria-label="Informações da compra">
+                    <li class="flex gap-4 p-4">
+                        <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-ocean-50 text-ocean-700"><x-icon name="user-check" class="size-5" /></span>
+                        <div><p class="text-sm font-bold text-ink-900">Ativação no servidor</p><p class="text-sm text-ink-500">Os benefícios são vinculados ao seu personagem pela equipe da cidade logo após o pagamento.</p></div>
+                    </li>
+                    <li class="flex gap-4 p-4">
+                        <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-ocean-50 text-ocean-700"><x-icon name="shield-check" class="size-5" /></span>
+                        <div><p class="text-sm font-bold text-ink-900">Segurança total</p><p class="text-sm text-ink-500">{{ $store->isDemo() ? 'Itens 100% virtuais. Nenhum dado de pagamento é solicitado nesta versão.' : 'Login com o Discord e recarga processada pela InfinitePay. A loja não recebe dados do seu cartão.' }}</p></div>
+                    </li>
+                    <li class="flex items-center gap-4 p-4">
+                        <span class="side-card__pay grid size-10 shrink-0 place-items-center rounded-xl bg-palm-50 text-palm-600"><x-icon name="pix" class="size-5" label="Pix" /></span>
+                        <div><p class="text-sm font-bold text-ink-900">Formas de pagamento</p><p class="text-sm text-ink-500">{{ $store->isDemo() ? 'Créditos da loja, carregados com Pix ou cartão em até 12x (disponível quando a loja for aberta).' : 'Créditos da loja, carregados com Pix ou cartão em até 12x pela InfinitePay.' }}</p></div>
+                    </li>
+                </ul>
+            </div>
+        </article>
 
-                        <div class="rich-text">{!! $product->descriptionHtml() !!}</div>
+        <section class="mt-14 grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:gap-8">
+            <article class="rounded-3xl border border-sand-200 bg-white p-6 sm:p-8" aria-labelledby="descricao-title">
+                <h2 id="descricao-title" class="text-lg font-extrabold tracking-tight text-ink-950">Descrição</h2>
+                <div class="rich-text mt-4">{!! $product->descriptionHtml() !!}</div>
+                <p class="mt-6 flex gap-3 rounded-2xl bg-sand-100 p-4 text-sm leading-6 text-bark-600">
+                    <x-icon name="info" class="mt-0.5 size-[18px]" />
+                    @if ($store->isDemo())
+                        <span>Pagamento online em breve: as compras são pagas com créditos da loja, e a recarga de créditos ainda não está disponível. Nenhum valor é cobrado. Itens 100% virtuais, válidos apenas dentro do servidor.</span>
+                    @else
+                        <span>Pague com seus créditos: carregue com Pix ou cartão e compre na hora. Itens 100% virtuais, válidos apenas dentro do servidor.</span>
+                    @endif
+                </p>
+            </article>
 
-                        @if ($product->benefits)
-                            <hr class="pdp-desc__sep">
-                            <h3 class="pdp-desc__h3">Benefícios inclusos</h3>
-                            <ul class="check-list">
+            @if ($product->benefits || $product->details)
+                <div class="space-y-6">
+                    @if ($product->benefits)
+                        <article class="rounded-3xl border border-sand-200 bg-white p-6 sm:p-8">
+                            <h2 class="text-lg font-extrabold tracking-tight text-ink-950">Benefícios inclusos</h2>
+                            <ul class="mt-4 space-y-3 text-[15px] text-ink-700">
                                 @foreach ($product->benefits as $benefit)
-                                    <li><x-icon name="circle-check" /> {{ $benefit }}</li>
+                                    <li class="flex gap-3"><x-icon name="check" class="mt-1 size-4 text-palm-600" /> {{ $benefit }}</li>
                                 @endforeach
                             </ul>
-                        @endif
-
-                        @if ($product->details)
-                            <hr class="pdp-desc__sep">
-                            <h3 class="pdp-desc__h3">Informações adicionais</h3>
-                            <dl class="spec-list">
+                        </article>
+                    @endif
+                    @if ($product->details)
+                        <article class="rounded-3xl border border-sand-200 bg-white p-6 sm:p-8">
+                            <h2 class="text-lg font-extrabold tracking-tight text-ink-950">Informações adicionais</h2>
+                            <dl class="mt-4 divide-y divide-sand-200 text-sm">
                                 @foreach ($product->details as $label => $value)
-                                    <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
+                                    <div class="flex justify-between gap-4 py-2.5"><dt class="text-ink-500">{{ $label }}</dt><dd class="text-right font-semibold text-ink-900">{{ $value }}</dd></div>
                                 @endforeach
                             </dl>
-                        @endif
-
-                        <p class="notice">
-                            <x-icon name="info" />
-                            @if ($store->isDemo())
-                                <span>Pagamento online em breve: ao finalizar, o pedido fica registrado como “Aguardando pagamento” e nenhum valor é cobrado. Itens 100% virtuais, válidos apenas dentro do servidor.</span>
-                            @else
-                                <span>Pagamento via Pix, confirmado em segundos. Itens 100% virtuais, válidos apenas dentro do servidor.</span>
-                            @endif
-                        </p>
-                    </article>
+                        </article>
+                    @endif
                 </div>
+            @endif
+        </section>
 
-                {{-- ============ Coluna lateral ============ --}}
-                <aside class="pdp__side" aria-label="Informações da compra">
-                    <div class="panel side-card">
-                        <h2 class="side-card__title"><x-icon name="zap" /> Ativação no servidor</h2>
-                        <p class="side-card__text">Os benefícios são vinculados ao seu personagem pela equipe da cidade logo após o pagamento.</p>
-                    </div>
-                    <div class="panel side-card">
-                        <h2 class="side-card__title"><x-icon name="shield-check" /> Segurança total</h2>
-                        <p class="side-card__text">{{ $store->isDemo() ? 'Itens 100% virtuais. Nenhum dado de pagamento é solicitado nesta versão.' : 'Pagamento processado pelo Mercado Pago. Seus dados ficam criptografados.' }}</p>
-                    </div>
-                    <div class="panel side-card">
-                        <h2 class="side-card__title"><x-icon name="credit-card" /> Formas de pagamento</h2>
-                        <p class="side-card__text">{{ $store->isDemo() ? 'Pix à vista, com aprovação automática (disponível quando a loja for aberta).' : 'Pix à vista, com aprovação automática.' }}</p>
-                        <span class="side-card__pay" title="Pix"><x-icon name="pix" label="Pix" /></span>
-                    </div>
-                </aside>
-            </div>
-        </div>
-    </section>
-
-    @if ($related)
-        <section class="section section--tight similar" aria-labelledby="similares-title" data-carousel>
-            <div class="container">
-                <div class="similar__head">
-                    <h2 id="similares-title" class="block-title">Produtos similares</h2>
-                    <div class="carousel-nav">
-                        <button type="button" class="carousel-nav__btn" data-carousel-prev aria-label="Anteriores"><x-icon name="chevron-left" /></button>
-                        <button type="button" class="carousel-nav__btn" data-carousel-next aria-label="Próximos"><x-icon name="chevron-right" /></button>
-                    </div>
-                </div>
-                <div class="carousel-track" data-carousel-track tabindex="0" aria-label="Lista de produtos similares">
-                    @foreach ($related as $item)
+        @if ($related)
+            <section class="mt-16" aria-labelledby="similares-title">
+                <h2 id="similares-title" class="text-2xl font-extrabold tracking-tight text-ink-950">Você também pode gostar</h2>
+                <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+                    @foreach (array_slice($related, 0, 4) as $item)
                         <x-store.product-card :product="$item" :variant="$loop->index + 2" />
                     @endforeach
                 </div>
-            </div>
-        </section>
-    @endif
-
+            </section>
+        @endif
+    </div>
 </x-layouts.store>

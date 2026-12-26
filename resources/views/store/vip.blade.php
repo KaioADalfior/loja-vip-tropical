@@ -1,135 +1,126 @@
-<x-layouts.store title="Planos VIP" description="Conheça os planos VIP Prata, Ouro e Diamante do TROPICAL ROLEPLAY (versão demonstrativa).">
+<x-layouts.store title="Planos VIP" description="Conheça os planos VIP Prata, Ouro e Diamante do TROPICAL ROLEPLAY.">
+    @php
+        $tierIcon = fn ($plan) => match ($plan->tier) {
+            'diamond' => 'bg-ocean-50 text-diamond',
+            'gold' => 'bg-amber-50 text-gold',
+            default => 'bg-sand-100 text-silver',
+        };
+    @endphp
 
-    {{-- ===================== CABEÇALHO ===================== --}}
-    <section class="vip-hero" aria-labelledby="vip-title">
-        <div class="vip-hero__bg" aria-hidden="true"></div>
-        <div class="container vip-hero__inner">
-            <span class="eyebrow hero__anim" style="--d: 0">Assinaturas VIP</span>
-            <h1 id="vip-title" class="vip-hero__title hero__anim" style="--d: 1">Escolha o seu nível</h1>
-            <p class="vip-hero__subtitle hero__anim" style="--d: 2">
-                Três planos, um objetivo: deixar a sua história na Tropical ainda maior.
-                Compare os benefícios e encontre o que combina com o seu estilo de jogo.
-            </p>
-
-            @if ($discount > 0)
-                <fieldset class="billing-toggle js-only hero__anim" style="--d: 3" data-billing>
-                    <legend class="visually-hidden">Período de exibição dos preços</legend>
-                    <label class="billing-toggle__option">
-                        <input type="radio" name="periodo" value="monthly" checked>
-                        <span>Mensal</span>
-                    </label>
-                    <label class="billing-toggle__option">
-                        <input type="radio" name="periodo" value="quarterly">
-                        <span>Trimestral</span>
-                        <span class="billing-toggle__save">-{{ $discount }}%</span>
-                    </label>
-                    <span class="billing-toggle__thumb" aria-hidden="true"></span>
-                </fieldset>
-            @endif
-        </div>
-    </section>
+    <x-ui.page-hero eyebrow="Assinaturas VIP" title="Escolha o seu nível"
+        subtitle="Três planos, um objetivo: deixar a sua história na Tropical ainda maior. Compare os benefícios e encontre o que combina com o seu estilo de jogo.">
+        @if ($discount > 0)
+            <fieldset class="mt-8 inline-flex rounded-xl bg-white p-1 ring-1 ring-sand-300" data-billing>
+                <legend class="sr-only">Período de exibição dos preços</legend>
+                <label class="cursor-pointer">
+                    <input type="radio" name="periodo" value="monthly" checked class="peer sr-only">
+                    <span class="block rounded-lg px-4 py-2 text-sm font-semibold text-ink-600 transition peer-checked:bg-ink-900 peer-checked:text-white">Mensal</span>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="periodo" value="quarterly" class="peer sr-only">
+                    <span class="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-ink-600 transition peer-checked:bg-ink-900 peer-checked:text-white">
+                        Trimestral <span class="rounded-full bg-palm-50 px-2 py-0.5 text-[11px] font-bold text-palm-700">-{{ $discount }}%</span>
+                    </span>
+                </label>
+            </fieldset>
+        @endif
+    </x-ui.page-hero>
 
     {{-- ===================== PLANOS ===================== --}}
-    <section class="section section--tight plans" aria-label="Planos disponíveis">
-        <div class="container">
-            <div class="plan-grid">
-                @foreach ($plans as $plan)
-                    <article @class(['plan', 'plan--'.$plan->tier, 'plan--featured' => $plan->recommended])
-                             aria-labelledby="plano-{{ $plan->slug }}" data-reveal style="--stagger: {{ $loop->index }}">
-                        @if ($plan->recommended)
-                            <span class="plan__ribbon"><x-icon name="star" /> Recomendado</span>
+    <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6" aria-label="Planos disponíveis">
+        <div class="grid gap-6 md:grid-cols-3">
+            @foreach ($plans as $plan)
+                <article @class([
+                    'plan', 'plan--'.$plan->tier, 'plan--featured' => $plan->recommended,
+                    'relative flex flex-col rounded-3xl bg-white p-7',
+                    'border-2 border-ocean-600 shadow-xl shadow-ocean-900/10' => $plan->recommended,
+                    'border border-sand-200' => ! $plan->recommended,
+                ]) aria-labelledby="plano-{{ $plan->slug }}">
+                    @if ($plan->recommended)
+                        <span class="absolute -top-3 left-7 inline-flex items-center gap-1 rounded-full bg-ocean-600 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white"><x-icon name="star" class="size-3" /> Recomendado</span>
+                    @endif
+
+                    <header class="flex items-center gap-3">
+                        <span class="grid size-11 place-items-center rounded-xl {{ $tierIcon($plan) }}"><x-icon :name="$plan->icon" class="size-5" /></span>
+                        <div>
+                            <h2 id="plano-{{ $plan->slug }}" class="text-lg font-bold text-ink-900">{{ $plan->name }}</h2>
+                            <p class="text-sm text-ink-500">{{ $plan->tagline }}</p>
+                        </div>
+                    </header>
+
+                    <div class="mt-6" aria-live="polite">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-ink-400">Preço demonstrativo</p>
+                        <p class="mt-1 flex items-baseline gap-1">
+                            <span class="text-4xl font-extrabold tracking-tight text-ink-950"
+                                  data-monthly="{{ $plan->formattedPrice() }}"
+                                  data-quarterly="{{ $plan->formattedQuarterlyPrice($discount) }}">{{ $plan->formattedPrice() }}</span>
+                            <span class="text-sm text-ink-500"
+                                  data-monthly="/ {{ $plan->durationLabel() }}"
+                                  data-quarterly="/ {{ $plan->durationDays * 3 }} dias">/ {{ $plan->durationLabel() }}</span>
+                        </p>
+                        @if ($discount > 0)
+                            <p class="mt-1 text-xs font-medium text-palm-600" data-quarterly-only hidden>
+                                Equivale a {{ \App\Support\Money::brl(intdiv($plan->quarterlyPriceCents($discount), 3)) }} por mês
+                            </p>
                         @endif
+                    </div>
 
-                        <header class="plan__head">
-                            <span class="plan__icon"><x-icon :name="$plan->icon" /></span>
-                            <h2 id="plano-{{ $plan->slug }}" class="plan__name">{{ $plan->name }}</h2>
-                            <p class="plan__tagline">{{ $plan->tagline }}</p>
-                        </header>
+                    <ul class="mt-6 flex-1 space-y-3 border-t border-sand-200 pt-6 text-sm text-ink-700">
+                        @foreach ($plan->benefits as $benefit)
+                            <li class="flex gap-3"><x-icon name="check" class="mt-0.5 size-4 text-palm-600" /> {{ $benefit }}</li>
+                        @endforeach
+                    </ul>
 
-                        <div class="plan__price" aria-live="polite">
-                            <span class="price__label">Preço demonstrativo</span>
-                            <div class="plan__price-row">
-                                <span class="plan__amount"
-                                      data-monthly="{{ $plan->formattedPrice() }}"
-                                      data-quarterly="{{ $plan->formattedQuarterlyPrice($discount) }}">{{ $plan->formattedPrice() }}</span>
-                                <span class="plan__period"
-                                      data-monthly="/ {{ $plan->durationLabel() }}"
-                                      data-quarterly="/ {{ $plan->durationDays * 3 }} dias">/ {{ $plan->durationLabel() }}</span>
-                            </div>
-                            @if ($discount > 0)
-                                <span class="plan__saving" data-quarterly-only hidden>
-                                    Equivale a {{ \App\Support\Money::brl(intdiv($plan->quarterlyPriceCents($discount), 3)) }} por mês
-                                </span>
-                            @endif
-                        </div>
-
-                        <ul class="plan__benefits">
-                            @foreach ($plan->benefits as $benefit)
-                                <li><x-icon name="check" /> {{ $benefit }}</li>
-                            @endforeach
-                        </ul>
-
-                        <div class="plan__actions">
-                            <x-ui.button href="#comparativo" :variant="$plan->recommended ? 'primary' : 'ghost'" icon-end="arrow-right" class="plan__cta">
-                                Comparar benefícios
-                            </x-ui.button>
-                            <span class="plan__note"><x-icon name="info" /> Indisponível na versão demonstrativa</span>
-                        </div>
-                    </article>
-                @endforeach
-            </div>
+                    <div class="mt-8">
+                        <x-ui.button href="#comparativo" :variant="$plan->recommended ? 'primary' : 'secondary'" icon-end="arrow-right" block>Comparar benefícios</x-ui.button>
+                        <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-500"><x-icon name="info" class="size-3.5" /> Indisponível na versão demonstrativa</p>
+                    </div>
+                </article>
+            @endforeach
         </div>
     </section>
 
     {{-- ===================== COMPARATIVO ===================== --}}
-    <section class="section section--alt" id="comparativo" aria-labelledby="comparativo-title">
-        <div class="container">
-            <div class="section-head" data-reveal>
-                <x-ui.section-heading title-id="comparativo-title" eyebrow="Comparativo" title="Lado a lado"
-                    subtitle="Veja exatamente o que cada plano oferece." />
-            </div>
+    <section class="bg-sand-100 py-16" id="comparativo" aria-labelledby="comparativo-title">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6">
+            <x-ui.section-heading eyebrow="Comparativo" title="Lado a lado" title-id="comparativo-title" subtitle="Veja exatamente o que cada plano oferece." />
 
-            <div class="compare-wrap" role="region" aria-labelledby="comparativo-title" tabindex="0" data-reveal>
-                <table class="compare">
+            <div class="relative mt-8 overflow-x-auto rounded-3xl border border-sand-200 bg-white" role="region" aria-labelledby="comparativo-title" tabindex="0">
+                <table class="w-full min-w-[640px] text-left text-sm">
                     <thead>
-                        <tr>
-                            <th scope="col" class="compare__corner">Benefício</th>
+                        <tr class="border-b border-sand-200">
+                            <th scope="col" class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-ink-500">Benefício</th>
                             @foreach ($plans as $plan)
-                                <th scope="col" @class(['compare__plan', 'compare__plan--'.$plan->tier, 'is-featured' => $plan->recommended])>
-                                    <x-icon :name="$plan->icon" />
-                                    <span>{{ $plan->name }}</span>
-                                    @if ($plan->recommended)
-                                        <small>Recomendado</small>
-                                    @endif
+                                <th scope="col" @class(['px-6 py-4 text-center', 'bg-ocean-50/60' => $plan->recommended])>
+                                    <span class="inline-flex items-center gap-2 font-bold text-ink-900"><x-icon :name="$plan->icon" class="size-4" /> {{ $plan->name }}</span>
+                                    @if ($plan->recommended)<small class="block text-[11px] font-semibold text-ocean-700">Recomendado</small>@endif
                                 </th>
                             @endforeach
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="divide-y divide-sand-200">
                         @foreach ($comparison as $row)
                             <tr>
-                                <th scope="row">{{ $row['label'] }}</th>
+                                <th scope="row" class="px-6 py-3.5 font-medium text-ink-700">{{ $row['label'] }}</th>
                                 @foreach ($plans as $plan)
                                     @php $value = $row['values'][$loop->index] ?? false; @endphp
-                                    <td @class(['is-featured' => $plan->recommended])>
+                                    <td @class(['px-6 py-3.5 text-center', 'bg-ocean-50/60' => $plan->recommended])>
                                         @if ($value === true)
-                                            <x-icon name="circle-check" class="compare__yes" />
-                                            <span class="visually-hidden">Incluso</span>
+                                            <x-icon name="circle-check" class="mx-auto size-5 text-palm-600" /><span class="sr-only">Incluso</span>
                                         @elseif ($value === false)
-                                            <x-icon name="minus" class="compare__no" />
-                                            <span class="visually-hidden">Não incluso</span>
+                                            <x-icon name="minus" class="mx-auto size-5 text-ink-300" /><span class="sr-only">Não incluso</span>
                                         @else
-                                            <span class="compare__text">{{ $value }}</span>
+                                            <span class="font-semibold text-ink-900">{{ $value }}</span>
                                         @endif
                                     </td>
                                 @endforeach
                             </tr>
                         @endforeach
-                        <tr class="compare__price-row">
-                            <th scope="row">Preço demonstrativo</th>
+                        <tr>
+                            <th scope="row" class="px-6 py-4 font-semibold text-ink-900">Preço demonstrativo</th>
                             @foreach ($plans as $plan)
-                                <td @class(['is-featured' => $plan->recommended])>
-                                    <span class="compare__price"
+                                <td @class(['px-6 py-4 text-center', 'bg-ocean-50/60' => $plan->recommended])>
+                                    <span class="text-base font-extrabold text-ink-950"
                                           data-monthly="{{ $plan->formattedPrice() }}"
                                           data-quarterly="{{ $plan->formattedQuarterlyPrice($discount) }}">{{ $plan->formattedPrice() }}</span>
                                 </td>
@@ -138,32 +129,27 @@
                     </tbody>
                 </table>
             </div>
-            <p class="compare__hint"><x-icon name="arrow-right" /> Deslize a tabela para ver todos os planos</p>
         </div>
     </section>
 
     {{-- ===================== PERGUNTAS FREQUENTES ===================== --}}
-    <section class="section" aria-labelledby="faq-title">
-        <div class="container faq-layout">
-            <div data-reveal>
-                <x-ui.section-heading title-id="faq-title" eyebrow="Dúvidas" title="Perguntas frequentes"
-                    subtitle="Não encontrou o que procurava? Fale com a equipe no Discord." />
-                @if ($store->discordUrl())
-                    <x-ui.button :href="$store->discordUrl()" icon="discord" external>Falar com a equipe</x-ui.button>
-                @endif
-            </div>
-
-            <div class="faq" data-reveal>
-                @foreach ($faq as $item)
-                    <details class="faq__item" @if ($loop->first) open @endif>
-                        <summary class="faq__q">
-                            <span>{{ $item['q'] }}</span>
-                            <x-icon name="chevron-down" class="faq__chevron" />
-                        </summary>
-                        <div class="faq__a"><p>{{ $item['a'] }}</p></div>
-                    </details>
-                @endforeach
-            </div>
+    <section class="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_1.4fr]" aria-labelledby="faq-title">
+        <div>
+            <x-ui.section-heading eyebrow="Dúvidas" title="Perguntas frequentes" title-id="faq-title" subtitle="Não encontrou o que procurava? Fale com a equipe no Discord." />
+            @if ($store->discordUrl())
+                <x-ui.button :href="$store->discordUrl()" icon="discord" external class="mt-6">Falar com a equipe</x-ui.button>
+            @endif
+        </div>
+        <div class="divide-y divide-sand-200 rounded-2xl border border-sand-200 bg-white">
+            @foreach ($faq as $item)
+                <details class="group px-5 py-1" name="faq-vip" @if ($loop->first) open @endif>
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-semibold text-ink-900 [&::-webkit-details-marker]:hidden">
+                        {{ $item['q'] }}
+                        <x-icon name="chevron-down" class="size-5 text-ink-400 transition group-open:rotate-180" />
+                    </summary>
+                    <p class="pb-5 text-sm leading-6 text-ink-600">{{ $item['a'] }}</p>
+                </details>
+            @endforeach
         </div>
     </section>
 </x-layouts.store>

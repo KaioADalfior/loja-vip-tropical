@@ -44,6 +44,12 @@ return [
             'provider' => 'admins',
         ],
 
+        // Jogadores da loja (login somente com o Discord).
+        'customer' => [
+            'driver' => 'session',
+            'provider' => 'customers',
+        ],
+
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
@@ -71,6 +77,11 @@ return [
         'admins' => [
             'driver' => 'eloquent',
             'model' => App\Models\Admin::class,
+        ],
+
+        'customers' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Customer::class,
         ],
 
         'users' => [

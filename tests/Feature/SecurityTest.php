@@ -104,7 +104,10 @@ class SecurityTest extends TestCase
             'code' => 'DTR-TESTE1', 'status' => 'pending_payment', 'customer_name' => 'Fulano de Tal', 'customer_cpf' => '52998224725',
             'cpf_last_digits' => '25', 'discord_id' => '123456789012345678', 'total_cents' => 100, 'consented_at' => now(),
         ]);
-        $params = ['product' => Product::first()->id, 'category' => 1, 'plan' => 1, 'banner' => 1, 'order' => $order->id, 'event' => 'paid'];
+        $customer = $this->makeCustomer(balance: 5000);
+        $topup = \App\Models\Topup::create(['code' => 'REC-TESTE1', 'customer_id' => $customer->id, 'amount_cents' => 1000, 'status' => 'pending']);
+        $params = ['product' => Product::first()->id, 'category' => 1, 'plan' => 1, 'banner' => 1, 'order' => $order->id, 'event' => 'paid',
+            'customer' => $customer->id, 'topup' => $topup->id];
 
         $checked = 0;
         foreach (Route::getRoutes() as $route) {
@@ -119,8 +122,10 @@ class SecurityTest extends TestCase
             $checked++;
         }
 
-        $this->assertGreaterThanOrEqual(37, $checked); // todas as rotas do painel, exceto o login
+        $this->assertGreaterThanOrEqual(46, $checked); // todas as rotas do painel, exceto o login
         $this->assertTrue($order->fresh()->isPending());
+        $this->assertSame(5000, $customer->fresh()->balance_cents);
+        $this->assertTrue($topup->fresh()->isPending());
     }
 
     public function test_administrador_comum_nao_acessa_areas_do_dono(): void
@@ -192,6 +197,7 @@ class SecurityTest extends TestCase
     {
         config(['session.driver' => 'database']);
 
+        $this->loginCustomer();
         $this->post('/carrinho', ['produto' => 'vortex-gt-r']);
         $this->withCookie(config('session.cookie'), DB::table('sessions')->value('id')); // mesmo visitante
 
@@ -209,10 +215,12 @@ class SecurityTest extends TestCase
 
     public function test_robo_que_preenche_campo_escondido_nao_cria_pedido(): void
     {
+        $customer = $this->loginCustomer();
         $this->post('/carrinho', ['produto' => 'vortex-gt-r']);
         $this->post('/finalizar', CartAndCheckoutTest::customer(['website' => 'http://spam.example']))->assertSessionHasErrors('website');
 
         $this->assertSame(0, Order::count());
+        $this->assertSame(100000, $customer->fresh()->balance_cents);
         Http::assertNothingSent();
     }
 
@@ -223,6 +231,7 @@ class SecurityTest extends TestCase
         $xss = '<script>alert("x")</script><img src=x onerror=alert(1)>';
         Product::where('slug', 'vortex-gt-r')->update(['name' => 'Vortex '.$xss, 'summary' => $xss, 'badge' => 'Novo']);
 
+        $this->loginCustomer();
         $this->post('/carrinho', ['produto' => 'vortex-gt-r']);
         $this->post('/finalizar', CartAndCheckoutTest::customer(['character_id' => 'A1']));
         $order = Order::firstOrFail();
@@ -322,6 +331,9 @@ class SecurityTest extends TestCase
     public function test_dashboard_avisa_configuracao_perigosa_em_producao(): void
     {
         $this->actingAs($this->owner(), 'admin');
+        $this->get('/painel')->assertSee('Defina DISCORD_CLIENT_ID e DISCORD_CLIENT_SECRET'); // sem login com Discord, ninguém compra
+
+        config(['services.discord_oauth.client_id' => '111222333444555666', 'services.discord_oauth.client_secret' => 'segredo']);
         $this->get('/painel')->assertDontSee('Configuração do servidor a revisar');
 
         $this->app->detectEnvironment(fn () => 'production');

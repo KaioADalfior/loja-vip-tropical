@@ -55,17 +55,32 @@ return [
     ],
 
     /*
-    | Mercado Pago — Pix (API de Orders). Credenciais SOMENTE no .env do servidor.
-    | Sem MP_ACCESS_TOKEN, a loja registra pedidos como "Aguardando pagamento" sem gerar Pix.
-    | Veja docs/PAGAMENTOS.md.
+    | Login dos jogadores com o Discord (OAuth2). Crie um aplicativo em
+    | https://discord.com/developers/applications → OAuth2 e cadastre o endereço de retorno
+    | {APP_URL}/entrar/discord/retorno. O segredo fica SOMENTE no .env do servidor.
     */
-    'mercadopago' => [
-        'access_token' => env('MP_ACCESS_TOKEN', ''),
-        'webhook_secret' => env('MP_WEBHOOK_SECRET'),
-        // Validade do Pix em minutos (mínimo do Mercado Pago: 30).
-        'pix_expiration' => (int) env('MP_PIX_EXPIRATION', 30),
-        'base_url' => env('MP_BASE_URL', 'https://api.mercadopago.com'),
-        'timeout' => (int) env('MP_TIMEOUT', 10),
+    'discord_oauth' => [
+        'client_id' => env('DISCORD_CLIENT_ID', ''),
+        'client_secret' => env('DISCORD_CLIENT_SECRET', ''),
+        'api_url' => env('DISCORD_API_URL', 'https://discord.com/api/v10'),
+        'authorize_url' => env('DISCORD_AUTHORIZE_URL', 'https://discord.com/oauth2/authorize'),
+    ],
+
+    /*
+    | InfinitePay — Checkout Integrado (Pix ou cartão em até 12x, na página da InfinitePay), usado
+    | nas RECARGAS de créditos. Desligado por padrão: enquanto INFINITEPAY_ENABLED=false, não é
+    | possível recarregar e nada é cobrado. Veja docs/PAGAMENTOS.md.
+    */
+    'infinitepay' => [
+        'enabled' => (bool) env('INFINITEPAY_ENABLED', false),
+        // InfiniteTag da conta, sem o "$" (ex.: $tropicalrp → tropicalrp).
+        'handle' => env('INFINITEPAY_HANDLE', ''),
+        // Opcional (começa com "inchk_"). SOMENTE no .env do servidor.
+        'api_key' => env('INFINITEPAY_API_KEY'),
+        // Depois de quantas horas sem pagamento a recarga é cancelada.
+        'expiration_hours' => (int) env('INFINITEPAY_EXPIRATION_HOURS', 24),
+        'base_url' => env('INFINITEPAY_BASE_URL', 'https://api.checkout.infinitepay.io'),
+        'timeout' => (int) env('INFINITEPAY_TIMEOUT', 10),
     ],
 
 ];

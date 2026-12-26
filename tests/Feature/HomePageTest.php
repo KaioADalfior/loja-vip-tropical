@@ -13,7 +13,7 @@ class HomePageTest extends TestCase
             ->assertOk()
             ->assertSee('O sol se põe.')
             ->assertSee('A cidade acorda.')
-            ->assertSee('images/banners/hero-tropical-2560.webp', false)
+            ->assertSee('images/banners/hero-praia-2560.webp', false)
             ->assertSee('href="'.route('products.index').'"', false)
             ->assertSee('href="'.route('vip').'"', false);
     }
@@ -46,8 +46,8 @@ class HomePageTest extends TestCase
     public function test_secoes_de_garantias_e_duvidas_sao_exibidas(): void
     {
         $this->get('/')
-            ->assertSee('Ativação acompanhada')
-            ->assertSee('Entre em contato')
+            ->assertSee('Ativação pela equipe')
+            ->assertSee('Ficou com alguma dúvida?')
             ->assertSee(app(\App\Contracts\VipRepository::class)->faq()[0]['q']);
     }
 

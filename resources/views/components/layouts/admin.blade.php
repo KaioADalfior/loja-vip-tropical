@@ -4,6 +4,8 @@
     $nav = [
         ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'layout-dashboard', 'label' => 'Dashboard'],
         ['route' => 'admin.orders.index', 'match' => 'admin.orders.*', 'icon' => 'receipt', 'label' => 'Pedidos'],
+        ['route' => 'admin.customers.index', 'match' => 'admin.customers.*', 'icon' => 'users', 'label' => 'Jogadores'],
+        ['route' => 'admin.topups.index', 'match' => 'admin.topups.*', 'icon' => 'wallet', 'label' => 'Recargas'],
         ['route' => 'admin.products.index', 'match' => 'admin.products.*', 'icon' => 'package', 'label' => 'Produtos'],
         ['route' => 'admin.categories.index', 'match' => 'admin.categories.*', 'icon' => 'folder', 'label' => 'Categorias'],
         ['route' => 'admin.plans.index', 'match' => 'admin.plans.*', 'icon' => 'crown', 'label' => 'Planos VIP'],
@@ -11,6 +13,7 @@
         ['route' => 'admin.logs.index', 'match' => 'admin.logs.*', 'icon' => 'scroll-text', 'label' => 'Logs'],
     ];
     if ($admin?->isOwner()) {
+        $nav[] = ['route' => 'admin.credits.edit', 'match' => 'admin.credits.*', 'icon' => 'gift', 'label' => 'Créditos e bônus'];
         $nav[] = ['route' => 'admin.webhooks.edit', 'match' => 'admin.webhooks.*', 'icon' => 'webhook', 'label' => 'Webhooks'];
         $nav[] = ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'icon' => 'settings', 'label' => 'Configurações'];
     }
@@ -31,8 +34,8 @@
 
     <aside class="admin-sidebar" id="admin-menu" data-admin-sidebar>
         <a href="{{ route('admin.dashboard') }}" class="admin-sidebar__brand">
-            <img src="{{ $store->logoUrl() }}" alt="{{ $store->name() }}" width="175" height="126">
-            <span>Painel</span>
+            <span class="admin-sidebar__logo"><img src="{{ $store->logoUrl() }}" alt="{{ $store->name() }}" width="175" height="126"></span>
+            <span class="admin-sidebar__name"><strong>{{ $store->get('short_name', 'TROPICAL') }}</strong><small>Painel da loja</small></span>
         </a>
 
         <nav aria-label="Menu do painel">
@@ -63,9 +66,9 @@
             </button>
 
             @if ($store->isDemo())
-                <span class="admin-topbar__demo"><x-icon name="info" /> Loja em modo demonstrativo (Mercado Pago não configurado)</span>
+                <span class="admin-topbar__demo"><x-icon name="info" /> Loja em modo demonstrativo (pagamentos desligados)</span>
             @else
-                <span class="admin-topbar__demo is-live"><x-icon name="circle-check" /> Pix ativo (Mercado Pago)</span>
+                <span class="admin-topbar__demo is-live"><x-icon name="circle-check" /> Pagamentos ativos (InfinitePay)</span>
             @endif
 
             <div class="admin-topbar__user">

@@ -4,22 +4,19 @@ namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Store\CheckoutRequest;
-use App\Models\DiscordWebhook;
 use App\Models\Order;
 use App\Services\Cart\Cart;
-use App\Services\Orders\OrderNotifier;
-use App\Services\Orders\OrderPlacer;
-use App\Services\Payments\PaymentException;
-use App\Services\Payments\PixPayments;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Cache;
+use App\Services\Wallet\CreditCheckout;
+use App\Services\Wallet\InsufficientBalance;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
+/** Finalização da compra com créditos e página do pedido. */
 class CheckoutController extends Controller
 {
-    /** Pedidos feitos nesta sessão (só quem fez o pedido consegue ver a página dele). */
+    /** Pedidos feitos nesta sessão (pedidos antigos, de antes das contas de jogador). */
     public const SESSION_ORDERS = 'orders.placed';
 
     public function show(Cart $cart): View|RedirectResponse
@@ -28,74 +25,44 @@ class CheckoutController extends Controller
             return redirect()->route('cart.show');
         }
 
-        return view('store.checkout', ['cart' => $cart]);
+        $customer = Auth::guard('customer')->user();
+
+        return view('store.checkout', [
+            'cart' => $cart,
+            'customer' => $customer,
+            'missing' => max(0, $cart->totalCents() - $customer->balance_cents),
+        ]);
     }
 
-    public function store(CheckoutRequest $request, OrderPlacer $placer, OrderNotifier $notifier, PixPayments $pix): RedirectResponse
+    public function store(CheckoutRequest $request, CreditCheckout $checkout): RedirectResponse
     {
-        $order = $placer->place($request->safe()->except(['consent', 'website']), $request->ip());
+        $customer = Auth::guard('customer')->user();
+
+        try {
+            $order = $checkout->purchase($customer, $request->profile(), $request->ip());
+        } catch (InsufficientBalance $e) {
+            return redirect()->route('checkout.show')->withInput()->with('cart_error', $e->getMessage());
+        }
 
         if (! $order) {
             return redirect()->route('cart.show')->with('cart_error', 'Seu carrinho está vazio ou os produtos não estão mais disponíveis.');
         }
 
-        $request->session()->push(self::SESSION_ORDERS, $order->code);
-
-        // Gera o Pix já na finalização. Se o Mercado Pago falhar, a página do pedido mostra
-        // o motivo e o botão "Gerar Pix novamente" (o pedido não se perde).
-        $pix->generate($order);
-
-        $notifier->notify($order, DiscordWebhook::PLACED);
-
-        return redirect()->route('orders.show', $order->code);
+        return redirect()->route('orders.show', $order->code)->with('notice', "Compra concluída! O pedido {$order->code} foi pago com seus créditos.");
     }
 
-    public function order(Request $request, PixPayments $pix, string $code): View
+    public function order(Request $request, string $code): View
     {
-        $order = $this->ownOrder($request, $code);
+        $order = Order::where('code', $code)->firstOrFail();
+        $customerId = Auth::guard('customer')->id();
 
-        return view('store.order', ['order' => $order->load('items'), 'paymentsEnabled' => $pix->enabled()]);
-    }
+        // Só o dono vê o pedido: pela conta (pedidos novos) ou pela sessão em que foi feito (antigos).
+        abort_unless(
+            ($customerId !== null && $order->customer_id === $customerId)
+            || in_array($code, (array) $request->session()->get(self::SESSION_ORDERS, []), true),
+            404,
+        );
 
-    /**
-     * Situação do pedido (a página consulta a cada poucos segundos para atualizar sozinha).
-     * Se o webhook ainda não chegou, confere direto no Mercado Pago no máximo a cada 10 segundos.
-     */
-    public function status(Request $request, PixPayments $pix, string $code): JsonResponse
-    {
-        $order = $this->ownOrder($request, $code);
-
-        if ($order->isPending() && $order->payment_ref && Cache::add("pix-sync:{$order->id}", true, 10)) {
-            try {
-                $pix->sync($order);
-                $order->refresh();
-            } catch (PaymentException) {
-                // Sem resposta do Mercado Pago agora: mantém a situação atual.
-            }
-        }
-
-        return response()->json(['status' => $order->status, 'label' => $order->statusLabel()]);
-    }
-
-    /** "Gerar Pix novamente" quando a primeira tentativa falhou. */
-    public function regeneratePix(Request $request, PixPayments $pix, string $code): RedirectResponse
-    {
-        $order = $this->ownOrder($request, $code);
-
-        if ($order->isPending() && ! $order->hasActivePix()) {
-            $pix->generate($order)
-                ? session()->flash('cart_added', 'Pix gerado. Escaneie o QR Code para pagar.')
-                : session()->flash('cart_error', $order->fresh()->payment_error ?? 'Não foi possível gerar o Pix.');
-        }
-
-        return redirect()->route('orders.show', $order->code);
-    }
-
-    /** Só quem fez o pedido (mesma sessão) pode ver ou mexer nele. */
-    private function ownOrder(Request $request, string $code): Order
-    {
-        abort_unless(in_array($code, (array) $request->session()->get(self::SESSION_ORDERS, []), true), 404);
-
-        return Order::where('code', $code)->firstOrFail();
+        return view('store.order', ['order' => $order->load('items')]);
     }
 }

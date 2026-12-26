@@ -1,6 +1,6 @@
 @php use App\Models\DiscordWebhook; @endphp
 <x-layouts.admin title="Webhooks">
-    <x-admin.page-header title="Webhooks do Discord" subtitle="Três canais para acompanhar os pedidos dos jogadores. Acesso exclusivo do Dono." />
+    <x-admin.page-header title="Webhooks do Discord" subtitle="Canais para acompanhar os pedidos e as recargas dos jogadores. Acesso exclusivo do Dono." />
 
     @unless (config('services.discord.enabled'))
         <p class="admin-alert admin-alert--warning"><x-icon name="triangle-alert" /> <span>O envio ao Discord está desativado no servidor (DISCORD_LOGS_ENABLED=false no .env).</span></p>

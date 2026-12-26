@@ -67,7 +67,8 @@ class OrderEmbed
         $fields[] = self::field('Total', $order->formattedTotal(), true);
 
         if ($event === DiscordWebhook::PAID) {
-            $fields[] = self::field('Pagamento', self::escape(trim(($order->payment_provider ?? '—').($order->payment_ref ? " · {$order->payment_ref}" : ''))), true);
+            $payment = implode(' · ', array_filter([$order->paymentProviderLabel() ?? '—', $order->paymentMethodLabel(), $order->payment_nsu ?? $order->payment_ref]));
+            $fields[] = self::field('Pagamento', self::escape($payment), true);
         }
 
         $when = match ($event) {
@@ -102,10 +103,10 @@ class OrderEmbed
             'username' => Str::limit((string) config('services.discord.username'), 80, ''),
             'allowed_mentions' => ['parse' => []],
             'embeds' => [[
-                'author' => ['name' => Str::limit(app(StoreSettings::class)->name().' · Pedidos', 250)],
+                'author' => ['name' => Str::limit(app(StoreSettings::class)->name().($event === DiscordWebhook::TOPUP ? ' · Créditos' : ' · Pedidos'), 250)],
                 'title' => "Teste · {$label}",
                 'description' => "Webhook “{$label}” configurado corretamente. As mensagens deste evento chegarão aqui.",
-                'color' => self::COLORS[$event] ?? self::COLORS[DiscordWebhook::PLACED],
+                'color' => $event === DiscordWebhook::TOPUP ? TopupEmbed::COLOR : (self::COLORS[$event] ?? self::COLORS[DiscordWebhook::PLACED]),
                 'fields' => [
                     self::field('Solicitado por', self::escape($adminName ?? 'Sistema'), true),
                     self::field('Data e horário', now()->timezone(config('app.timezone'))->format('d/m/Y \à\s H:i:s'), true),

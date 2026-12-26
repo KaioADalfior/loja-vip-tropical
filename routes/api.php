@@ -20,7 +20,9 @@ Route::prefix('v1')->middleware('throttle:api-public')->name('api.v1.')->group(f
     Route::get('/vip/plans', [VipApiController::class, 'plans'])->name('vip.plans');
 });
 
-// Notificações do Mercado Pago (Pix). Assinatura conferida no controller; sem cookies/CSRF.
-Route::post('/webhooks/mercadopago', \App\Http\Controllers\Webhooks\MercadoPagoWebhookController::class)
+// Aviso de pagamento da InfinitePay (recargas). Cada recarga tem um endereço assinado; o pagamento
+// é sempre conferido na API da InfinitePay. Sem cookies/CSRF.
+Route::post('/webhooks/infinitepay/{code}/{token}', \App\Http\Controllers\Webhooks\InfinitePayWebhookController::class)
+    ->where(['code' => 'REC-[A-Z0-9]{6}', 'token' => '[a-f0-9]{40}'])
     ->middleware('throttle:120,1')
-    ->name('webhooks.mercadopago');
+    ->name('webhooks.infinitepay');
