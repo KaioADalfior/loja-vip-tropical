@@ -64,6 +64,9 @@ class OrderEmbed
             ->implode("\n");
 
         $fields[] = self::field('Itens', $list);
+        if ($order->hasDiscount()) {
+            $fields[] = self::field('Cupom', self::code((string) $order->couponLabel())."\n− {$order->formattedDiscount()}", true);
+        }
         $fields[] = self::field('Total', $order->formattedTotal(), true);
 
         if ($event === DiscordWebhook::PAID) {

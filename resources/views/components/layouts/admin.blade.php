@@ -13,6 +13,7 @@
         ['route' => 'admin.logs.index', 'match' => 'admin.logs.*', 'icon' => 'scroll-text', 'label' => 'Logs'],
     ];
     if ($admin?->isOwner()) {
+        $nav[] = ['route' => 'admin.coupons.index', 'match' => 'admin.coupons.*', 'icon' => 'ticket', 'label' => 'Cupons'];
         $nav[] = ['route' => 'admin.credits.edit', 'match' => 'admin.credits.*', 'icon' => 'gift', 'label' => 'Créditos e bônus'];
         $nav[] = ['route' => 'admin.webhooks.edit', 'match' => 'admin.webhooks.*', 'icon' => 'webhook', 'label' => 'Webhooks'];
         $nav[] = ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'icon' => 'settings', 'label' => 'Configurações'];

@@ -55,6 +55,13 @@
                     e podem mudar a qualquer momento; o bônus vale como estava no momento da recarga.
                 </p>
 
+                <h3>Cupons de desconto</h3>
+                <p>
+                    Cupons dão desconto em porcentagem nas compras com créditos e valem um por pedido. Cada cupom pode ter
+                    prazo, limite de usos, limite por jogador e valor mínimo de compra, conferidos no momento do pagamento.
+                    Cupons não valem para recargas de créditos e não podem ser trocados por dinheiro ou créditos.
+                </p>
+
                 <h3>Necessidade de doações</h3>
                 <p>Depender das doações dos jogadores é crucial para manter a evolução contínua do TROPICAL RP.</p>
                 <p>

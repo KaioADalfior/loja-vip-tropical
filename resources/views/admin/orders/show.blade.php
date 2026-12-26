@@ -38,6 +38,20 @@
                             @endforeach
                         </tbody>
                         <tfoot>
+                            @if ($order->hasDiscount())
+                                <tr><th scope="row" colspan="4" class="num">Subtotal</th><td class="num admin-money">{{ $order->formattedSubtotal() }}</td></tr>
+                                <tr>
+                                    <th scope="row" colspan="4" class="num">
+                                        Cupom
+                                        @if ($order->coupon && auth('admin')->user()?->can('manage-coupons'))
+                                            <a href="{{ route('admin.coupons.edit', $order->coupon) }}" class="admin-link">{{ $order->couponLabel() }}</a>
+                                        @else
+                                            {{ $order->couponLabel() }}
+                                        @endif
+                                    </th>
+                                    <td class="num admin-money">− {{ $order->formattedDiscount() }}</td>
+                                </tr>
+                            @endif
                             <tr><th scope="row" colspan="4" class="num">Total do pedido</th><td class="num admin-money"><strong>{{ $order->formattedTotal() }}</strong></td></tr>
                         </tfoot>
                     </table>

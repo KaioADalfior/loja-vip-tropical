@@ -106,8 +106,9 @@ class SecurityTest extends TestCase
         ]);
         $customer = $this->makeCustomer(balance: 5000);
         $topup = \App\Models\Topup::create(['code' => 'REC-TESTE1', 'customer_id' => $customer->id, 'amount_cents' => 1000, 'status' => 'pending']);
+        $coupon = \App\Models\Coupon::create(['code' => 'TESTE10', 'percent' => 10]);
         $params = ['product' => Product::first()->id, 'category' => 1, 'plan' => 1, 'banner' => 1, 'order' => $order->id, 'event' => 'paid',
-            'customer' => $customer->id, 'topup' => $topup->id];
+            'customer' => $customer->id, 'topup' => $topup->id, 'coupon' => $coupon->id];
 
         $checked = 0;
         foreach (Route::getRoutes() as $route) {
@@ -126,6 +127,7 @@ class SecurityTest extends TestCase
         $this->assertTrue($order->fresh()->isPending());
         $this->assertSame(5000, $customer->fresh()->balance_cents);
         $this->assertTrue($topup->fresh()->isPending());
+        $this->assertNotNull($coupon->fresh());
     }
 
     public function test_administrador_comum_nao_acessa_areas_do_dono(): void

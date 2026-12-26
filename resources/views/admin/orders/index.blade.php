@@ -53,7 +53,10 @@
                             <td>{{ $order->customer_name }}</td>
                             <td class="admin-muted nowrap">{{ $order->discord_id }}</td>
                             <td class="num">{{ $order->items_count }}</td>
-                            <td class="num admin-money">{{ $order->formattedTotal() }}</td>
+                            <td class="num admin-money">
+                                {{ $order->formattedTotal() }}
+                                @if ($order->coupon_code)<small class="admin-muted admin-block" title="Cupom {{ $order->couponLabel() }}">cupom {{ $order->coupon_code }}</small>@endif
+                            </td>
                             <td><span class="admin-badge order-{{ $order->status }}">{{ $order->statusLabel() }}</span></td>
                             <td class="admin-badge-stack">
                                 @forelse ($order->notifications->sortBy(fn ($n) => array_search($n->event, array_keys(\App\Models\DiscordWebhook::EVENTS))) as $n)

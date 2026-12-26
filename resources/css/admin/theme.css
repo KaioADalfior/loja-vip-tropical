@@ -270,3 +270,25 @@ body.admin::before {
 .admin-badge.topup-paid { color: var(--c-money); background: rgb(35 135 90 / 0.12); }
 .admin-badge.topup-canceled { color: var(--c-text-3); }
 .admin-badge.order-refunded { color: var(--c-blue); background: rgb(19 131 185 / 0.12); }
+
+/* ------------------------------------------------------------ Cupons */
+.admin-stats--3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 18px; }
+.admin-stats--3 .admin-stat { cursor: default; }
+.admin-coupon-code,
+.admin-input-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: 0.04em; }
+.admin-input-code { text-transform: uppercase; }
+.admin-row-line--kv { justify-content: space-between; }
+.admin-form input[type='datetime-local'] {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 14px;
+    font: inherit;
+    font-size: var(--fs-sm);
+    color: var(--c-text);
+    color-scheme: light;
+    background: #fff;
+    border: 1px solid var(--c-border-strong);
+    border-radius: 12px;
+    outline: none;
+}
+.admin-form input[type='datetime-local']:focus { border-color: var(--c-blue); box-shadow: 0 0 0 4px var(--c-blue-a20); }

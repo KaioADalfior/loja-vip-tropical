@@ -83,6 +83,9 @@ class AppServiceProvider extends ServiceProvider
         // Apenas o Dono altera as configurações gerais da loja.
         Gate::define('manage-settings', fn (Admin $admin) => $admin->isOwner());
 
+        // Cupons de desconto mexem no valor das vendas: também só o Dono.
+        Gate::define('manage-coupons', fn (Admin $admin) => $admin->isOwner());
+
         // Disponibiliza as configurações públicas da loja para as views da loja e do painel.
         View::composer(['components.layouts.store', 'components.store.*', 'store.*', 'components.layouts.admin', 'admin.*'], function ($view) {
             $view->with('store', $this->app->make(StoreSettings::class));

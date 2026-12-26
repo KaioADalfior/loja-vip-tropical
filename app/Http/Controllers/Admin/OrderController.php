@@ -90,7 +90,10 @@ class OrderController extends Controller
             }
 
             $fresh->forceFill(['status' => Order::STATUS_REFUNDED, 'canceled_at' => now()])->save();
-            $wallet->credit($fresh->customer, $fresh->total_cents, WalletTransaction::REFUND, "Estorno do pedido {$fresh->code}", order: $fresh, admin: $admin);
+            // Pedido de R$ 0,00 (cupom de 100%): não há créditos a devolver.
+            if ($fresh->total_cents > 0) {
+                $wallet->credit($fresh->customer, $fresh->total_cents, WalletTransaction::REFUND, "Estorno do pedido {$fresh->code}", order: $fresh, admin: $admin);
+            }
 
             return true;
         });

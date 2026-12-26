@@ -54,6 +54,8 @@ Route::middleware(['auth:customer', 'customer.active'])->group(function () {
     // Finalização: compra paga com créditos (o pedido já nasce "Pago").
     Route::get('/finalizar', [CheckoutController::class, 'show'])->name('checkout.show');
     Route::post('/finalizar', [CheckoutController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
+    Route::post('/finalizar/cupom', [CheckoutController::class, 'applyCoupon'])->middleware('throttle:cart')->name('checkout.coupon.apply');
+    Route::post('/finalizar/cupom/remover', [CheckoutController::class, 'removeCoupon'])->middleware('throttle:cart')->name('checkout.coupon.remove');
 });
 
 Route::get('/pedido/{code}', [CheckoutController::class, 'order'])->where('code', 'DTR-[A-Z0-9]{6}')->name('orders.show');

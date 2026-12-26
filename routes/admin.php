@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CreditSettingsController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -70,6 +71,10 @@ Route::middleware(['auth:admin', 'admin.active'])->group(function () {
     Route::get('/recargas', [TopupController::class, 'index'])->name('topups.index');
     Route::get('/recargas/{topup}', [TopupController::class, 'show'])->name('topups.show');
     Route::post('/recargas/{topup}/conferir', [TopupController::class, 'check'])->middleware('throttle:10,1')->name('topups.check');
+
+    // Cupons de desconto das compras com créditos (somente Dono)
+    Route::resource('cupons', CouponController::class)->except('show')
+        ->parameters(['cupons' => 'coupon'])->names('coupons');
 
     // Regras das recargas: pacotes, mínimo/máximo e bônus (somente Dono)
     Route::get('/creditos', [CreditSettingsController::class, 'edit'])->name('credits.edit');

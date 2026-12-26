@@ -99,6 +99,8 @@ Cores, componentes e onde trocar logo e banner: [`docs/IDENTIDADE-VISUAL.md`](do
 - **Recargas (InfinitePay):** desligadas por padrão (`INFINITEPAY_ENABLED=false`): nada é cobrado. Para ligar,
   ative o checkout integrado no app da InfinitePay e preencha `INFINITEPAY_HANDLE`.
   Guia: [`docs/PAGAMENTOS.md`](docs/PAGAMENTOS.md).
+- **Cupons de desconto:** Painel → Cupons (somente Dono). O jogador aplica na finalização do pedido.
+  Regras em [`docs/CONTAS-E-CREDITOS.md`](docs/CONTAS-E-CREDITOS.md#cupons-de-desconto-painel--cupons).
 
 ## Discord
 

@@ -12,7 +12,12 @@
         </nav>
         <h1 class="mb-8 text-3xl font-extrabold tracking-tight text-ink-950">Finalizar pedido</h1>
 
-        <form method="POST" action="{{ route('checkout.store') }}" class="grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start" novalidate data-submit-once>
+        {{-- Cupom: formulários próprios (o Enter no campo do cupom aplica o cupom, e não paga).
+             Os dados já digitados vão junto (data-carry-from) para não se perderem. --}}
+        <form method="POST" action="{{ route('checkout.coupon.apply') }}" id="coupon-apply-form" data-carry-from="checkout-form" class="hidden">@csrf</form>
+        <form method="POST" action="{{ route('checkout.coupon.remove') }}" id="coupon-remove-form" data-carry-from="checkout-form" class="hidden">@csrf</form>
+
+        <form method="POST" action="{{ route('checkout.store') }}" id="checkout-form" class="grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start" novalidate data-submit-once>
             @csrf
             {{-- Armadilha para robôs: invisível e fora da navegação por teclado. --}}
             <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
@@ -86,14 +91,52 @@
                         </li>
                     @endforeach
                 </ul>
-                <div class="mt-2 flex items-baseline justify-between border-t border-sand-200 pt-4">
-                    <span class="font-semibold">Total</span><span class="text-2xl font-extrabold tracking-tight text-ink-950">{{ $cart->formattedTotal() }}</span>
+
+                <div class="mt-3 rounded-2xl border border-dashed border-sand-300 p-4" id="cupom">
+                    @if ($coupon)
+                        <div class="flex items-center justify-between gap-3">
+                            <span class="flex min-w-0 items-center gap-2.5 text-sm">
+                                <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-palm-50 text-palm-700"><x-icon name="ticket" class="size-[18px]" /></span>
+                                <span class="min-w-0">
+                                    <strong class="block truncate font-mono font-bold tracking-wide text-ink-900">{{ $coupon->code }}</strong>
+                                    <span class="block text-xs font-semibold text-palm-700">{{ $coupon->percent }}% de desconto</span>
+                                </span>
+                            </span>
+                            <button type="submit" form="coupon-remove-form" class="text-sm font-semibold text-ink-500 underline underline-offset-2 hover:text-red-700">Remover</button>
+                        </div>
+                        @if (session('coupon_applied'))
+                            <p class="mt-2 text-xs font-medium text-palm-700" role="status">{{ session('coupon_applied') }}</p>
+                        @endif
+                    @else
+                        <label for="coupon" class="flex items-center gap-2 text-sm font-semibold text-ink-900"><x-icon name="ticket" class="size-4 text-ink-500" /> Cupom de desconto</label>
+                        <div class="mt-2 flex gap-2">
+                            <input type="text" id="coupon" name="coupon" form="coupon-apply-form" value="{{ old('coupon') }}" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                                   placeholder="Ex.: TROPICAL10" class="input min-w-0 font-mono uppercase placeholder:normal-case placeholder:font-sans"
+                                   @if ($errors->coupon->has('coupon')) aria-invalid="true" aria-describedby="coupon-erro" @endif>
+                            <x-ui.button type="submit" variant="secondary" form="coupon-apply-form">Aplicar</x-ui.button>
+                        </div>
+                        @if ($errors->coupon->has('coupon'))
+                            <p class="field-error" id="coupon-erro" role="alert"><x-icon name="circle-alert" class="size-3.5" /> {{ $errors->coupon->first('coupon') }}</p>
+                        @elseif ($couponError)
+                            <p class="mt-2 flex items-start gap-1.5 text-xs font-medium text-bark-600" role="status"><x-icon name="circle-alert" class="mt-px size-3.5 shrink-0" /> {{ $couponError }}</p>
+                        @endif
+                    @endif
                 </div>
+
+                <dl class="mt-4 space-y-1.5 text-sm">
+                    @if ($discount > 0)
+                        <div class="flex justify-between"><dt class="text-ink-600">Subtotal</dt><dd class="font-semibold text-ink-900">{{ \App\Support\Money::brl($subtotal) }}</dd></div>
+                        <div class="flex justify-between"><dt class="text-palm-700">Desconto ({{ $coupon->percent }}%)</dt><dd class="font-semibold text-palm-700" data-discount>− {{ \App\Support\Money::brl($discount) }}</dd></div>
+                    @endif
+                    <div @class(['flex items-baseline justify-between', 'border-t border-sand-200 pt-3' => $discount > 0])>
+                        <dt class="font-semibold text-ink-900">Total</dt><dd class="text-2xl font-extrabold tracking-tight text-ink-950" data-total>{{ \App\Support\Money::brl($total) }}</dd>
+                    </div>
+                </dl>
 
                 <dl class="mt-4 space-y-2 rounded-2xl bg-sand-100 p-4 text-sm">
                     <div class="flex justify-between"><dt class="text-ink-600">Seus créditos</dt><dd class="font-semibold text-ink-900" data-balance>{{ $customer->formattedBalance() }}</dd></div>
                     @if ($missing === 0)
-                        <div class="flex justify-between"><dt class="text-ink-600">Saldo depois da compra</dt><dd class="font-semibold text-palm-700">{{ \App\Support\Money::brl($customer->balance_cents - $cart->totalCents()) }}</dd></div>
+                        <div class="flex justify-between"><dt class="text-ink-600">Saldo depois da compra</dt><dd class="font-semibold text-palm-700">{{ \App\Support\Money::brl($customer->balance_cents - $total) }}</dd></div>
                     @else
                         <div class="flex justify-between"><dt class="font-semibold text-red-700">Faltam</dt><dd class="font-bold text-red-700" data-missing>{{ \App\Support\Money::brl($missing) }}</dd></div>
                     @endif
@@ -124,7 +167,7 @@
                 </div>
 
                 @if ($missing === 0)
-                    <x-ui.button type="submit" size="lg" block icon="check" class="mt-6">Pagar {{ $cart->formattedTotal() }} com créditos</x-ui.button>
+                    <x-ui.button type="submit" size="lg" block icon="check" class="mt-6">{{ $total > 0 ? 'Pagar '.\App\Support\Money::brl($total).' com créditos' : 'Confirmar pedido' }}</x-ui.button>
                 @endif
                 <x-ui.button :href="route('cart.show')" variant="secondary" block icon="arrow-left" class="mt-3">Voltar ao carrinho</x-ui.button>
                 <p class="mt-4 text-center text-xs text-ink-500">Ao continuar, você concorda com os <a href="{{ route('info') }}#termos" class="font-semibold text-ocean-700 underline underline-offset-2">Termos de Compra</a>.</p>

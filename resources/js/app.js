@@ -130,12 +130,36 @@ function initMasks() {
 /* Botão de envio: evita clique duplo enquanto o pedido é registrado */
 function initSubmitOnce() {
     document.querySelectorAll('form[data-submit-once]').forEach((form) => {
-        form.addEventListener('submit', () => {
-            const button = form.querySelector('[type="submit"]');
+        form.addEventListener('submit', (event) => {
+            // O botão clicado (um formulário pode ter vários botões de envio).
+            const button = event.submitter ?? form.querySelector('[type="submit"]');
             if (button) {
                 button.disabled = true;
                 button.dataset.loading = '';
             }
+        });
+    });
+}
+
+/*
+ * Formulários auxiliares (ex.: aplicar cupom) levam junto os campos já digitados em outro
+ * formulário da página, para o jogador não perder o que preencheu ao recarregar a página.
+ */
+function initCarryFields() {
+    document.querySelectorAll('form[data-carry-from]').forEach((form) => {
+        form.addEventListener('submit', () => {
+            const source = document.getElementById(form.dataset.carryFrom);
+            if (!source) return;
+            form.querySelectorAll('input[data-carried]').forEach((input) => input.remove());
+            new FormData(source).forEach((value, name) => {
+                if (name === '_token' || name === 'website' || typeof value !== 'string') return;
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                input.value = value;
+                input.dataset.carried = '';
+                form.append(input);
+            });
         });
     });
 }
@@ -224,6 +248,7 @@ initToasts();
 initCopy();
 initMasks();
 initSubmitOnce();
+initCarryFields();
 initBilling();
 initCountdown();
 initShopTabs();

@@ -2,6 +2,7 @@
 
 namespace App\Services\Orders;
 
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
 use App\Services\Cart\Cart;
@@ -17,9 +18,9 @@ class OrderPlacer
     /**
      * @param  array{customer_name: string, customer_cpf: string, discord_id: string, character_id: ?string, customer_email: ?string, customer_phone: ?string}  $customer
      */
-    public function place(array $customer, ?string $ip, ?int $customerId = null): ?Order
+    public function place(array $customer, ?string $ip, ?int $customerId = null, ?Coupon $coupon = null): ?Order
     {
-        $order = $this->create($customer, $ip, $customerId);
+        $order = $this->create($customer, $ip, $customerId, $coupon);
 
         if ($order) {
             $this->cart->clear();
@@ -28,8 +29,11 @@ class OrderPlacer
         return $order;
     }
 
-    /** Cria o pedido sem esvaziar o carrinho (quem chama esvazia depois de concluir). */
-    public function create(array $customer, ?string $ip, ?int $customerId = null): ?Order
+    /**
+     * Cria o pedido sem esvaziar o carrinho (quem chama esvazia depois de concluir).
+     * O cupom já precisa ter sido conferido (CouponRules) por quem chama.
+     */
+    public function create(array $customer, ?string $ip, ?int $customerId = null, ?Coupon $coupon = null): ?Order
     {
         $lines = $this->cart->lines();
 
@@ -37,7 +41,10 @@ class OrderPlacer
             return null;
         }
 
-        return DB::transaction(function () use ($lines, $customer, $ip, $customerId) {
+        $subtotal = array_sum(array_map(fn (CartLine $l) => $l->totalCents(), $lines));
+        $discount = $coupon?->discountFor($subtotal) ?? 0;
+
+        return DB::transaction(function () use ($lines, $customer, $ip, $customerId, $coupon, $subtotal, $discount) {
             // Categoria atual de cada produto (nome completo "Carros › Carros VIP" fica salvo no item).
             $products = Product::with('category.parent')->findMany(array_map(fn (CartLine $l) => $l->productId, $lines))->keyBy('id');
 
@@ -52,7 +59,12 @@ class OrderPlacer
                 'character_id' => $customer['character_id'] ?? null,
                 'customer_email' => $customer['customer_email'] ?? null,
                 'customer_phone' => $customer['customer_phone'] ?? null,
-                'total_cents' => array_sum(array_map(fn (CartLine $l) => $l->totalCents(), $lines)),
+                'subtotal_cents' => $subtotal,
+                'discount_cents' => $discount,
+                'coupon_id' => $coupon?->id,
+                'coupon_code' => $coupon?->code,
+                'coupon_percent' => $coupon?->percent,
+                'total_cents' => $subtotal - $discount,
                 'ip_address' => $ip,
                 'consented_at' => now(),
             ]);

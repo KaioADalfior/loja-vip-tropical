@@ -44,7 +44,9 @@ return [
             // gravações simultâneas mais rápidas. Vazio = padrão do SQLite.
             'journal_mode' => env('DB_JOURNAL_MODE') ?: null,
             'synchronous' => env('DB_SYNCHRONOUS') ?: null,
-            'transaction_mode' => 'DEFERRED',
+            // IMMEDIATE (produção): cada compra/recarga reserva a gravação no início e espera a vez,
+            // em vez de falhar quando duas acontecem ao mesmo tempo (saldo, cupom com última vaga).
+            'transaction_mode' => env('DB_TRANSACTION_MODE', 'DEFERRED'),
         ],
 
         'mysql' => [

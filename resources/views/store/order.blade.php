@@ -39,6 +39,12 @@
                         </li>
                     @endforeach
                 </ul>
+                @if ($order->hasDiscount())
+                    <dl class="mt-2 space-y-1.5 border-t border-sand-200 pt-4 text-sm">
+                        <div class="flex justify-between"><dt class="text-ink-600">Subtotal</dt><dd class="font-semibold text-ink-900">{{ $order->formattedSubtotal() }}</dd></div>
+                        <div class="flex justify-between"><dt class="flex items-center gap-1.5 text-palm-700"><x-icon name="ticket" class="size-4" /> Cupom {{ $order->couponLabel() }}</dt><dd class="font-semibold text-palm-700">− {{ $order->formattedDiscount() }}</dd></div>
+                    </dl>
+                @endif
                 <div class="mt-2 flex items-baseline justify-between border-t border-sand-200 pt-4">
                     <span class="font-semibold">Total</span><span class="text-2xl font-extrabold tracking-tight">{{ $order->formattedTotal() }}</span>
                 </div>

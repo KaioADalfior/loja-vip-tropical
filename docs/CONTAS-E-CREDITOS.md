@@ -40,6 +40,29 @@ ID, nome de usuário, nome de exibição, avatar e e-mail verificado (escopos `i
   O bônus fica gravado na recarga no momento em que ela é criada.
 - Uma recarga não paga em `INFINITEPAY_EXPIRATION_HOURS` (padrão 24 h) é cancelada automaticamente.
 
+## Cupons de desconto (Painel → Cupons)
+
+Somente o Dono cadastra. O jogador digita o código na **finalização do pedido** (campo "Cupom de desconto")
+e vê o subtotal, o desconto e o novo total antes de pagar. Vale um cupom por pedido, só nas compras com
+créditos (não nas recargas).
+
+| Campo | Para que serve |
+|---|---|
+| **Código** | O que o jogador digita (ex.: `TROPICAL10`). Maiúsculas e minúsculas são iguais |
+| **Desconto (%)** | De 1% a 100%. O desconto é arredondado para baixo, em centavos. 100% deixa o pedido de graça |
+| **Limite de usos** | Total de pedidos que podem usar o cupom (vazio = sem limite) |
+| **Usos por jogador** | Quantas vezes cada conta do Discord pode usar (padrão 1) |
+| **Compra mínima** | Valor do carrinho, antes do desconto, para o cupom valer |
+| **Começa / termina em** | Período de validade, no horário de Brasília (vazio = sem prazo) |
+| **Ativo** | Desligado, ninguém usa (o jeito de "pausar" sem excluir) |
+
+- O cupom é conferido de novo **no momento do pagamento**, com a vaga travada: se esgotou, expirou ou foi
+  desativado enquanto o jogador estava na tela, nada é cobrado e ele vê o novo total.
+- **Estorno** ou cancelamento de um pedido devolve o uso do cupom.
+- O pedido guarda uma cópia do código e da porcentagem: editar o cupom depois não muda pedidos antigos.
+- Cupom já usado não pode ser excluído (para manter o histórico): desative-o.
+- Após 10 códigos inválidos em 10 minutos, o jogador espera alguns minutos para tentar de novo.
+
 ## Painel
 
 | Tela | O que faz |
@@ -49,6 +72,7 @@ ID, nome de usuário, nome de exibição, avatar e e-mail verificado (escopos `i
 | **Jogadores → Bloquear** | Somente Dono. O jogador não entra nem compra; o saldo fica guardado |
 | **Recargas** | Todas as recargas, valor recebido, situação e o botão **Conferir na InfinitePay** quando o aviso chegou mas a API não respondeu |
 | **Pedidos → Estornar em créditos** | Somente Dono. Devolve o valor de um pedido pago ao saldo do jogador (ex.: item não pôde ser entregue) |
+| **Cupons** | Somente Dono. Cadastro, situação (ativo, agendado, expirado, esgotado), usos e últimos pedidos de cada cupom |
 | **Créditos e bônus** | Somente Dono. Pacotes, mínimo, máximo e faixas de bônus |
 | **Webhooks → Recarga de créditos** | Aviso no Discord a cada recarga confirmada |
 

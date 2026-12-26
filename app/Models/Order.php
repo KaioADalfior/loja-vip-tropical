@@ -32,7 +32,8 @@ class Order extends Model
 
     protected $fillable = [
         'customer_id', 'code', 'status', 'customer_name', 'customer_cpf', 'cpf_last_digits', 'discord_id', 'character_id',
-        'customer_email', 'customer_phone', 'total_cents', 'ip_address', 'consented_at',
+        'customer_email', 'customer_phone', 'subtotal_cents', 'discount_cents', 'coupon_id', 'coupon_code', 'coupon_percent',
+        'total_cents', 'ip_address', 'consented_at',
         'payment_provider', 'payment_ref', 'paid_at', 'canceled_at',
         'payment_url', 'payment_expires_at', 'payment_nsu', 'payment_method', 'payment_receipt_url', 'payment_error',
     ];
@@ -46,6 +47,9 @@ class Order extends Model
             'customer_cpf' => 'encrypted',
             'customer_email' => 'encrypted',
             'customer_phone' => 'encrypted',
+            'subtotal_cents' => 'integer',
+            'discount_cents' => 'integer',
+            'coupon_percent' => 'integer',
             'total_cents' => 'integer',
             'consented_at' => 'datetime',
             'paid_at' => 'datetime',
@@ -57,6 +61,11 @@ class Order extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 
     public function items(): HasMany
@@ -126,6 +135,29 @@ class Order extends Model
     public function formattedTotal(): string
     {
         return Money::brl($this->total_cents);
+    }
+
+    /** Pedido com cupom de desconto. */
+    public function hasDiscount(): bool
+    {
+        return $this->discount_cents > 0 && $this->coupon_code !== null;
+    }
+
+    /** Valor dos itens antes do desconto (pedidos antigos: igual ao total). */
+    public function formattedSubtotal(): string
+    {
+        return Money::brl($this->subtotal_cents ?? $this->total_cents);
+    }
+
+    public function formattedDiscount(): string
+    {
+        return Money::brl($this->discount_cents);
+    }
+
+    /** Ex.: "TROPICAL10 (10%)". */
+    public function couponLabel(): ?string
+    {
+        return $this->coupon_code ? "{$this->coupon_code} ({$this->coupon_percent}%)" : null;
     }
 
     public function maskedCpf(): string

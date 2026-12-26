@@ -48,6 +48,7 @@ ENV TZ=America/Sao_Paulo \
     DB_DATABASE=/var/www/html/storage/database/database.sqlite \
     DB_JOURNAL_MODE=wal \
     DB_SYNCHRONOUS=normal \
+    DB_TRANSACTION_MODE=IMMEDIATE \
     SESSION_SECURE_COOKIE=true \
     TRUSTED_PROXIES=* \
     DISCORD_QUEUE=false

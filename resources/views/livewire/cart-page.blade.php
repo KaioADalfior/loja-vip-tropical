@@ -43,6 +43,7 @@
                     <div class="flex items-baseline justify-between border-t border-sand-200 pt-3"><dt class="font-semibold text-ink-900">Total</dt><dd class="text-2xl font-extrabold tracking-tight text-ink-950">{{ $cart->formattedTotal() }}</dd></div>
                 </dl>
                 <p class="mt-1 text-right text-xs font-medium text-palm-600">Pago com seus créditos</p>
+                <p class="mt-4 flex items-center gap-2 rounded-xl bg-sand-100 px-3 py-2.5 text-xs text-ink-600"><x-icon name="ticket" class="size-4 shrink-0 text-ink-500" /> Tem um cupom de desconto? Use na finalização do pedido.</p>
                 <x-ui.button :href="route('checkout.show')" size="lg" block icon-end="arrow-right" class="mt-6">Finalizar pedido</x-ui.button>
                 @guest('customer')
                     <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-500"><x-icon name="discord" class="size-3.5 text-[#5865F2]" /> Para finalizar, você entra com a sua conta do Discord.</p>
