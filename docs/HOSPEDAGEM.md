@@ -139,6 +139,7 @@ Para voltar uma cópia: pare o serviço, substitua `database/database.sqlite` pe
 | "Endereço de redirecionamento inválido" no Discord | Falta cadastrar o endereço do passo 5 no Discord |
 | 502 / serviço reiniciando | Veja **Logs**: erro de migração ou de variável |
 | Imagens enviadas sumiram após o deploy | Volume não montado em `/var/www/html/storage` |
+| Depois do deploy, uma tela continua na versão antiga | Corrigido: as telas compiladas agora ficam dentro de cada container (`VIEW_COMPILED_PATH`). Se acontecer, clique em **Restart** no serviço |
 
 ## Testar a imagem no computador (opcional, precisa de Docker)
 

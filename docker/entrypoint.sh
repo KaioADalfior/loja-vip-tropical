@@ -18,7 +18,7 @@ case "${APP_URL:-}" in
     *) echo "AVISO: APP_URL deveria ser o endereço com https (ex.: https://tropicalrp.daksolucoes.com.br)." >&2 ;;
 esac
 
-mkdir -p /tmp/nginx
+mkdir -p /tmp/nginx bootstrap/cache/views
 mkdir -p storage/app/public storage/app/private storage/framework/cache/data \
     storage/framework/sessions storage/framework/views storage/logs storage/database
 chown -R www-data:www-data storage bootstrap/cache

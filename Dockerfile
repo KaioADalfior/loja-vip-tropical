@@ -39,6 +39,9 @@ RUN composer install --no-dev --no-interaction --no-progress --prefer-dist \
 FROM php:${PHP_VERSION}-fpm-alpine AS app
 
 # Padrões seguros de produção. As variáveis do Easypanel substituem estes valores.
+# VIEW_COMPILED_PATH: as telas compiladas ficam DENTRO de cada container, e não no volume.
+# No volume, durante um deploy, o container antigo podia regravar a versão antiga de uma tela
+# (ex.: a finalização sem o campo de cupom) e o novo continuava usando essa cópia velha.
 ENV TZ=America/Sao_Paulo \
     APP_ENV=production \
     APP_DEBUG=false \
@@ -49,6 +52,7 @@ ENV TZ=America/Sao_Paulo \
     DB_JOURNAL_MODE=wal \
     DB_SYNCHRONOUS=normal \
     DB_TRANSACTION_MODE=IMMEDIATE \
+    VIEW_COMPILED_PATH=/var/www/html/bootstrap/cache/views \
     SESSION_SECURE_COOKIE=true \
     TRUSTED_PROXIES=* \
     DISCORD_QUEUE=false
