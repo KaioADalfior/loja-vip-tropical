@@ -48,6 +48,7 @@ class InfinitePayTest extends TestCase
             'services.infinitepay.handle' => '$'.self::HANDLE,
             'services.infinitepay.api_key' => null,
             'services.infinitepay.base_url' => self::API,
+            'services.infinitepay.public_url' => 'https://loja.exemplo.com', // endereço público para os avisos
             'services.infinitepay.expiration_hours' => 24,
             'services.discord.enabled' => true,
             'services.discord.queue' => false,
@@ -135,7 +136,7 @@ class InfinitePayTest extends TestCase
         $this->assertSame([['description' => 'Créditos TROPICAL — R$ 50,00', 'price' => 5000, 'quantity' => 1]], $body['items']);
         $this->assertSame(['name' => 'Gustavo Dias Vieira', 'email' => 'gustavo@exemplo.com'], $body['customer']);
         $this->assertSame(url("/creditos/recarga/{$topup->code}/retorno/".OnlinePayments::token($topup->code)), $body['redirect_url']);
-        $this->assertSame(url("/api/webhooks/infinitepay/{$topup->code}/".OnlinePayments::token($topup->code)), $body['webhook_url']);
+        $this->assertSame("https://loja.exemplo.com/api/webhooks/infinitepay/{$topup->code}/".OnlinePayments::token($topup->code), $body['webhook_url']);
         $this->assertFalse($calls[0]->hasHeader('X-Api-Key'));
 
         $this->assertSame('infinitepay', $topup->payment_provider);
@@ -149,6 +150,27 @@ class InfinitePayTest extends TestCase
             ->assertSee('Pague com Pix ou cartão')
             ->assertSee('href="'.self::LINK.'"', false)
             ->assertSee('wire:poll.5s="check"', false);
+    }
+
+    public function test_sem_endereco_https_o_link_sai_sem_aviso_e_o_painel_explica(): void
+    {
+        config(['services.infinitepay.public_url' => null, 'app.url' => 'http://127.0.0.1:8000']);
+
+        $topup = $this->topup();
+
+        $body = $this->sentTo(self::API.'/links')[0]->data();
+        $this->assertArrayNotHasKey('webhook_url', $body); // a InfinitePay só avisa endereços HTTPS
+        $this->assertArrayHasKey('redirect_url', $body);   // a confirmação vem pelo retorno do jogador
+        $this->assertTrue($topup->hasPaymentLink());
+
+        $this->actingAs($this->owner(), 'admin')->get('/painel')->assertSee('não tem endereço público HTTPS');
+    }
+
+    public function test_resposta_com_checkout_url_tambem_e_aceita(): void
+    {
+        $this->linkBody = ['checkout_url' => self::LINK];
+
+        $this->assertSame(self::LINK, $this->topup()->payment_url);
     }
 
     public function test_pacotes_e_bonus_aparecem_e_ficam_gravados_na_recarga(): void

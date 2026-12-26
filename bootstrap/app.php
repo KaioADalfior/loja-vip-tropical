@@ -31,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Cabeçalhos de segurança (CSP, anti-clickjacking...) em todas as páginas e na API.
         $middleware->append(SecurityHeaders::class);
 
-        // Proxies confiáveis (Cloudflare etc.): config/trustedproxy.php → TRUSTED_PROXIES no .env.
+        // Proxies confiáveis (Traefik do Easypanel, Cloudflare etc.): config/trustedproxy.php → TRUSTED_PROXIES.
 
         // Fora do ambiente local: aceita apenas o domínio do APP_URL e seus subdomínios
         // (evita links envenenados pelo cabeçalho Host).

@@ -64,8 +64,18 @@ página da própria InfinitePay. A loja nunca recebe dados de cartão.
    - o aviso **Recarga de créditos** chega no Discord;
    - em **Painel → Recargas** aparecem a forma de pagamento, o NSU e o comprovante.
 
-O aviso de pagamento precisa alcançar o servidor pela internet. No computador local (sem domínio)
-use um túnel (ex.: cloudflared) e coloque o endereço dele no `APP_URL`.
+### Testar de verdade no computador (antes da VPS)
+
+O aviso automático da InfinitePay só chega em endereço **HTTPS público**. No computador:
+
+1. Sem túnel: funciona quando o jogador **volta para a loja** depois de pagar (a loja confere na API e credita).
+   O painel mostra um aviso lembrando que os avisos automáticos não chegam.
+2. Com túnel (recomendado para testar tudo): em outro PowerShell, rode
+   `cloudflared tunnel --url http://127.0.0.1:8000`, copie o endereço `https://….trycloudflare.com` e coloque em
+   `INFINITEPAY_PUBLIC_URL`. Continue abrindo a loja por `http://127.0.0.1:8000` (o login do Discord está
+   cadastrado nesse endereço). O endereço do túnel muda a cada vez que ele é aberto.
+
+Na VPS, com `APP_URL=https://seu-dominio.com.br`, deixe `INFINITEPAY_PUBLIC_URL` vazio.
 
 ## Se algo der errado
 

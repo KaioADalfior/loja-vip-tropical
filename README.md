@@ -116,6 +116,14 @@ Guia completo: [`docs/DISCORD.md`](docs/DISCORD.md).
 Detalhes das tabelas e de como migrar para MySQL: [`docs/BANCO-DE-DADOS.md`](docs/BANCO-DE-DADOS.md).
 API pública (somente leitura): [`docs/API.md`](docs/API.md).
 
+## Hospedagem (VPS com Easypanel)
+
+A loja vai para produção como um container Docker (`Dockerfile` + pasta `docker/`): Nginx,
+PHP-FPM e o agendador de tarefas juntos, banco SQLite e imagens num volume, HTTPS pelo Easypanel.
+A cada deploy o banco é copiado e atualizado sozinho.
+
+Passo a passo: [`docs/HOSPEDAGEM.md`](docs/HOSPEDAGEM.md).
+
 ## Testes
 
 ```bash

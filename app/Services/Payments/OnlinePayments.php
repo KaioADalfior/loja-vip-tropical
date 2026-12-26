@@ -179,10 +179,24 @@ class OnlinePayments
             ->update(['status' => Topup::STATUS_CANCELED, 'canceled_at' => now(), 'updated_at' => now()]);
     }
 
-    /** Endereço do aviso de pagamento, com uma assinatura própria da recarga. */
-    public function webhookUrl(Topup $topup): string
+    /**
+     * Endereço do aviso de pagamento, com uma assinatura própria da recarga. Precisa ser HTTPS e
+     * público: usa INFINITEPAY_PUBLIC_URL (ex.: túnel no computador local) ou o endereço da loja.
+     * Sem HTTPS, devolve null e a confirmação acontece quando o jogador volta para a loja.
+     */
+    public function webhookUrl(Topup $topup): ?string
     {
-        return route('webhooks.infinitepay', ['code' => $topup->code, 'token' => self::token($topup->code)]);
+        $path = route('webhooks.infinitepay', ['code' => $topup->code, 'token' => self::token($topup->code)], absolute: false);
+        $base = rtrim((string) (config('services.infinitepay.public_url') ?: config('app.url')), '/');
+        $url = $base.$path;
+
+        return str_starts_with($url, 'https://') ? $url : null;
+    }
+
+    /** A InfinitePay consegue avisar os pagamentos (endereço público HTTPS configurado)? */
+    public function hasPublicWebhook(): bool
+    {
+        return str_starts_with((string) (config('services.infinitepay.public_url') ?: config('app.url')), 'https://');
     }
 
     /** Para onde o jogador volta depois de pagar. */

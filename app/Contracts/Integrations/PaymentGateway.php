@@ -22,11 +22,11 @@ interface PaymentGateway
      * Cria o link de pagamento.
      *
      * @param  string  $redirectUrl  para onde o jogador volta depois de pagar
-     * @param  string  $webhookUrl  endereço que o provedor chama quando o pagamento é aprovado
+     * @param  string|null  $webhookUrl  endereço (HTTPS) que o provedor chama quando o pagamento é aprovado; null = sem aviso
      *
      * @throws PaymentException
      */
-    public function createCheckout(Payable $payable, string $redirectUrl, string $webhookUrl): CheckoutLink;
+    public function createCheckout(Payable $payable, string $redirectUrl, ?string $webhookUrl): CheckoutLink;
 
     /**
      * Pergunta ao provedor se a transação informada pagou esta cobrança (fonte da verdade).

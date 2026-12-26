@@ -52,14 +52,15 @@ class InfinitePayGateway implements PaymentGateway
         return self::NAME;
     }
 
-    public function createCheckout(Payable $payable, string $redirectUrl, string $webhookUrl): CheckoutLink
+    public function createCheckout(Payable $payable, string $redirectUrl, ?string $webhookUrl): CheckoutLink
     {
         $customer = $payable->paymentCustomer();
 
-        $body = [
+        $body = array_filter([
             'handle' => $this->handle,
             'order_nsu' => $payable->paymentCode(),
             'redirect_url' => $redirectUrl,
+            // A InfinitePay só avisa endereços HTTPS públicos (sem isso, a confirmação vem pelo retorno do jogador).
             'webhook_url' => $webhookUrl,
             // Preços em centavos (R$ 10,00 = 1000).
             'items' => array_map(fn (array $item) => [
@@ -71,13 +72,18 @@ class InfinitePayGateway implements PaymentGateway
                 'name' => isset($customer['name']) ? Str::limit($customer['name'], 120, '') : null,
                 'email' => $customer['email'] ?? null,
             ]),
-        ];
+        ], fn ($value) => $value !== null && $value !== []);
 
         $response = $this->send(fn (PendingRequest $http) => $http->post('/links', $body), 'criar link de pagamento');
-        $url = (string) ($response->json('url') ?? $response->json('link') ?? '');
+        // A documentação não mostra o nome do campo: testes reais trazem "url"; há relatos de "checkout_url".
+        $url = (string) ($response->json('url') ?? $response->json('checkout_url') ?? $response->json('link') ?? $response->json('data.url') ?? '');
 
         if (! self::isInfinitePayUrl($url)) {
-            Log::warning('InfinitePay: resposta sem link de pagamento válido.', ['codigo' => $payable->paymentCode()]);
+            // Registra só os NOMES dos campos recebidos (para diagnóstico), nunca valores.
+            Log::warning('InfinitePay: resposta sem link de pagamento válido.', [
+                'codigo' => $payable->paymentCode(),
+                'campos' => implode(', ', array_keys((array) $response->json())),
+            ]);
 
             throw new PaymentException('Não foi possível gerar o link de pagamento agora. Tente novamente em instantes.');
         }

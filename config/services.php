@@ -77,6 +77,9 @@ return [
         'handle' => env('INFINITEPAY_HANDLE', ''),
         // Opcional (começa com "inchk_"). SOMENTE no .env do servidor.
         'api_key' => env('INFINITEPAY_API_KEY'),
+        // Endereço público HTTPS para a InfinitePay avisar os pagamentos. Vazio = usa o APP_URL.
+        // No computador local, use o endereço de um túnel (ex.: https://xxxx.trycloudflare.com).
+        'public_url' => env('INFINITEPAY_PUBLIC_URL'),
         // Depois de quantas horas sem pagamento a recarga é cancelada.
         'expiration_hours' => (int) env('INFINITEPAY_EXPIRATION_HOURS', 24),
         'base_url' => env('INFINITEPAY_BASE_URL', 'https://api.checkout.infinitepay.io'),

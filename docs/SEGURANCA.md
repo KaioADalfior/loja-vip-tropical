@@ -88,7 +88,7 @@ Um teste automático percorre **todas** as rotas do painel e confirma que nenhum
 - PHP: rode `composer audit` no seu computador (o registro de pacotes PHP não é acessível do ambiente de
   desenvolvimento usado nesta etapa).
 
-## 9. Checklist de produção (detalhado na Etapa 10)
+## 9. Checklist de produção (passo a passo da VPS em docs/HOSPEDAGEM.md)
 
 ```dotenv
 APP_ENV=production
@@ -99,10 +99,10 @@ INFINITEPAY_ENABLED=false     # true somente quando for começar a cobrar
 INFINITEPAY_HANDLE=...        # InfiniteTag, sem o "$"
 DISCORD_CLIENT_ID=...         # login dos jogadores
 DISCORD_CLIENT_SECRET=...
-# TRUSTED_PROXIES=*        # somente se usar Cloudflare/proxy
+# TRUSTED_PROXIES=*        # atrás de proxy (já vem na imagem Docker do Easypanel)
 ```
 
-- Apontar o domínio para a pasta **`public/`** (nunca para a raiz do projeto).
+- Apontar o domínio para a pasta **`public/`** (nunca para a raiz do projeto). Na imagem Docker isso já está feito, e só o `index.php` é executado.
 - HTTPS obrigatório.
 - **Guardar a `APP_KEY` em local seguro:** sem ela, CPFs, contatos e webhooks não podem mais ser lidos.
 - Não deixar o arquivo `public/hot` no servidor (só existe durante `npm run dev`).

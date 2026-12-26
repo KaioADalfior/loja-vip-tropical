@@ -38,9 +38,12 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
-            'synchronous' => null,
+            // Espera até 5 s quando outro processo está gravando (evita "database is locked").
+            'busy_timeout' => (int) env('DB_BUSY_TIMEOUT', 5000) ?: null,
+            // Produção (Docker): DB_JOURNAL_MODE=wal e DB_SYNCHRONOUS=normal deixam leituras e
+            // gravações simultâneas mais rápidas. Vazio = padrão do SQLite.
+            'journal_mode' => env('DB_JOURNAL_MODE') ?: null,
+            'synchronous' => env('DB_SYNCHRONOUS') ?: null,
             'transaction_mode' => 'DEFERRED',
         ],
 

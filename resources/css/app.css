@@ -9,6 +9,8 @@
 @source '../views';
 @source '../../app/View';
 @source '../../app/Livewire';
+/* Arquivos de servidor (Docker) não têm classes da loja. */
+@source not '../../docker';
 
 @theme {
     --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;

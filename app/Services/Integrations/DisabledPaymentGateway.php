@@ -21,7 +21,7 @@ class DisabledPaymentGateway implements PaymentGateway
         return 'desativado';
     }
 
-    public function createCheckout(Payable $payable, string $redirectUrl, string $webhookUrl): CheckoutLink
+    public function createCheckout(Payable $payable, string $redirectUrl, ?string $webhookUrl): CheckoutLink
     {
         throw new PaymentException('O pagamento online ainda não está disponível.');
     }

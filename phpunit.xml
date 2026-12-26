@@ -34,6 +34,7 @@
         <env name="INFINITEPAY_HANDLE" value=""/>
         <env name="INFINITEPAY_API_KEY" value=""/>
         <env name="INFINITEPAY_BASE_URL" value="https://api.checkout.infinitepay.io"/>
+        <env name="INFINITEPAY_PUBLIC_URL" value=""/>
         <env name="DISCORD_CLIENT_ID" value=""/>
         <env name="DISCORD_CLIENT_SECRET" value=""/>
         <env name="DISCORD_API_URL" value="https://discord.com/api/v10"/>
