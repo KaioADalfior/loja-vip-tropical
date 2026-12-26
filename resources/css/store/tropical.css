@@ -1,0 +1,1363 @@
+/* ==========================================================================
+   TROPICAL ROLEPLAY — camada visual da loja pública
+   Carregada por último em store.css. Inspirada no GTA V: pôr do sol de
+   Los Santos, palmeiras, letreiros pincelados e recortes diagonais.
+   Nada aqui é usado pelo painel administrativo.
+   ========================================================================== */
+:root {
+    --shop-panel: #140f22;
+    --shop-panel-2: #1a132c;
+    --shop-line: rgb(255 255 255 / 0.07);
+    --shop-line-strong: rgb(255 255 255 / 0.13);
+    --c-sale: #ff3d7f;
+    --fronds: url('../../images/tropical/fronds.svg');
+}
+
+/* --------------------------------------------------------------------------
+   Base da página
+   -------------------------------------------------------------------------- */
+body.store {
+    background:
+        radial-gradient(90% 60% at 85% -10%, rgb(var(--c-pink-rgb) / 0.10), transparent 60%),
+        radial-gradient(70% 50% at 0% 30%, rgb(123 63 228 / 0.10), transparent 60%),
+        var(--c-bg);
+}
+
+/* Grão de filme sutil em toda a loja */
+body.store::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    background-image: var(--grain);
+    opacity: 0.045;
+    mix-blend-mode: overlay;
+}
+
+.store ::selection {
+    background: rgb(var(--c-pink-rgb) / 0.55);
+    color: #fff;
+}
+
+/* Eyebrow: etiqueta inclinada estilo GTA */
+.store .eyebrow {
+    color: var(--c-sun);
+}
+
+.store .eyebrow::before {
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--grad-sunset);
+}
+
+.tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #1b0b05;
+    background: var(--grad-sunset);
+    transform: skewX(-12deg);
+    box-shadow: 0 8px 24px rgb(var(--c-pink-rgb) / 0.3);
+}
+
+/* Título de seção: letreiro pincelado + título condensado */
+.tropical-heading {
+    display: grid;
+    gap: 6px;
+    margin-bottom: clamp(24px, 3vw, 40px);
+}
+
+.tropical-heading--center {
+    justify-items: center;
+    text-align: center;
+    margin-inline: auto;
+    max-width: 680px;
+}
+
+.tropical-heading__script {
+    font-family: var(--f-script);
+    font-size: clamp(1.1rem, 0.95rem + 0.6vw, 1.45rem);
+    line-height: 1.1;
+    color: var(--c-sun);
+    transform: rotate(-3deg);
+    transform-origin: left center;
+    text-shadow: 0 0 22px rgb(var(--c-accent-rgb) / 0.45);
+}
+
+.tropical-heading--center .tropical-heading__script {
+    transform-origin: center;
+}
+
+.tropical-heading__title {
+    position: relative;
+    font-family: var(--f-display);
+    font-size: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    padding-bottom: 14px;
+}
+
+.tropical-heading__title::after {
+    /* pincelada do pôr do sol */
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 88px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--grad-sunset);
+    transform: skewX(-20deg);
+    box-shadow: 0 0 16px rgb(var(--c-accent-rgb) / 0.5);
+}
+
+.tropical-heading--center .tropical-heading__title::after {
+    left: 50%;
+    translate: -50% 0;
+}
+
+.tropical-heading__text {
+    max-width: 56ch;
+    margin-top: 6px;
+    color: var(--c-text-2);
+    font-size: var(--fs-md);
+    font-weight: 300;
+}
+
+.store .section-heading__title {
+    position: relative;
+    padding-bottom: 14px;
+}
+
+.store .section-heading__title::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 72px;
+    height: 4px;
+    border-radius: 3px;
+    background: var(--grad-sunset);
+    transform: skewX(-20deg);
+}
+
+.store .section-heading--center .section-heading__title::after {
+    left: 50%;
+    translate: -50% 0;
+}
+
+.store .section--alt {
+    background:
+        radial-gradient(60% 80% at 100% 0%, rgb(var(--c-pink-rgb) / 0.07), transparent 70%),
+        var(--c-bg-2);
+}
+
+/* --------------------------------------------------------------------------
+   Botões
+   -------------------------------------------------------------------------- */
+.store .btn--primary,
+.store .shop-btn--primary {
+    background: var(--grad-sunset);
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(120 20 30 / 0.45);
+}
+
+.store .btn--primary:hover {
+    background: var(--grad-sunset);
+    filter: brightness(1.08) saturate(1.1) drop-shadow(0 8px 22px rgb(var(--c-pink-rgb) / 0.45));
+}
+
+.store .shop-btn--primary:hover {
+    background: var(--grad-sunset);
+    filter: brightness(1.08) saturate(1.1);
+    box-shadow: 0 8px 24px rgb(var(--c-pink-rgb) / 0.35);
+}
+
+.store .btn--ghost:hover,
+.store .btn--outline:hover {
+    background: var(--grad-sunset);
+}
+
+.store .btn--ghost:hover::before {
+    background: #24110d;
+}
+
+.store .shop-btn--ghost:hover {
+    border-color: var(--c-teal);
+    background: rgb(var(--c-teal-rgb) / 0.08);
+}
+
+.store .link-arrow {
+    color: var(--c-teal);
+}
+
+/* --------------------------------------------------------------------------
+   Barra demonstrativa e cabeçalho
+   -------------------------------------------------------------------------- */
+.store .demo-bar {
+    background: linear-gradient(90deg, #2a0f2e, #3a1230 50%, #2a0f2e);
+    border-bottom-color: rgb(var(--c-pink-rgb) / 0.25);
+}
+
+.store .demo-bar__icon {
+    color: var(--c-sun);
+}
+
+.site-header::after {
+    /* linha do pôr do sol na base do cabeçalho */
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ffb347 20%, #ff6a2b 45%, #ff3d7f 70%, transparent);
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease);
+}
+
+.site-header.is-scrolled {
+    background-color: rgb(var(--c-bg-rgb) / 0.86);
+    border-bottom-color: transparent;
+}
+
+.site-header.is-scrolled::after {
+    opacity: 0.85;
+}
+
+.store .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.store .brand__logo {
+    width: auto;
+    height: 38px;
+    filter: drop-shadow(0 2px 8px rgb(0 0 0 / 0.55));
+    transition: transform var(--dur) var(--ease);
+}
+
+.brand__name {
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--c-text);
+}
+
+.brand__verified {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    color: #3b82f6;
+    filter: drop-shadow(0 0 6px rgb(59 130 246 / 0.45));
+}
+
+.store .brand:hover {
+    filter: none;
+}
+
+.store .brand:hover .brand__logo {
+    transform: rotate(-4deg) scale(1.06);
+}
+
+@media (max-width: 959px) {
+    .store .brand__logo {
+        height: 34px;
+    }
+
+    .brand__name {
+        font-size: 0.95rem;
+    }
+
+    .brand__verified {
+        width: 19px;
+        height: 19px;
+    }
+}
+
+.store .main-nav__link::after {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--grad-sunset);
+    box-shadow: 0 0 12px rgb(var(--c-pink-rgb) / 0.6);
+    transform-origin: center;
+}
+
+.store .header-search input {
+    background-color: rgb(255 255 255 / 0.05);
+    border-color: rgb(255 255 255 / 0.12);
+}
+
+.store .header-search input:focus {
+    border-color: var(--c-teal);
+    box-shadow: 0 0 0 3px rgb(var(--c-teal-rgb) / 0.18);
+}
+
+.store .cart-btn {
+    background: var(--grad-sunset);
+    border-color: transparent;
+}
+
+.store .cart-btn__count {
+    background: var(--c-teal);
+    color: #062a26;
+}
+
+.store .menu-toggle:hover {
+    border-color: var(--c-sun);
+    background: rgb(var(--c-accent-2-rgb) / 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   Hero — pôr do sol com palmeiras
+   -------------------------------------------------------------------------- */
+.store .hero {
+    background: #120a22;
+    min-height: clamp(620px, 94vh, 900px);
+}
+
+.store .hero__img {
+    object-position: 60% 60%;
+    filter: saturate(1.08);
+}
+
+.store .hero__shade {
+    background:
+        linear-gradient(90deg, rgb(var(--c-bg-deep-rgb) / 0.88) 0%, rgb(var(--c-bg-deep-rgb) / 0.55) 36%, rgb(var(--c-bg-deep-rgb) / 0) 66%),
+        linear-gradient(180deg, rgb(var(--c-bg-deep-rgb) / 0.5) 0%, transparent 20%, transparent 70%, rgb(var(--c-bg-deep-rgb) / 0.6) 100%);
+}
+
+.store .hero__sweep {
+    background: linear-gradient(100deg, transparent 35%, rgb(255 179 71 / 0.10) 48%, transparent 60%);
+}
+
+/* brilho quente do sol atrás do texto */
+.hero__sun {
+    position: absolute;
+    right: 8%;
+    top: 22%;
+    width: min(46vw, 640px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 179 71 / 0.28), rgb(255 61 127 / 0.12) 45%, transparent 70%);
+    filter: blur(10px);
+    animation: hero-sun 7s var(--ease-in-out) infinite alternate;
+    pointer-events: none;
+}
+
+@keyframes hero-sun {
+    from { opacity: 0.7; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1.04); }
+}
+
+/* folhas de palmeira emoldurando a cena */
+.hero__fronds {
+    position: absolute;
+    bottom: -40px;
+    width: clamp(200px, 24vw, 380px);
+    aspect-ratio: 9 / 7;
+    background: var(--fronds) left bottom / contain no-repeat;
+    opacity: 0.95;
+    filter: drop-shadow(0 10px 30px rgb(0 0 0 / 0.5));
+    pointer-events: none;
+    transform-origin: bottom left;
+    animation: fronds-sway 9s var(--ease-in-out) infinite alternate;
+}
+
+.hero__fronds--left {
+    left: -30px;
+}
+
+.hero__fronds--right {
+    right: -30px;
+    transform: scaleX(-1);
+    transform-origin: center bottom;
+    animation-name: fronds-sway-r;
+    animation-delay: -3s;
+}
+
+@keyframes fronds-sway {
+    from { rotate: 0deg; }
+    to { rotate: 2.5deg; }
+}
+
+@keyframes fronds-sway-r {
+    from { rotate: 0deg; }
+    to { rotate: -2.5deg; }
+}
+
+.hero__kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+}
+
+.hero__script {
+    font-family: var(--f-script);
+    font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2.1rem);
+    line-height: 1;
+    color: var(--c-sun);
+    transform: rotate(-4deg);
+    text-shadow: 0 2px 0 rgb(0 0 0 / 0.5), 0 0 26px rgb(255 106 43 / 0.55);
+}
+
+.store .hero__title {
+    text-shadow: 3px 4px 0 rgb(0 0 0 / 0.55), 0 10px 50px rgb(0 0 0 / 0.5);
+}
+
+.store .hero__title-accent {
+    background: linear-gradient(90deg, #ffd36b 0%, #ff8a3d 40%, #ff3d7f 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(3px 4px 0 rgb(0 0 0 / 0.55)) drop-shadow(0 0 30px rgb(255 61 127 / 0.3));
+}
+
+.store .hero__subtitle {
+    color: #e3d8ee;
+}
+
+.store .hero__chips {
+    border-top-color: rgb(255 255 255 / 0.1);
+}
+
+.store .hero__chips .icon {
+    color: var(--c-teal);
+}
+
+.store .hero__scroll {
+    bottom: 64px;
+    z-index: 2;
+}
+
+.store .hero__scroll span {
+    background: var(--c-sun);
+}
+
+.hero__wave {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    width: 100%;
+    height: clamp(36px, 5vw, 72px);
+    fill: var(--c-bg);
+    pointer-events: none;
+}
+
+@media (max-width: 899px) {
+    .store .hero__shade {
+        background:
+            linear-gradient(180deg, rgb(var(--c-bg-deep-rgb) / 0.35) 0%, rgb(var(--c-bg-deep-rgb) / 0.72) 50%, rgb(var(--c-bg-deep-rgb) / 0.8) 100%);
+    }
+
+    .store .hero__img {
+        object-position: 64% 50%;
+    }
+
+    .hero__fronds {
+        width: 200px;
+        opacity: 0.55;
+    }
+
+    .hero__sun {
+        right: -20%;
+        top: 8%;
+        width: 90vw;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Categorias em blocos
+   -------------------------------------------------------------------------- */
+.cat-tiles {
+    position: relative;
+    padding-top: clamp(16px, 3vw, 32px);
+}
+
+.cat-tiles__grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 640px) {
+    .cat-tiles__grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1100px) {
+    .cat-tiles__grid {
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    }
+}
+
+.cat-tile {
+    --chamfer: 14px;
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    height: 100%;
+    padding: 18px 16px 16px;
+    overflow: hidden;
+    background:
+        radial-gradient(120% 90% at 100% 0%, rgb(var(--c-accent-rgb) / 0.10), transparent 60%),
+        linear-gradient(180deg, var(--shop-panel-2), var(--shop-panel));
+    border: 1px solid var(--shop-line);
+    clip-path: polygon(0 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer), 100% 100%, 0 100%);
+    transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+
+.cat-tile::after {
+    /* faixa do pôr do sol na base */
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--grad-sunset);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur) var(--ease);
+}
+
+.cat-tile__icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 4px;
+    color: #1b0b05;
+    background: var(--grad-sunset);
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+.cat-tile__icon .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.cat-tile__name {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    line-height: 1.25;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+}
+
+.cat-tile__count {
+    font-size: var(--fs-xs);
+    color: var(--c-text-3);
+}
+
+@media (max-width: 639px) {
+    .cat-tiles__grid {
+        gap: 8px;
+    }
+
+    .cat-tile {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        column-gap: 10px;
+        row-gap: 0;
+        padding: 10px 12px;
+    }
+
+    .cat-tile__icon {
+        grid-row: span 2;
+        width: 34px;
+        height: 34px;
+        margin: 0;
+    }
+
+    .cat-tile__icon .icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    .cat-tile__name {
+        font-size: 0.75rem;
+    }
+
+    .cat-tile__count {
+        font-size: 0.6875rem;
+    }
+}
+
+.cat-tile:hover {
+    transform: translateY(-3px);
+    border-color: rgb(var(--c-accent-rgb) / 0.4);
+}
+
+.cat-tile:hover::after {
+    transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   Vitrine: barra de categorias, títulos e cards
+   -------------------------------------------------------------------------- */
+.store .shop--home::before {
+    background:
+        radial-gradient(60% 80% at 70% 0%, rgb(var(--c-pink-rgb) / 0.08), transparent 70%),
+        linear-gradient(180deg, var(--c-bg-2), transparent);
+}
+
+.store .block-title::before {
+    width: 5px;
+    background: var(--grad-sunset-v);
+    box-shadow: 0 0 14px rgb(var(--c-pink-rgb) / 0.45);
+    transform: skewY(-12deg);
+}
+
+.store .panel__title > .icon,
+.store .cat-sidebar__title .icon {
+    color: var(--c-sun);
+}
+
+.store .cat-sidebar {
+    border-color: rgb(var(--c-accent-rgb) / 0.28);
+    box-shadow: 0 10px 40px rgb(var(--c-pink-rgb) / 0.08);
+    background:
+        radial-gradient(120% 40% at 50% 0%, rgb(var(--c-accent-rgb) / 0.08), transparent 70%),
+        linear-gradient(180deg, var(--shop-panel-2), var(--shop-panel));
+}
+
+.store .cat-item:hover,
+.store .cat-item.is-open {
+    border-color: rgb(var(--c-teal-rgb) / 0.35);
+}
+
+.store .cat-item.is-active {
+    background: var(--grad-sunset);
+    border-color: transparent;
+    box-shadow: 0 8px 22px rgb(var(--c-pink-rgb) / 0.3);
+    text-shadow: 0 1px 2px rgb(120 20 30 / 0.4);
+}
+
+.store .pcard {
+    background: linear-gradient(180deg, var(--shop-panel-2), var(--shop-panel));
+    overflow: hidden;
+}
+
+.store .pcard::before {
+    /* faixa do pôr do sol no topo do card */
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--grad-sunset);
+    opacity: 0;
+    transition: opacity var(--dur) var(--ease);
+    z-index: 3;
+}
+
+.store .pcard__badge {
+    color: #062a26;
+    background: var(--c-teal);
+    border-color: transparent;
+    backdrop-filter: none;
+    transform: skewX(-8deg);
+}
+
+
+.store .pcard__title a:hover {
+    color: var(--c-sun);
+}
+
+.store .discount-tag {
+    background: var(--c-pink);
+}
+
+@media (hover: hover) {
+    .store .pcard:hover {
+        border-color: rgb(var(--c-pink-rgb) / 0.35);
+        box-shadow: 0 16px 40px rgb(0 0 0 / 0.5), 0 0 30px rgb(var(--c-pink-rgb) / 0.12);
+    }
+
+    .store .pcard:hover::before {
+        opacity: 1;
+    }
+}
+
+/* Arte ilustrativa dos produtos (usa a cena do pôr do sol) */
+.store .product-media__tint {
+    background:
+        radial-gradient(70% 90% at 50% 55%, rgb(255 179 71 / 0.18), transparent 70%),
+        linear-gradient(180deg, rgb(var(--c-bg-rgb) / 0.15), rgb(var(--c-bg-rgb) / 0.75));
+}
+
+.store .product-media__icon {
+    filter: drop-shadow(0 0 16px rgb(255 106 43 / 0.95)) drop-shadow(0 0 2px rgb(255 255 255 / 0.7));
+}
+
+.store .info-chip--accent {
+    color: var(--c-sun);
+}
+
+/* --------------------------------------------------------------------------
+   Benefícios VIP (página inicial)
+   -------------------------------------------------------------------------- */
+.vip-teaser {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.vip-teaser__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(45% 45% at 50% 72%, rgb(255 106 43 / 0.16), transparent 70%),
+        radial-gradient(40% 50% at 10% 20%, rgb(123 63 228 / 0.16), transparent 70%),
+        radial-gradient(40% 50% at 90% 20%, rgb(var(--c-teal-rgb) / 0.08), transparent 70%),
+        linear-gradient(180deg, var(--c-bg), var(--c-bg-2) 50%, var(--c-bg));
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.vip-teaser__bg::before,
+.vip-teaser__bg::after {
+    content: '';
+    position: absolute;
+    bottom: -30px;
+    width: clamp(180px, 22vw, 340px);
+    aspect-ratio: 9 / 7;
+    background: var(--fronds) left bottom / contain no-repeat;
+    opacity: 0.35;
+}
+
+.vip-teaser__bg::before {
+    left: -20px;
+}
+
+.vip-teaser__bg::after {
+    right: -20px;
+    transform: scaleX(-1);
+}
+
+.vip-teaser__grid {
+    display: grid;
+    gap: 18px;
+    align-items: stretch;
+}
+
+@media (min-width: 860px) {
+    .vip-teaser__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+}
+
+.vip-card {
+    --tier: var(--c-silver);
+    --tier-rgb: 195 202 213;
+    --chamfer: 18px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 28px 26px 26px;
+    background:
+        radial-gradient(90% 55% at 50% 0%, rgb(var(--tier-rgb) / 0.14), transparent 70%),
+        linear-gradient(180deg, var(--c-surface-2), var(--c-surface));
+    border: 1px solid var(--c-border);
+    clip-path: polygon(0 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer), 100% 100%, var(--chamfer) 100%, 0 calc(100% - var(--chamfer)));
+    transition: transform var(--dur) var(--ease);
+}
+
+.vip-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: var(--chamfer);
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--tier), transparent);
+}
+
+.vip-card--gold {
+    --tier: var(--c-gold);
+    --tier-rgb: 201 162 77;
+}
+
+.vip-card--diamond {
+    --tier: var(--c-diamond);
+    --tier-rgb: 127 214 255;
+}
+
+.vip-card--featured {
+    border-color: rgb(var(--tier-rgb) / 0.5);
+    background:
+        radial-gradient(90% 60% at 50% 0%, rgb(var(--tier-rgb) / 0.26), transparent 70%),
+        linear-gradient(180deg, #241c22, var(--c-surface));
+}
+
+@media (hover: hover) {
+    .vip-card:hover {
+        transform: translateY(-6px);
+    }
+}
+
+.vip-card__ribbon {
+    position: absolute;
+    top: 18px;
+    right: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #1b0b05;
+    background: var(--grad-sunset);
+    transform: skewX(-10deg);
+}
+
+.vip-card__ribbon .icon {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+}
+
+.vip-card__icon {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    color: var(--tier);
+    border: 1px solid rgb(var(--tier-rgb) / 0.45);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(var(--tier-rgb) / 0.18), transparent 70%);
+    box-shadow: 0 0 26px rgb(var(--tier-rgb) / 0.18);
+}
+
+.vip-card__icon .icon {
+    width: 26px;
+    height: 26px;
+}
+
+.vip-card__name {
+    font-family: var(--f-display);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--tier);
+}
+
+.vip-card__price {
+    font-family: var(--f-display);
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.vip-card__price small {
+    font-family: var(--f-body);
+    font-size: var(--fs-sm);
+    color: var(--c-text-3);
+}
+
+.vip-card__benefits {
+    display: grid;
+    gap: 10px;
+    margin-top: 6px;
+    padding-top: 16px;
+    border-top: 1px solid var(--c-border);
+    font-size: var(--fs-sm);
+    color: var(--c-text-2);
+}
+
+.vip-card__benefits li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.vip-card__benefits .icon {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    color: var(--c-palm);
+}
+
+.vip-teaser__actions {
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(28px, 4vw, 44px);
+}
+
+/* --------------------------------------------------------------------------
+   Garantias, dúvidas e contato
+   -------------------------------------------------------------------------- */
+.feature__badge {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgb(255 179 71 / 0.25), rgb(255 61 127 / 0.12) 60%, transparent 75%);
+    border: 1px solid rgb(var(--c-accent-rgb) / 0.35);
+    box-shadow: 0 0 30px rgb(var(--c-pink-rgb) / 0.15);
+}
+
+.store .feature__icon {
+    margin: 0;
+    color: var(--c-sun);
+}
+
+.store .feature {
+    position: relative;
+    overflow: hidden;
+}
+
+.store .feature::after {
+    content: '';
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    bottom: 0;
+    height: 2px;
+    background: var(--grad-sunset);
+    opacity: 0.6;
+}
+
+.store .faq-item summary .icon {
+    color: var(--c-sun);
+}
+
+.store .faq-item[open] {
+    border-color: rgb(var(--c-accent-rgb) / 0.35);
+}
+
+.store .contact-card {
+    background:
+        radial-gradient(80% 70% at 50% 100%, rgb(255 106 43 / 0.16), transparent 70%),
+        linear-gradient(180deg, var(--shop-panel-2), var(--shop-panel));
+}
+
+.store .contact-card__link:hover {
+    border-color: transparent;
+    background: var(--grad-sunset);
+    color: #fff;
+}
+
+/* --------------------------------------------------------------------------
+   Cabeçalhos das páginas internas (catálogo, VIP, informações, carrinho)
+   -------------------------------------------------------------------------- */
+.store .page-hero__bg,
+.store .vip-hero__bg {
+    background:
+        radial-gradient(45% 120% at 100% 0%, rgb(255 61 127 / 0.20), transparent 70%),
+        radial-gradient(45% 120% at 0% 0%, rgb(255 106 43 / 0.20), transparent 70%),
+        radial-gradient(40% 60% at 50% 0%, rgb(123 63 228 / 0.18), transparent 70%),
+        linear-gradient(180deg, #1a0f2c, var(--c-bg));
+}
+
+.store .page-hero__bg::after,
+.store .vip-hero__bg::after {
+    content: '';
+    position: absolute;
+    right: -30px;
+    bottom: -40px;
+    width: clamp(160px, 20vw, 300px);
+    aspect-ratio: 9 / 7;
+    background: var(--fronds) left bottom / contain no-repeat;
+    transform: scaleX(-1);
+    opacity: 0.45;
+}
+
+.store .vip-hero__bg::before {
+    content: '';
+    position: absolute;
+    left: -30px;
+    bottom: -40px;
+    width: clamp(160px, 20vw, 300px);
+    aspect-ratio: 9 / 7;
+    background: var(--fronds) left bottom / contain no-repeat;
+    opacity: 0.45;
+}
+
+.store .page-hero__title,
+.store .vip-hero__title {
+    text-shadow: 3px 4px 0 rgb(0 0 0 / 0.45);
+}
+
+.store .page-hero {
+    border-bottom-color: transparent;
+}
+
+.store .page-hero::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ffb347 25%, #ff6a2b 50%, #ff3d7f 75%, transparent);
+    opacity: 0.6;
+}
+
+/* Alternância Mensal/Trimestral e planos */
+.store .billing-toggle__thumb {
+    background: var(--grad-sunset);
+}
+
+.store .plan__benefits .icon {
+    color: var(--c-palm);
+}
+
+/* --------------------------------------------------------------------------
+   Rodapé
+   -------------------------------------------------------------------------- */
+.store .site-footer {
+    background:
+        radial-gradient(60% 80% at 50% 120%, rgb(255 106 43 / 0.14), transparent 70%),
+        var(--c-bg-3);
+    border-top-color: transparent;
+}
+
+.store .site-footer__glow {
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ffb347 20%, #ff6a2b 45%, #ff3d7f 70%, transparent);
+    box-shadow: 0 0 24px 2px rgb(var(--c-pink-rgb) / 0.35);
+}
+
+.site-footer__fronds {
+    position: absolute;
+    right: -40px;
+    bottom: -50px;
+    width: clamp(200px, 26vw, 380px);
+    aspect-ratio: 9 / 7;
+    background: var(--fronds) left bottom / contain no-repeat;
+    transform: scaleX(-1);
+    opacity: 0.22;
+    pointer-events: none;
+}
+
+.store .site-footer__logo {
+    width: 150px;
+}
+
+.store .site-footer__title {
+    color: var(--c-sun);
+}
+
+.store .site-footer a:hover {
+    color: var(--c-sun);
+}
+
+/* --------------------------------------------------------------------------
+   Movimento reduzido
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .hero__sun,
+    .hero__fronds {
+        animation: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Card de produto (imagem quadrada, preço "À vista no Pix", botão cheio)
+   -------------------------------------------------------------------------- */
+.store .pcard {
+    padding: 0;
+    border-radius: 12px;
+    border-color: rgb(255 255 255 / 0.09);
+}
+
+.store .pcard__media {
+    border-radius: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.09);
+}
+
+.store .pcard .product-media {
+    aspect-ratio: 1 / 1;
+}
+
+.store .pcard__body {
+    gap: 10px;
+    padding: 14px 14px 14px;
+}
+
+.store .pcard__title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-transform: none;
+}
+
+.pcard__pricing {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 2px;
+}
+
+.store .pcard__price {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.store .pcard__value {
+    font-size: 1.25rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--c-text);
+}
+
+.store .pcard__old {
+    font-size: 0.75rem;
+}
+
+.pcard__method {
+    font-size: 0.8125rem;
+    color: var(--c-text-2);
+}
+
+.pcard__pix,
+.side-card__pay {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    color: #32bcad;
+    background: rgb(50 188 173 / 0.1);
+    border: 1px solid rgb(50 188 173 / 0.3);
+    border-radius: 7px;
+}
+
+.pcard__pix .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.store .pcard__buy {
+    min-height: 42px;
+    font-weight: 700;
+    border-radius: 8px;
+}
+
+@media (max-width: 479px) {
+    .store .pcard__body {
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .store .pcard__title {
+        font-size: 0.875rem;
+    }
+
+    .store .pcard__value {
+        font-size: 1.0625rem;
+    }
+
+    .pcard__method {
+        font-size: 0.75rem;
+    }
+
+    .pcard__pix {
+        width: 28px;
+        height: 28px;
+    }
+
+    .store .pcard__buy {
+        font-size: 0.8125rem;
+        padding-inline: 8px;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Página do produto
+   -------------------------------------------------------------------------- */
+@media (min-width: 720px) {
+    .store .pdp-hero {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 22px;
+    }
+
+    .store .pdp-hero__media {
+        align-self: start;
+    }
+}
+
+.store .pdp-hero__media {
+    border-radius: 8px;
+}
+
+/* Imagem quadrada (1:1, mesmo formato da arte 1408×1408): a foto aparece inteira, sem cortes */
+.store .pdp-hero .pdp-hero__media .product-media {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    height: auto;
+}
+
+.store .pdp-hero__media .product-media:not(.product-media--art) .product-media__img {
+    object-fit: contain;
+}
+
+.store .pdp-hero__info {
+    gap: 12px;
+    padding-top: 4px;
+}
+
+.store .pdp-hero__title {
+    font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.6rem);
+    font-weight: 700;
+    color: var(--c-text);
+    text-transform: none;
+}
+
+.store .pdp-hero__chips .info-chip {
+    font-size: 0.75rem;
+}
+
+.store .pdp-hero__chips .info-chip--accent {
+    color: #fff;
+    background: var(--grad-sunset);
+    border-color: transparent;
+}
+
+.store .pdp-hero__price {
+    gap: 0;
+}
+
+.store .pdp-hero__value {
+    font-size: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+}
+
+.pdp-hero__method {
+    font-size: var(--fs-sm);
+    color: var(--c-text-2);
+}
+
+.store .pdp-hero__actions {
+    gap: 12px;
+}
+
+.pdp-hero__buybox {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    background: rgb(0 0 0 / 0.18);
+    border: 1px solid rgb(255 255 255 / 0.09);
+    border-radius: 10px;
+}
+
+.pdp-hero__buybox .shop-btn {
+    min-height: 44px;
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+.store .pdp-hero__links {
+    justify-content: flex-start;
+    gap: 6px 16px;
+}
+
+.store .pdp-hero__link {
+    font-size: 0.75rem;
+}
+
+.store .side-card {
+    display: grid;
+    gap: 8px;
+    padding: 18px;
+}
+
+.store .side-card__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: var(--fs-base);
+}
+
+.store .side-card__title .icon {
+    width: 22px;
+    height: 22px;
+    color: var(--c-blue);
+}
+
+.store .side-card__pay {
+    width: 48px;
+    height: 48px;
+    margin-top: 4px;
+    border-radius: 10px;
+}
+
+.store .side-card__pay .icon {
+    width: 24px;
+    height: 24px;
+}
+
+.store .pdp-desc .panel__title {
+    font-size: 1.125rem;
+}
+
+@media (min-width: 640px) and (max-width: 1099px) {
+    .store .pdp__side .side-card {
+        display: grid;
+    }
+}
+
+/* Termos de compra */
+.info-block h3 {
+    margin-top: 6px;
+    font-size: var(--fs-base);
+    font-weight: 700;
+    color: var(--c-sun);
+}
+
+.info-block__agree {
+    margin-top: 6px;
+    padding: 12px 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--c-text) !important;
+    background: rgb(var(--c-accent-rgb) / 0.12);
+    border-left: 3px solid var(--c-blue);
+    border-radius: 4px;
+}
+
+.order-summary__terms {
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--c-text-3);
+}
+
+.order-summary__terms a {
+    color: var(--c-sun);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.store .product-media__caption {
+    white-space: nowrap;
+}

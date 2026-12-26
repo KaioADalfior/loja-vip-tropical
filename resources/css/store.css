@@ -1,0 +1,35 @@
+/* ==========================================================================
+   TROPICAL ROLEPLAY — Loja pública (entrada do Vite)
+   ========================================================================== */
+@import './base/fonts.css';
+@import '@fontsource/permanent-marker/latin-400.css';
+@import './base/tokens.css';
+@import './store/theme.css';
+@import './base/reset.css';
+@import './base/utilities.css';
+
+@import './components/buttons.css';
+@import './components/section-heading.css';
+@import './components/stage-placeholder.css';
+@import './components/badge.css';
+@import './components/price.css';
+@import './components/links.css';
+@import './components/forms.css';
+
+@import './store/demo-bar.css';
+@import './store/header.css';
+@import './store/drawer.css';
+@import './store/hero.css';
+@import './store/sections.css';
+@import './store/product-card.css';
+@import './store/product-page.css';
+@import './store/catalog.css';
+@import './store/shop.css';
+@import './store/pdp.css';
+@import './store/checkout.css';
+@import './store/home-sections.css';
+@import './store/vip.css';
+@import './store/page-hero.css';
+@import './store/info.css';
+@import './store/footer.css';
+@import './store/tropical.css';

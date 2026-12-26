@@ -1,0 +1,290 @@
+/* ==========================================================================
+   Página do produto
+   ========================================================================== */
+.pdp {
+    padding-block: clamp(20px, 3vw, 32px) 0;
+}
+
+.pdp .breadcrumb {
+    margin-bottom: 18px;
+}
+
+.pdp__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+@media (min-width: 1100px) {
+    .pdp__layout {
+        grid-template-columns: minmax(0, 1fr) 400px;
+        gap: 20px;
+    }
+}
+
+.pdp__main,
+.pdp__side {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+}
+
+/* Bloco principal: imagem + informações */
+.pdp-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding: 16px;
+}
+
+@media (min-width: 720px) {
+    .pdp-hero {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+        gap: 26px;
+    }
+}
+
+.pdp-hero__media {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    align-self: start;
+}
+
+.pdp-hero__media .product-media {
+    aspect-ratio: 3 / 4;
+}
+
+.pdp-hero__info {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.pdp-hero__title {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--c-blue);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.pdp-hero__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pdp-hero__summary {
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--c-text-2);
+}
+
+.pdp-hero__price {
+    display: grid;
+    gap: 2px;
+}
+
+.pdp-hero__old {
+    font-size: var(--fs-sm);
+    color: var(--c-text-3);
+}
+
+.pdp-hero__price-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+}
+
+.pdp-hero__value {
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--c-text);
+}
+
+.pdp-hero__actions {
+    display: grid;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+.pdp-hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-top: 4px;
+}
+
+.pdp-hero__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--c-text-2);
+    cursor: pointer;
+    transition: color var(--dur) var(--ease);
+}
+
+.pdp-hero__link .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.pdp-hero__link:hover {
+    color: var(--c-text);
+}
+
+.pdp-hero__link.is-copied {
+    color: var(--c-money);
+}
+
+/* Descrição completa */
+.pdp-desc {
+    display: grid;
+    gap: 16px;
+    padding: clamp(20px, 3vw, 32px);
+}
+
+.pdp-desc__sep {
+    border: 0;
+    border-top: 1px solid var(--shop-line-strong);
+    margin: 4px 0;
+}
+
+.pdp-desc__h3 {
+    font-size: var(--fs-base);
+    font-weight: 700;
+    color: var(--c-text-2);
+}
+
+.pdp-desc .notice {
+    margin-top: 4px;
+}
+
+/* Texto formatado (descrição do produto) */
+.rich-text {
+    display: grid;
+    gap: 14px;
+    font-size: var(--fs-sm);
+    line-height: 1.7;
+    color: var(--c-text-2);
+    overflow-wrap: anywhere;
+}
+
+.rich-text strong {
+    font-weight: 700;
+    color: var(--c-text);
+}
+
+.rich-text ul,
+.rich-text ol {
+    display: grid;
+    gap: 4px;
+    padding-left: 22px;
+}
+
+.rich-text ul {
+    list-style: disc;
+}
+
+.rich-text ol {
+    list-style: decimal;
+}
+
+.rich-text li::marker {
+    color: var(--c-blue);
+}
+
+.rich-text hr {
+    border: 0;
+    border-top: 1px solid var(--shop-line-strong);
+    margin: 6px 0;
+}
+
+.rich-text a {
+    color: var(--c-blue-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.rich-text h1,
+.rich-text h2,
+.rich-text h3,
+.rich-text h4 {
+    font-size: var(--fs-base);
+    font-weight: 700;
+    color: var(--c-text);
+}
+
+/* Cartões laterais */
+.side-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+}
+
+.side-card__icon {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    color: var(--c-blue);
+    background: var(--c-blue-ink);
+    border: 1px solid var(--c-blue-a20);
+    border-radius: 10px;
+}
+
+.side-card__icon .icon {
+    width: 20px;
+    height: 20px;
+}
+
+.side-card__title {
+    margin-bottom: 4px;
+    font-size: var(--fs-base);
+    font-weight: 700;
+}
+
+.side-card__text {
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--c-text-2);
+}
+
+.side-card__chip {
+    margin-top: 10px;
+}
+
+@media (min-width: 640px) and (max-width: 1099px) {
+    .pdp__side {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .pdp__side .side-card {
+        flex-direction: column;
+    }
+}
+
+/* Produtos similares */
+.similar {
+    padding-top: clamp(32px, 5vw, 56px);
+}
+
+.similar__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}

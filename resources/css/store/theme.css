@@ -1,0 +1,61 @@
+/* ==========================================================================
+   TROPICAL ROLEPLAY — tokens da LOJA PÚBLICA
+   Redefine as cores de base/tokens.css só na loja (o painel não importa este
+   arquivo e continua com o visual original).
+   Paleta "pôr do sol em Los Santos": céu violeta, sol laranja/rosa,
+   mar turquesa e folhas de palmeira.
+   ========================================================================== */
+:root {
+    /* Superfícies (noite violeta) */
+    --c-bg: #0d0a16;
+    --c-bg-2: #130e20;
+    --c-bg-3: #09070f;
+    --c-surface: #181129;
+    --c-surface-2: #201734;
+    --c-surface-3: #2a1f42;
+    --c-border: #2d2342;
+    --c-border-strong: #45375f;
+    --c-bg-rgb: 13 10 22;
+    --c-bg-deep-rgb: 9 6 15;
+
+    /* Destaque principal: laranja do pôr do sol (mantém os nomes --c-blue* usados nos componentes) */
+    --c-blue: #ff6a2b;
+    --c-blue-hover: #ff8f4f;
+    --c-blue-deep: #d64516;
+    --c-blue-ink: #2a1109;
+    --c-accent-rgb: 255 106 43;
+    --c-accent-2-rgb: 255 179 71;
+    --c-blue-a10: rgb(255 106 43 / 0.1);
+    --c-blue-a20: rgb(255 106 43 / 0.2);
+    --c-blue-a35: rgb(255 106 43 / 0.35);
+
+    /* Cores tropicais */
+    --c-sun: #ffb347;
+    --c-pink: #ff3d7f;
+    --c-pink-rgb: 255 61 127;
+    --c-teal: #2ee6d0;
+    --c-teal-rgb: 46 230 208;
+    --c-palm: #3ddc84;
+    --c-palm-deep: #14684a;
+    --c-violet: #7b3fe4;
+
+    --grad-sunset: linear-gradient(100deg, #ffb347 0%, #ff6a2b 45%, #ff3d7f 100%);
+    --grad-sunset-v: linear-gradient(180deg, #ffb347 0%, #ff6a2b 50%, #ff3d7f 100%);
+    --grad-sea: linear-gradient(100deg, #2ee6d0, #3ddc84);
+
+    /* Texto */
+    --c-text: #fbf7ff;
+    --c-text-2: #bcb1cf;
+    --c-text-3: #7f7397;
+
+    --c-money: #3ddc84;
+
+    /* Tipografia: títulos condensados (Anton) + letreiro pincelado (Permanent Marker) */
+    --f-script: 'Permanent Marker', 'Comic Sans MS', cursive;
+
+    /* Brilhos */
+    --glow-blue: 0 0 0 1px var(--c-blue-a35), 0 8px 32px rgb(var(--c-pink-rgb) / 0.3);
+
+    /* Textura de grão (filme), aplicada por cima dos fundos */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}

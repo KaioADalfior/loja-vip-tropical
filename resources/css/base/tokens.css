@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Design tokens — identidade visual TROPICAL ROLEPLAY
+   Compartilhados entre loja e painel administrativo.
+   ========================================================================== */
+:root {
+    /* Superfícies */
+    --c-bg: #0a0b0e;
+    --c-bg-2: #0e1014;
+    --c-bg-3: #07080a;
+    --c-surface: #14161b;
+    --c-surface-2: #1b1e25;
+    --c-surface-3: #22262f;
+    --c-border: #2a2e38;
+    --c-border-strong: #3a3f4c;
+
+    /* Azul de destaque (o painel usa estes valores; a loja os redefine em store/theme.css) */
+    --c-blue: #2f7bff;
+    --c-blue-hover: #5b9bff;
+    --c-blue-deep: #1447b8;
+    --c-blue-ink: #0d1a33;
+    --c-blue-a10: rgb(47 123 255 / 0.1);
+    --c-blue-a20: rgb(47 123 255 / 0.2);
+    --c-blue-a35: rgb(47 123 255 / 0.35);
+
+    /* Texto */
+    --c-text: #f2f4f8;
+    --c-text-2: #9aa3b2;
+    --c-text-3: #6b7383;
+
+    /* Complementares (uso pontual) */
+    --c-gold: #c9a24d;
+    --c-money: #3dd68c;
+    --c-danger: #ff5d5d;
+
+    /* Tipografia */
+    --f-body: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --f-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+
+    --fs-xs: 0.75rem;
+    --fs-sm: 0.875rem;
+    --fs-base: 1rem;
+    --fs-md: 1.125rem;
+    --fs-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+    --fs-h3: clamp(1.4rem, 1.2rem + 0.8vw, 1.75rem);
+    --fs-h2: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+    --fs-h1: clamp(2.6rem, 1.6rem + 4.6vw, 5.5rem);
+
+    --ls-label: 0.16em;
+
+    /* Espaçamento e layout */
+    --container: 1240px;
+    --gutter: clamp(16px, 4vw, 32px);
+    --section-y: clamp(64px, 9vw, 120px);
+    --header-h: 76px;
+
+    /* Formas */
+    --radius-sm: 4px;
+    --radius: 8px;
+    --radius-lg: 14px;
+    --chamfer: 12px;
+
+    /* Sombras e brilhos */
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+    --shadow-2: 0 2px 4px rgb(0 0 0 / 0.4), 0 24px 48px rgb(0 0 0 / 0.5);
+    --glow-blue: 0 0 0 1px var(--c-blue-a35), 0 8px 32px var(--c-blue-a35);
+
+    /* Movimento */
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-fast: 150ms;
+    --dur: 250ms;
+    --dur-slow: 600ms;
+
+    /* Camadas */
+    --z-header: 50;
+    --z-drawer: 100;
+}
+
+@media (max-width: 959px) {
+    :root {
+        --header-h: 64px;
+    }
+}

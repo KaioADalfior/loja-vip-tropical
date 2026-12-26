@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Vantagens VIP (página inicial)
+   ========================================================================== */
+.vip-teaser {
+    position: relative;
+    overflow: hidden;
+}
+
+.vip-teaser__glow {
+    position: absolute;
+    right: -15%;
+    top: 10%;
+    width: 60vw;
+    max-width: 760px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(201 162 77 / 0.08), transparent 65%);
+    pointer-events: none;
+}
+
+.benefit-grid {
+    display: grid;
+    gap: 1px;
+    grid-template-columns: 1fr;
+    background: var(--c-border);
+    border: 1px solid var(--c-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+@media (min-width: 640px) {
+    .benefit-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .benefit-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.benefit {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: clamp(24px, 3vw, 36px);
+    background: var(--c-bg);
+    transition: background-color var(--dur) var(--ease);
+}
+
+.benefit:hover {
+    background: var(--c-surface);
+}
+
+.benefit__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 6px;
+    color: var(--c-gold);
+    border: 1px solid rgb(201 162 77 / 0.35);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(201 162 77 / 0.14), transparent 70%);
+    transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.benefit:hover .benefit__icon {
+    transform: scale(1.06);
+    box-shadow: 0 0 24px rgb(201 162 77 / 0.25);
+}
+
+.benefit__icon .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.benefit__title {
+    font-size: var(--fs-md);
+    font-weight: 600;
+}
+
+.benefit__text {
+    color: var(--c-text-2);
+    font-size: var(--fs-sm);
+    font-weight: 300;
+}
+
+@media (max-width: 639px) {
+    .benefit-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .benefit {
+        padding: 18px 16px;
+        gap: 6px;
+    }
+
+    .benefit__icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .benefit__title {
+        font-size: var(--fs-base);
+    }
+
+    .benefit__text {
+        font-size: 0.8125rem;
+    }
+}

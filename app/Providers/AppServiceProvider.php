@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Providers;
+
+use App\Contracts\BannerRepository;
+use App\Contracts\Integrations\PaymentGateway;
+use App\Contracts\Integrations\ProductDelivery;
+use App\Contracts\CatalogRepository;
+use App\Contracts\VipRepository;
+use App\Models\Admin;
+use App\Services\Banners\EloquentBannerRepository;
+use App\Services\Catalog\EloquentCatalogRepository;
+use App\Services\Integrations\DisabledPaymentGateway;
+use App\Services\Integrations\DisabledProductDelivery;
+use App\Services\Settings\StoreSettings;
+use App\Services\Vip\EloquentVipRepository;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        $this->app->singleton(StoreSettings::class);
+        $this->app->scoped(\App\Services\Cart\Cart::class);
+
+        // Fontes de dados da loja (banco de dados). As implementações "Array*" seguem
+        // disponíveis para testes e para leitura direta dos arquivos de demonstração.
+        $this->app->singleton(CatalogRepository::class, EloquentCatalogRepository::class);
+        $this->app->singleton(VipRepository::class, EloquentVipRepository::class);
+        $this->app->singleton(BannerRepository::class, EloquentBannerRepository::class);
+
+        // Integrações futuras — desativadas nesta versão (sem pagamentos e sem FiveM).
+        // Pix pelo Mercado Pago quando há credencial; senão, pagamentos desativados.
+        $this->app->singleton(PaymentGateway::class, function () {
+            $config = config('services.mercadopago');
+
+            return filled($config['access_token'] ?? null)
+                ? new \App\Services\Payments\MercadoPagoGateway(
+                    accessToken: (string) $config['access_token'],
+                    webhookSecret: $config['webhook_secret'] ?? null,
+                    expirationMinutes: (int) ($config['pix_expiration'] ?? 30),
+                    baseUrl: rtrim((string) ($config['base_url'] ?? 'https://api.mercadopago.com'), '/'),
+                    timeout: (int) ($config['timeout'] ?? 10),
+                )
+                : new DisabledPaymentGateway;
+        });
+        $this->app->singleton(ProductDelivery::class, DisabledProductDelivery::class);
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        // API pública: 60 requisições por minuto por IP.
+        RateLimiter::for('api-public', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
+
+        // Carrinho: 60 alterações por minuto. Finalização: 10 envios por 10 minutos e 20 por dia, por IP.
+        RateLimiter::for('cart', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
+        RateLimiter::for('checkout', fn (Request $request) => [
+            Limit::perMinutes(10, 10)->by('checkout:'.$request->ip()),
+            Limit::perDay(20)->by('checkout-day:'.$request->ip()),
+        ]);
+
+        // Apenas o Dono altera as configurações gerais da loja.
+        Gate::define('manage-settings', fn (Admin $admin) => $admin->isOwner());
+
+        // Disponibiliza as configurações públicas da loja para as views da loja e do painel.
+        View::composer(['components.layouts.store', 'components.store.*', 'store.*', 'components.layouts.admin', 'admin.*'], function ($view) {
+            $view->with('store', $this->app->make(StoreSettings::class));
+        });
+
+        // Quantidade de itens no ícone do carrinho (lida da sessão, sem consultar o banco).
+        View::composer('components.store.header', function ($view) {
+            $view->with('cartCount', $this->app->make(\App\Services\Cart\Cart::class)->count());
+        });
+    }
+}

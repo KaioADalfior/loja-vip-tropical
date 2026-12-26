@@ -1,0 +1,79 @@
+/* Blocos estruturais temporários — substituídos nas próximas etapas */
+.stage-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+@media (min-width: 1024px) {
+    .stage-grid {
+        grid-template-columns: repeat(var(--cols), 1fr);
+    }
+}
+
+.stage-card {
+    position: relative;
+    display: grid;
+    align-content: end;
+    gap: 10px;
+    min-height: 190px;
+    padding: 22px;
+    border: 1px dashed var(--c-border-strong);
+    border-radius: var(--radius);
+    background:
+        linear-gradient(160deg, rgb(var(--c-accent-rgb) / 0.05), transparent 55%),
+        var(--c-surface);
+    overflow: hidden;
+}
+
+.stage-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.035) 50%, transparent 80%);
+    transform: translateX(-100%);
+    animation: stage-shimmer 2.6s var(--ease-in-out) infinite;
+}
+
+.stage-card__tag {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 4px 10px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--c-blue-hover);
+    background: var(--c-blue-a10);
+    border: 1px solid var(--c-blue-a20);
+    border-radius: var(--radius-sm);
+}
+
+.stage-card__line {
+    height: 10px;
+    width: 70%;
+    border-radius: 2px;
+    background: var(--c-surface-3);
+}
+
+.stage-card__line--lg {
+    height: 16px;
+    width: 55%;
+}
+
+.stage-card__line--sm {
+    width: 40%;
+}
+
+@keyframes stage-shimmer {
+    to {
+        transform: translateX(100%);
+    }
+}
+
+@media (max-width: 639px) {
+    .stage-card {
+        min-height: 130px;
+    }
+}

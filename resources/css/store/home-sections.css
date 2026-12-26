@@ -1,0 +1,184 @@
+/* ==========================================================================
+   Página inicial — vitrine, garantias, dúvidas e contato
+   ========================================================================== */
+.shop--home {
+    position: relative;
+    padding-top: clamp(28px, 4vw, 48px);
+}
+
+.shop--home::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 520px;
+    z-index: -1;
+    background:
+        radial-gradient(60% 80% at 70% 0%, rgb(var(--c-accent-rgb) / 0.1), transparent 70%),
+        linear-gradient(180deg, var(--c-bg-2), transparent);
+    pointer-events: none;
+}
+
+.empty-state {
+    padding: 32px 20px;
+    font-size: var(--fs-sm);
+    text-align: center;
+    color: var(--c-text-3);
+    border: 1px dashed var(--shop-line-strong);
+    border-radius: var(--shop-radius);
+}
+
+/* Garantias */
+.feature-grid {
+    display: grid;
+    gap: 16px;
+}
+
+@media (min-width: 760px) {
+    .feature-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+}
+
+.feature {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: clamp(24px, 3vw, 40px) 24px;
+    text-align: center;
+    background: linear-gradient(180deg, var(--shop-panel-2), var(--shop-panel));
+    border: 1px solid var(--shop-line);
+    border-radius: var(--shop-radius);
+}
+
+.feature__icon {
+    width: 30px;
+    height: 30px;
+    margin-bottom: 6px;
+    color: var(--c-blue);
+}
+
+.feature__title {
+    font-size: var(--fs-md);
+    font-weight: 700;
+}
+
+.feature__text {
+    max-width: 34ch;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--c-text-2);
+}
+
+/* Dúvidas e contato */
+.help__grid {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+}
+
+@media (min-width: 960px) {
+    .help__grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 24px;
+    }
+}
+
+.help__faq {
+    display: grid;
+    gap: 12px;
+}
+
+.help__faq .link-arrow {
+    justify-self: start;
+    margin-top: 4px;
+}
+
+.faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 24px;
+    font-size: var(--fs-base);
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+}
+
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-item summary .icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: var(--c-text-2);
+    transition: transform var(--dur) var(--ease);
+}
+
+.faq-item[open] summary .icon {
+    transform: rotate(180deg);
+}
+
+.faq-item summary:focus-visible {
+    outline: 2px solid var(--c-blue);
+    outline-offset: -2px;
+    border-radius: var(--shop-radius);
+}
+
+.faq-item p {
+    padding: 0 24px 22px;
+    font-size: var(--fs-sm);
+    line-height: 1.7;
+    color: var(--c-text-2);
+}
+
+.contact-card {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 12px;
+    min-height: 100%;
+    padding: clamp(28px, 4vw, 48px) 24px;
+    text-align: center;
+}
+
+.contact-card__title {
+    font-size: var(--fs-md);
+    font-weight: 700;
+}
+
+.contact-card__text {
+    font-size: var(--fs-sm);
+    color: var(--c-text-2);
+}
+
+.contact-card__links {
+    display: flex;
+    gap: 12px;
+    margin-top: 6px;
+}
+
+.contact-card__link {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    color: var(--c-text);
+    border: 1px solid var(--shop-line-strong);
+    border-radius: 12px;
+    transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+
+.contact-card__link:hover {
+    color: #fff;
+    border-color: var(--c-blue);
+    background: var(--c-blue-a10);
+}
+
+.contact-card__link .icon {
+    width: 24px;
+    height: 24px;
+}

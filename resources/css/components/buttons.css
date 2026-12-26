@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Botões
+   ========================================================================== */
+.btn {
+    --chamfer: 9px;
+    --btn-h: 48px;
+    --btn-px: 24px;
+    --btn-fs: 0.8125rem;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: var(--btn-h);
+    padding: 0 var(--btn-px);
+    font-size: var(--btn-fs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    user-select: none;
+    clip-path: polygon(
+        0 0,
+        calc(100% - var(--chamfer)) 0,
+        100% var(--chamfer),
+        100% 100%,
+        var(--chamfer) 100%,
+        0 calc(100% - var(--chamfer))
+    );
+    transition:
+        background-color var(--dur) var(--ease),
+        color var(--dur) var(--ease),
+        transform var(--dur-fast) var(--ease),
+        filter var(--dur) var(--ease);
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn:focus-visible {
+    outline-offset: 4px;
+}
+
+.btn__icon {
+    width: 18px;
+    height: 18px;
+    transition: transform var(--dur) var(--ease);
+}
+
+.btn:hover .btn__icon--end {
+    transform: translateX(4px);
+}
+
+/* Tamanhos */
+.btn--sm {
+    --btn-h: 40px;
+    --btn-px: 18px;
+    --btn-fs: 0.75rem;
+    --chamfer: 8px;
+}
+
+.btn--lg {
+    --btn-h: 56px;
+    --btn-px: 30px;
+    --btn-fs: 0.875rem;
+    --chamfer: 11px;
+}
+
+/* Primário — cor de destaque (--c-blue) */
+.btn--primary {
+    background: linear-gradient(180deg, var(--c-blue-hover) -40%, var(--c-blue) 60%);
+    color: #fff;
+}
+
+.btn--primary::after {
+    /* reflexo que percorre o botão no hover */
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.22) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 700ms var(--ease);
+}
+
+.btn--primary:hover {
+    background-color: var(--c-blue-hover);
+    filter: brightness(1.12) drop-shadow(0 6px 18px var(--c-blue-a35));
+}
+
+.btn--primary:hover::after {
+    transform: translateX(120%);
+}
+
+/* Ghost / outline — borda fina chanfrada */
+.btn--ghost,
+.btn--outline {
+    background: var(--c-border-strong);
+    color: var(--c-text);
+}
+
+.btn--ghost::before,
+.btn--outline::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background: var(--c-bg);
+    clip-path: inherit;
+    transition: background-color var(--dur) var(--ease);
+}
+
+.btn--ghost:hover,
+.btn--outline:hover {
+    background: var(--c-blue);
+}
+
+.btn--ghost:hover::before {
+    background: var(--c-blue-ink);
+}
+
+.btn--outline::before {
+    background: transparent;
+}
+
+/* Perigo — exclusões */
+.btn--danger {
+    background: linear-gradient(180deg, #ff7a7a -40%, var(--c-danger) 60%);
+    color: #fff;
+}
+
+.btn--danger:hover {
+    filter: brightness(1.1) drop-shadow(0 6px 18px rgb(255 93 93 / 0.35));
+}

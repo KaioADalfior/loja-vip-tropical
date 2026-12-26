@@ -1,0 +1,14 @@
+.section {
+    padding-block: var(--section-y);
+}
+
+.section--tight {
+    padding-block: clamp(32px, 5vw, 64px);
+}
+
+.section--alt {
+    background:
+        linear-gradient(180deg, rgb(var(--c-accent-rgb) / 0.04), transparent 40%),
+        var(--c-bg-2);
+    border-block: 1px solid var(--c-border);
+}

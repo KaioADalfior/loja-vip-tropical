@@ -1,0 +1,257 @@
+/* ==========================================================================
+   Estrutura do painel
+   ========================================================================== */
+:root {
+    --admin-sidebar: 252px;
+    --admin-topbar: 64px;
+}
+
+body.admin {
+    background:
+        radial-gradient(60% 40% at 100% 0%, rgb(47 123 255 / 0.08), transparent 70%),
+        var(--c-bg);
+}
+
+body.admin::before {
+    opacity: 0.02;
+}
+
+.admin-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: var(--admin-sidebar);
+    padding: 20px 14px;
+    background: var(--c-bg-3);
+    border-right: 1px solid var(--c-border);
+    overflow-y: auto;
+    transition: transform 280ms var(--ease);
+}
+
+.admin-sidebar__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 16px;
+    border-bottom: 1px solid var(--c-border);
+}
+
+.admin-sidebar__brand img {
+    width: auto;
+    height: 40px;
+}
+
+.admin-sidebar__brand span {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: var(--ls-label);
+    text-transform: uppercase;
+    color: var(--c-blue-hover);
+}
+
+.admin-nav {
+    display: grid;
+    gap: 2px;
+}
+
+.admin-nav__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--c-text-2);
+    border-radius: var(--radius-sm);
+    transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+.admin-nav__link .icon {
+    width: 19px;
+    height: 19px;
+}
+
+.admin-nav__link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    background: var(--c-blue);
+    box-shadow: 0 0 10px var(--c-blue);
+    border-radius: 2px;
+    transform: scaleY(0);
+    transition: transform var(--dur) var(--ease);
+}
+
+.admin-nav__link:hover {
+    color: var(--c-text);
+    background: var(--c-surface);
+}
+
+.admin-nav__link.is-active {
+    color: var(--c-text);
+    background: linear-gradient(90deg, var(--c-blue-a20), transparent);
+}
+
+.admin-nav__link.is-active::before {
+    transform: scaleY(1);
+}
+
+.admin-sidebar__footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--c-border);
+}
+
+.admin-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgb(0 0 0 / 0.6);
+}
+
+.admin-main {
+    min-height: 100vh;
+    margin-left: var(--admin-sidebar);
+}
+
+.admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: var(--admin-topbar);
+    padding: 0 clamp(16px, 3vw, 32px);
+    background: rgb(10 11 14 / 0.85);
+    border-bottom: 1px solid var(--c-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.admin-topbar__menu {
+    display: none;
+}
+
+.admin-topbar__demo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fs-xs);
+    color: var(--c-text-3);
+}
+
+.admin-topbar__demo .icon {
+    width: 15px;
+    height: 15px;
+    color: var(--c-blue-hover);
+}
+
+.admin-topbar__user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: auto;
+}
+
+.admin-avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, var(--c-blue), var(--c-blue-deep));
+    border-radius: 50%;
+}
+
+.admin-topbar__who {
+    display: grid;
+    line-height: 1.2;
+}
+
+.admin-topbar__who strong {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+
+.admin-topbar__who small {
+    font-size: 0.6875rem;
+    color: var(--c-text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.admin-content {
+    display: grid;
+    gap: 24px;
+    max-width: 1320px;
+    padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 32px) 64px;
+}
+
+@media (max-width: 1023px) {
+    .admin-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .admin-sidebar.is-open {
+        transform: none;
+        box-shadow: var(--shadow-2);
+    }
+
+    .admin-main {
+        margin-left: 0;
+    }
+
+    .admin-topbar__menu {
+        display: inline-grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        color: var(--c-text);
+        border: 1px solid var(--c-border-strong);
+        border-radius: var(--radius-sm);
+    }
+
+    .admin-topbar__menu .icon {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+@media (max-width: 639px) {
+    .admin-topbar__demo,
+    .admin-topbar__who {
+        display: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   Escala do painel: em telas de computador, o painel é exibido em 80%
+   (no zoom 100% do navegador fica como se estivesse em 80%).
+   Celulares e tablets continuam em tamanho normal para manter a leitura.
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+    html.admin-scale {
+        --admin-scale: 0.8;
+        zoom: var(--admin-scale);
+    }
+
+    /* Alturas de "tela cheia" compensam a escala (senão ocupariam só 80% da altura). */
+    html.admin-scale .admin-main,
+    html.admin-scale .admin-login {
+        min-height: calc(100vh / var(--admin-scale));
+    }
+}
+
+.admin-topbar__demo.is-live .icon {
+    color: var(--c-money);
+}
