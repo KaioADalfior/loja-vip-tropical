@@ -94,6 +94,41 @@
                 @endif
             </section>
 
+            @if ($order->deliveries->isNotEmpty())
+                <section class="admin-card">
+                    <h2 class="admin-card__title"><x-icon name="truck" /> Entrega na cidade</h2>
+                    <p class="admin-card__text">Feita automaticamente pelo servidor no passaporte <strong>{{ $order->character_id ?: '—' }}</strong>, conferindo o Discord do jogador.</p>
+                    <ul class="admin-notify-list">
+                        @foreach ($order->deliveries as $delivery)
+                            <li>
+                                <span>
+                                    <strong>{{ $delivery->product_name }}</strong>
+                                    <span class="admin-badge delivery-{{ $delivery->status }}">{{ $delivery->statusLabel() }}</span>
+                                </span>
+                                @if (in_array($delivery->status, [\App\Models\Delivery::FAILED, \App\Models\Delivery::CANCELED], true))
+                                    <form method="POST" action="{{ route('admin.orders.deliveries.retry', [$order, $delivery]) }}" data-confirm="Enviar de novo a entrega de {{ $delivery->product_name }} para o servidor?">
+                                        @csrf
+                                        <button type="submit" class="admin-link-btn"><x-icon name="refresh-cw" /> Entregar de novo</button>
+                                    </form>
+                                @elseif ($delivery->status === \App\Models\Delivery::PENDING)
+                                    <form method="POST" action="{{ route('admin.orders.deliveries.cancel', [$order, $delivery]) }}" data-confirm="Cancelar a entrega de {{ $delivery->product_name }}? O servidor não vai mais entregar este item.">
+                                        @csrf
+                                        <button type="submit" class="admin-link-btn"><x-icon name="x" /> Cancelar entrega</button>
+                                    </form>
+                                @endif
+                                <small>{{ $delivery->description() }} · <code>{{ $delivery->code }}</code></small>
+                                @if ($delivery->last_error && $delivery->status !== \App\Models\Delivery::DELIVERED)
+                                    <small class="admin-log-error">{{ $delivery->last_error }}@if ($delivery->attempts) ({{ $delivery->attempts }} {{ $delivery->attempts === 1 ? 'tentativa' : 'tentativas' }})@endif</small>
+                                @endif
+                                @if ($delivery->delivered_at)
+                                    <small>Entregue em {{ $delivery->delivered_at->format('d/m/Y H:i:s') }}@if ($delivery->server_note) · {{ $delivery->server_note }}@endif</small>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
             <section class="admin-card">
                 <h2 class="admin-card__title"><x-icon name="webhook" /> Avisos no Discord</h2>
                 <ul class="admin-notify-list">

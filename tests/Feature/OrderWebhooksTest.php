@@ -418,6 +418,7 @@ class OrderWebhooksTest extends TestCase
     {
         // Arquivos antigos que sobrarem em app/Listeners não podem voltar a enviar nada.
         $this->assertFalse(\Illuminate\Support\Facades\Event::hasListeners(\App\Events\AuditLogRecorded::class));
-        $this->assertFalse(\Illuminate\Support\Facades\Event::hasListeners(\App\Events\OrderPaid::class));
+        // OrderPaid tem um único ouvinte: o que cria as entregas no servidor FiveM (sem envio ao Discord).
+        $this->assertCount(1, \Illuminate\Support\Facades\Event::getListeners(\App\Events\OrderPaid::class));
     }
 }

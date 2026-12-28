@@ -56,6 +56,8 @@ Route::middleware(['auth:admin', 'admin.active'])->group(function () {
     Route::get('/pedidos/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/pedidos/{order}/cancelar', [OrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('/pedidos/{order}/estornar', [OrderController::class, 'refund'])->middleware('throttle:10,1')->name('orders.refund');
+    Route::post('/pedidos/{order}/entregas/{delivery}/reenviar', [OrderController::class, 'retryDelivery'])->middleware('throttle:20,1')->name('orders.deliveries.retry');
+    Route::post('/pedidos/{order}/entregas/{delivery}/cancelar', [OrderController::class, 'cancelDelivery'])->middleware('throttle:20,1')->name('orders.deliveries.cancel');
     Route::post('/pedidos/{order}/revelar-cpf', [OrderController::class, 'revealCpf'])->middleware('throttle:10,1')->name('orders.reveal-cpf');
     Route::post('/pedidos/{order}/reenviar-discord/{event}', [OrderController::class, 'resendDiscord'])
         ->whereIn('event', \App\Models\DiscordWebhook::ORDER_EVENTS)->middleware('throttle:5,1')->name('orders.resend-discord');

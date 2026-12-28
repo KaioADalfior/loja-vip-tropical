@@ -118,6 +118,17 @@ class Cart
         return $this->lines = $lines;
     }
 
+    /**
+     * O carrinho tem produto entregue automaticamente no servidor FiveM?
+     * Nesse caso o passaporte (ID do personagem) é obrigatório na finalização.
+     */
+    public function needsCharacter(): bool
+    {
+        $ids = array_map(fn (CartLine $l) => $l->productId, $this->lines());
+
+        return $ids !== [] && Product::whereIn('id', $ids)->whereNotNull('delivery_code')->where('delivery_code', '!=', '')->exists();
+    }
+
     /** Quantidade total de itens (para o ícone do carrinho). Não consulta o banco. */
     public function count(): int
     {

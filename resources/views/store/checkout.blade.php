@@ -54,8 +54,8 @@
                         </span>
                     </div>
 
-                    <x-store.form-field name="character_id" label="ID do personagem" icon="key-round" optional hint="O ID/passaporte que aparece na cidade.">
-                        <input type="text" id="character_id" name="character_id" value="{{ old('character_id', $customer->character_id) }}" maxlength="20" autocomplete="off" class="input pl-11"
+                    <x-store.form-field name="character_id" label="ID do personagem" icon="key-round" :optional="! ($needsCharacter ?? false)" :hint="($needsCharacter ?? false) ? 'Seu passaporte na cidade (só números). Os itens são entregues nele automaticamente.' : 'O ID/passaporte que aparece na cidade.'">
+                        <input type="text" id="character_id" name="character_id" value="{{ old('character_id', $customer->character_id) }}" maxlength="20" autocomplete="off" class="input pl-11" @if ($needsCharacter ?? false) required inputmode="numeric" @endif
                                aria-describedby="{{ $describedBy('character_id', true) }}" @error('character_id') aria-invalid="true" @enderror>
                     </x-store.form-field>
 

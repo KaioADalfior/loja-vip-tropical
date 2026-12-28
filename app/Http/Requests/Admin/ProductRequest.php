@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\Admin\Concerns\NormalizesAdminInput;
+use App\Support\DeliveryCode;
 use App\Support\Points;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,7 @@ class ProductRequest extends FormRequest
         $this->normalizeLines('benefits');
         $this->normalizeKeyValueLines('details');
         $this->normalizeBooleans(['is_featured', 'is_active', 'remove_image']);
+        $this->merge(['delivery_code' => filled($this->input('delivery_code')) ? trim((string) $this->input('delivery_code')) : null]);
     }
 
     public function rules(): array
@@ -51,6 +53,14 @@ class ProductRequest extends FormRequest
             'is_featured' => ['boolean'],
             'is_active' => ['boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
+            // Entrega automática no servidor FiveM (veja App\Support\DeliveryCode).
+            'delivery_code' => ['nullable', 'string', 'max:'.DeliveryCode::MAX_LENGTH, function (string $attribute, mixed $value, \Closure $fail) {
+                try {
+                    DeliveryCode::parse((string) $value);
+                } catch (\InvalidArgumentException $e) {
+                    $fail($e->getMessage());
+                }
+            }],
         ];
     }
 
@@ -74,7 +84,7 @@ class ProductRequest extends FormRequest
         return [
             'category_id' => 'categoria', 'name' => 'nome', 'slug' => 'identificador', 'summary' => 'resumo',
             'description' => 'descrição', 'image' => 'imagem', 'badge' => 'selo', 'benefits' => 'benefícios',
-            'details' => 'informações adicionais', 'sort_order' => 'ordem',
+            'details' => 'informações adicionais', 'sort_order' => 'ordem', 'delivery_code' => 'código de entrega',
         ];
     }
 }

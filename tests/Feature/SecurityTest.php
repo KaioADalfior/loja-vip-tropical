@@ -108,7 +108,7 @@ class SecurityTest extends TestCase
         $topup = \App\Models\Topup::create(['code' => 'REC-TESTE1', 'customer_id' => $customer->id, 'amount_cents' => 1000, 'status' => 'pending']);
         $coupon = \App\Models\Coupon::create(['code' => 'TESTE10', 'percent' => 10]);
         $params = ['product' => Product::first()->id, 'category' => 1, 'plan' => 1, 'banner' => 1, 'order' => $order->id, 'event' => 'paid',
-            'customer' => $customer->id, 'topup' => $topup->id, 'coupon' => $coupon->id];
+            'customer' => $customer->id, 'topup' => $topup->id, 'coupon' => $coupon->id, 'delivery' => 1];
 
         $checked = 0;
         foreach (Route::getRoutes() as $route) {

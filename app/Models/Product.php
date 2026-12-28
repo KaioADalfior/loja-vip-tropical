@@ -13,7 +13,7 @@ class Product extends Model
 {
     protected $fillable = [
         'category_id', 'slug', 'name', 'summary', 'description', 'price_cents', 'compare_price_cents', 'image', 'badge',
-        'benefits', 'details', 'is_featured', 'is_active', 'sort_order', 'external_ref',
+        'benefits', 'details', 'is_featured', 'is_active', 'sort_order', 'external_ref', 'delivery_code',
     ];
 
     protected $hidden = ['search_index'];

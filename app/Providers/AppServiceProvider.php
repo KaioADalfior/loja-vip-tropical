@@ -17,6 +17,7 @@ use App\Services\Settings\StoreSettings;
 use App\Services\Vip\EloquentVipRepository;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
@@ -42,7 +43,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(BannerRepository::class, EloquentBannerRepository::class);
 
         // Pagamento pela InfinitePay somente quando ligado no .env (INFINITEPAY_ENABLED=true) e com a
-        // InfiniteTag preenchida; senão, pagamentos desativados. Entrega no FiveM: ainda não integrada.
+        // InfiniteTag preenchida; senão, pagamentos desativados. Entrega no FiveM: tropical_lojavip busca as entregas pela API (docs/ENTREGA-FIVEM.md).
         $this->app->singleton(PaymentGateway::class, function () {
             $config = config('services.infinitepay');
             $handle = InfinitePayGateway::normalizeHandle((string) ($config['handle'] ?? ''));
@@ -79,6 +80,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinutes(10, 10)->by('checkout:'.$request->ip()),
             Limit::perDay(20)->by('checkout-day:'.$request->ip()),
         ]);
+
+        // Pedido pago → entregas no servidor FiveM (produtos com código de entrega). Veja docs/ENTREGA-FIVEM.md.
+        Event::listen(\App\Events\OrderPaid::class, fn (\App\Events\OrderPaid $event) => $this->app->make(\App\Services\Delivery\DeliveryScheduler::class)->schedule($event->order));
+
+        // Servidor FiveM buscando entregas: 120 consultas por minuto por IP.
+        RateLimiter::for('fivem', fn (Request $request) => Limit::perMinute(120)->by('fivem:'.$request->ip()));
 
         // Apenas o Dono altera as configurações gerais da loja.
         Gate::define('manage-settings', fn (Admin $admin) => $admin->isOwner());

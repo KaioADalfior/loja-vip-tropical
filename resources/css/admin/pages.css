@@ -405,6 +405,15 @@
 .admin-badge.order-paid { color: var(--c-money); background: rgb(35 135 90 / 0.12); }
 .admin-badge.order-canceled { color: var(--c-text-3); }
 
+/* Entregas no servidor FiveM */
+.admin-badge.delivery-pending { color: var(--c-gold); background: rgb(184 134 43 / 0.14); }
+.admin-badge.delivery-processing { color: var(--c-blue); background: rgb(19 131 185 / 0.12); }
+.admin-badge.delivery-delivered { color: var(--c-money); background: rgb(35 135 90 / 0.12); }
+.admin-badge.delivery-failed { color: var(--c-danger); background: rgb(200 50 50 / 0.12); }
+.admin-badge.delivery-canceled { color: var(--c-text-3); }
+.admin-delivery-help { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 2px; }
+.admin-delivery-help code { font-size: 0.75rem; }
+
 .admin-badge--lg {
     height: 30px;
     padding: 0 14px;

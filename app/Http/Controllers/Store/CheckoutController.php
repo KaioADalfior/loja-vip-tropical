@@ -51,6 +51,7 @@ class CheckoutController extends Controller
             'discount' => $discount,
             'total' => $total,
             'missing' => max(0, $total - $customer->balance_cents),
+            'needsCharacter' => $cart->needsCharacter(),
         ]);
     }
 
@@ -137,6 +138,6 @@ class CheckoutController extends Controller
             404,
         );
 
-        return view('store.order', ['order' => $order->load('items')]);
+        return view('store.order', ['order' => $order->load('items', 'deliveries')]);
     }
 }

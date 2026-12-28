@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Delivery;
 use App\Models\DiscordWebhook;
 use App\Models\Order;
 use App\Services\Audit\AuditLogger;
@@ -45,7 +46,7 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load('items.product', 'notifications');
+        $order->load('items.product', 'notifications', 'deliveries');
 
         return view('admin.orders.show', [
             'order' => $order,
@@ -90,6 +91,8 @@ class OrderController extends Controller
             }
 
             $fresh->forceFill(['status' => Order::STATUS_REFUNDED, 'canceled_at' => now()])->save();
+            // Entregas que ainda não chegaram ao servidor deixam de ser enviadas.
+            app(\App\Services\Delivery\DeliveryScheduler::class)->cancelPending($fresh);
             // Pedido de 0 TPP (cupom de 100%): não há pontos a devolver.
             if ($fresh->total_cents > 0) {
                 $wallet->credit($fresh->customer, $fresh->total_cents, WalletTransaction::REFUND, "Estorno do pedido {$fresh->code}", order: $fresh, admin: $admin);
@@ -106,7 +109,47 @@ class OrderController extends Controller
         $notifier->notify($order, DiscordWebhook::CANCELED, $admin ? "{$admin->name} (estorno em TPP)" : 'Painel (estorno em TPP)');
         $audit->record('order.refunded', "Pedido {$order->code} estornado em TPP", $order, ['pedido' => $order->code, 'valor' => $order->formattedTotal()]);
 
-        return back()->with('success', "Pedido {$order->code} estornado: {$order->formattedTotal()} voltaram para a conta do jogador.");
+        $delivered = $order->deliveries()->whereIn('status', [Delivery::DELIVERED, Delivery::PROCESSING])->count();
+        $warning = $delivered > 0 ? " Atenção: {$delivered} ".($delivered === 1 ? 'item já foi entregue' : 'itens já foram entregues').' na cidade; retire manualmente se for o caso.' : '';
+
+        return back()->with('success', "Pedido {$order->code} estornado: {$order->formattedTotal()} voltaram para a conta do jogador.".$warning);
+    }
+
+    /** Entrega com problema ou cancelada → volta para a fila do servidor (o pedido precisa estar pago). */
+    public function retryDelivery(Order $order, Delivery $delivery, AuditLogger $audit): RedirectResponse
+    {
+        abort_unless($delivery->order_id === $order->id, 404);
+
+        if (! $order->isPaid()) {
+            return back()->with('error', 'Só é possível entregar itens de pedidos pagos.');
+        }
+
+        $changed = Delivery::whereKey($delivery->id)->whereIn('status', [Delivery::FAILED, Delivery::CANCELED])
+            ->update(['status' => Delivery::PENDING, 'last_error' => null, 'canceled_at' => null, 'updated_at' => now()]);
+
+        if (! $changed) {
+            return back()->with('error', 'Esta entrega não está com problema nem cancelada.');
+        }
+
+        $audit->record('order.delivery_retried', "Entrega de \"{$delivery->product_name}\" do pedido {$order->code} enviada de novo ao servidor", $order, ['pedido' => $order->code, 'entrega' => $delivery->id]);
+
+        return back()->with('success', 'Entrega enviada de novo: o servidor faz em até 1 minuto.');
+    }
+
+    public function cancelDelivery(Order $order, Delivery $delivery, AuditLogger $audit): RedirectResponse
+    {
+        abort_unless($delivery->order_id === $order->id, 404);
+
+        $changed = Delivery::whereKey($delivery->id)->where('status', Delivery::PENDING)
+            ->update(['status' => Delivery::CANCELED, 'canceled_at' => now(), 'updated_at' => now()]);
+
+        if (! $changed) {
+            return back()->with('error', 'Só entregas aguardando podem ser canceladas.');
+        }
+
+        $audit->record('order.delivery_canceled', "Entrega de \"{$delivery->product_name}\" do pedido {$order->code} cancelada", $order, ['pedido' => $order->code, 'entrega' => $delivery->id]);
+
+        return back()->with('success', 'Entrega cancelada.');
     }
 
     /** Reenvia um aviso ao Discord (ex.: o webhook estava errado ou o Discord estava fora do ar). */

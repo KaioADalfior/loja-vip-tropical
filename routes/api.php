@@ -20,6 +20,16 @@ Route::prefix('v1')->middleware('throttle:api-public')->name('api.v1.')->group(f
     Route::get('/vip/plans', [VipApiController::class, 'plans'])->name('vip.plans');
 });
 
+// Entrega automática no servidor FiveM (recurso tropical_lojavip). Token Bearer + IP opcional.
+// Veja docs/ENTREGA-FIVEM.md.
+Route::prefix('fivem')->middleware(['throttle:fivem', \App\Http\Middleware\AuthenticateFivemServer::class])->name('api.fivem.')->group(function () {
+    Route::get('/entregas', [\App\Http\Controllers\Api\Fivem\DeliveryApiController::class, 'index'])->name('deliveries');
+    Route::post('/entregas/{delivery}/iniciar', [\App\Http\Controllers\Api\Fivem\DeliveryApiController::class, 'start'])
+        ->whereNumber('delivery')->name('deliveries.start');
+    Route::post('/entregas/{delivery}/resultado', [\App\Http\Controllers\Api\Fivem\DeliveryApiController::class, 'result'])
+        ->whereNumber('delivery')->name('deliveries.result');
+});
+
 // Aviso de pagamento da InfinitePay (recargas). Cada recarga tem um endereço assinado; o pagamento
 // é sempre conferido na API da InfinitePay. Sem cookies/CSRF.
 Route::post('/webhooks/infinitepay/{code}/{token}', \App\Http\Controllers\Webhooks\InfinitePayWebhookController::class)

@@ -51,4 +51,17 @@ return [
     // O modo demonstrativo é automático: fica ativo enquanto a InfinitePay estiver desligada
     // (INFINITEPAY_ENABLED=false ou sem INFINITEPAY_HANDLE). Veja StoreSettings::isDemo().
 
+    /*
+    | Entrega automática no servidor FiveM (recurso tropical_lojavip). O servidor busca as entregas
+    | em /api/fivem/entregas com o token abaixo. Token vazio = API desligada. Veja docs/ENTREGA-FIVEM.md.
+    */
+    'fivem' => [
+        // Gere com: php -r "echo bin2hex(random_bytes(32));"  (mínimo 32 caracteres)
+        'token' => (string) env('FIVEM_DELIVERY_TOKEN', ''),
+        // IPs do servidor do jogo, separados por vírgula. Vazio = qualquer IP (o token continua obrigatório).
+        'allowed_ips' => array_values(array_filter(array_map('trim', explode(',', (string) env('FIVEM_ALLOWED_IPS', ''))))),
+        // Entrega "em andamento" sem resposta do servidor por este tempo volta a ser oferecida.
+        'processing_timeout_minutes' => (int) env('FIVEM_PROCESSING_TIMEOUT', 5),
+    ],
+
 ];
