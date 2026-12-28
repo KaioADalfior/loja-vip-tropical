@@ -49,8 +49,8 @@ class VipPlanRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'price_cents.required' => 'Informe o preço em Tropical Points inteiros (ex.: 40).',
-            'price_cents.integer' => 'Informe o preço em Tropical Points inteiros (ex.: 40).',
+            'price_cents.required' => 'Informe o preço em Tropical Points (ex.: 40 ou 39,90).',
+            'price_cents.integer' => 'Informe o preço em Tropical Points (ex.: 40 ou 39,90).',
             'benefits.required' => 'Informe ao menos um benefício (um por linha).',
         ];
     }

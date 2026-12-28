@@ -116,7 +116,7 @@
                             </div>
                         </x-admin.field>
                         <x-admin.field name="amount" label="Valor (TPP)" required>
-                            <input type="text" id="amount" name="amount" value="{{ old('amount') }}" inputmode="numeric" maxlength="8" placeholder="10" required>
+                            <input type="text" id="amount" name="amount" value="{{ old('amount') }}" inputmode="decimal" maxlength="8" placeholder="10" required>
                         </x-admin.field>
                         <x-admin.field name="reason" label="Motivo" required hint="Ex.: prêmio do evento de sábado.">
                             <input type="text" id="reason" name="reason" value="{{ old('reason') }}" maxlength="200" required>

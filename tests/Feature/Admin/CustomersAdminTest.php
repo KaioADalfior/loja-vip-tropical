@@ -39,8 +39,8 @@ class CustomersAdminTest extends AdminTestCase
         $customer = $this->makeCustomer(balance: 1000);
         $this->asOwner();
 
-        $this->post("/painel/jogadores/{$customer->id}/ajustar-saldo", ['direction' => 'credit', 'amount' => '15,50', 'reason' => 'Fração de ponto'])
-            ->assertSessionHasErrors(['amount' => 'Informe um valor inteiro entre 1 e 5.000 TPP.']); // TPP inteiros
+        $this->post("/painel/jogadores/{$customer->id}/ajustar-saldo", ['direction' => 'credit', 'amount' => '0,00', 'reason' => 'Valor zerado'])
+            ->assertSessionHasErrors(['amount' => 'Informe um valor entre 0,01 e 5.000 TPP (ex.: 15 ou 15,50).']);
         $this->post("/painel/jogadores/{$customer->id}/ajustar-saldo", ['direction' => 'credit', 'amount' => '15', 'reason' => 'Prêmio do evento de sábado'])
             ->assertSessionHas('success');
         $this->assertSame(2500, $customer->fresh()->balance_cents); // 10 + 15 TPP

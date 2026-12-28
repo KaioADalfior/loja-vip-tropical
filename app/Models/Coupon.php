@@ -107,10 +107,10 @@ class Coupon extends Model
         return self::STATES[$this->state()];
     }
 
-    /** Desconto em pontos inteiros (arredondado para baixo, a favor da loja). */
+    /** Desconto exato no centavo de TPP, arredondado para baixo (10% de 69,90 = 6,99 TPP). */
     public function discountFor(int $subtotalCents): int
     {
-        return min($subtotalCents, Points::floor(intdiv($subtotalCents * $this->percent, 100)));
+        return min($subtotalCents, intdiv($subtotalCents * $this->percent, 100));
     }
 
     public function formattedMinOrder(): ?string

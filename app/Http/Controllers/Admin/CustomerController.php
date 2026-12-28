@@ -64,10 +64,10 @@ class CustomerController extends Controller
             'reason' => ['required', 'string', 'min:5', 'max:200'],
         ], [], ['amount' => 'valor', 'reason' => 'motivo', 'direction' => 'tipo']);
 
-        $cents = Points::parse($data['amount']);
+        $cents = Points::parseDecimal($data['amount']);
 
         if ($cents === null || $cents <= 0 || $cents > 500000) {
-            return back()->withErrors(['amount' => 'Informe um valor inteiro entre 1 e 5.000 TPP.'])->withInput();
+            return back()->withErrors(['amount' => 'Informe um valor entre 0,01 e 5.000 TPP (ex.: 15 ou 15,50).'])->withInput();
         }
 
         $admin = $request->user('admin');

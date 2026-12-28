@@ -221,30 +221,30 @@ class CouponTest extends TestCase
         $order = Order::firstOrFail();
         $this->assertSame(Order::STATUS_PAID, $order->status);
         $this->assertSame(29000, $order->subtotal_cents);
-        $this->assertSame(4300, $order->discount_cents);           // 15% de 290 = 43,5 → 43 TPP (para baixo)
-        $this->assertSame(29000 - 4300, $order->total_cents);
+        $this->assertSame(4350, $order->discount_cents);           // 15% de 290 = 43,50 TPP
+        $this->assertSame(29000 - 4350, $order->total_cents);
         $this->assertSame($coupon->id, $order->coupon_id);
         $this->assertSame('TROPICAL10', $order->coupon_code);
         $this->assertSame(15, $order->coupon_percent);
 
-        $this->assertSame(100000 - 24700, $customer->fresh()->balance_cents);
-        $this->assertSame(-24700, WalletTransaction::where('type', WalletTransaction::PURCHASE)->value('amount_cents'));
+        $this->assertSame(100000 - 24650, $customer->fresh()->balance_cents);
+        $this->assertSame(-24650, WalletTransaction::where('type', WalletTransaction::PURCHASE)->value('amount_cents'));
         $this->assertNull(session(AppliedCoupon::SESSION_KEY)); // cupom sai da sessão depois da compra
 
         $this->get("/pedido/{$order->code}")->assertOk()
-            ->assertSee('Cupom TROPICAL10 (15%)')->assertSee('− 43 TPP', false)->assertSee('247 TPP');
+            ->assertSee('Cupom TROPICAL10 (15%)')->assertSee('− 43,50 TPP', false)->assertSee('246,50 TPP');
 
         $embed = OrderEmbed::make($order->fresh(), DiscordWebhook::PAID);
         $fields = collect($embed['embeds'][0]['fields']);
         $cupom = $fields->firstWhere('name', 'Cupom');
         $this->assertNotNull($cupom);
         $this->assertStringContainsString('TROPICAL10 (15%)', $cupom['value']);
-        $this->assertSame('247 TPP', $fields->firstWhere('name', 'Total')['value']);
+        $this->assertSame('246,50 TPP', $fields->firstWhere('name', 'Total')['value']);
 
         $this->actingAs($this->owner(), 'admin')->get("/painel/pedidos/{$order->id}")
-            ->assertSee('Subtotal')->assertSee('TROPICAL10 (15%)')->assertSee('− 43 TPP', false);
+            ->assertSee('Subtotal')->assertSee('TROPICAL10 (15%)')->assertSee('− 43,50 TPP', false);
         $this->get('/painel/pedidos')->assertSee('cupom TROPICAL10');
-        $this->get('/painel/cupons')->assertSee('43 TPP'); // descontos concedidos
+        $this->get('/painel/cupons')->assertSee('43,50 TPP'); // descontos concedidos
     }
 
     public function test_limite_por_jogador_e_estorno_devolve_o_uso(): void
@@ -391,9 +391,12 @@ class CouponTest extends TestCase
     {
         $coupon = new Coupon(['percent' => 15]);
 
-        $this->assertSame(400, $coupon->discountFor(3300));  // 15% de 33 TPP = 4,95 → 4 TPP
-        $this->assertSame(0, $coupon->discountFor(500));     // 15% de 5 TPP = 0,75 → 0
+        // Desconto exato no centavo de TPP, arredondado para baixo.
+        $this->assertSame(495, $coupon->discountFor(3300));   // 15% de 33 TPP = 4,95 TPP
+        $this->assertSame(75, $coupon->discountFor(500));     // 15% de 5 TPP = 0,75 TPP
         $this->assertSame(1500, $coupon->discountFor(10000)); // 15% de 100 TPP = 15 TPP
+        $this->assertSame(1048, $coupon->discountFor(6990));  // 15% de 69,90 = 10,485 → 10,48 TPP
+        $this->assertSame(699, (new Coupon(['percent' => 10]))->discountFor(6990)); // 6,99 TPP
         $this->assertSame(3300, (new Coupon(['percent' => 100]))->discountFor(3300));
     }
 

@@ -27,8 +27,8 @@ class CouponRequest extends FormRequest
 
         $this->merge([
             'code' => Coupon::normalize($this->input('code')),
-            // "50" (TPP) → 5000. Texto inválido ou com fração vira -1 para a validação acusar.
-            'min_order_cents' => blank($minOrder) ? null : (Points::parse($minOrder) ?? -1),
+            // "50" ou "49,90" (TPP) → 5000 / 4990. Texto inválido vira -1 para a validação acusar.
+            'min_order_cents' => blank($minOrder) ? null : (Points::parseDecimal($minOrder) ?? -1),
             'max_uses' => blank($this->input('max_uses')) ? null : $this->input('max_uses'),
             'max_uses_per_customer' => blank($this->input('max_uses_per_customer')) ? null : $this->input('max_uses_per_customer'),
             'starts_at' => blank($this->input('starts_at')) ? null : $this->input('starts_at'),
@@ -59,8 +59,8 @@ class CouponRequest extends FormRequest
             'code.regex' => 'Use só letras sem acento, números, hífen ou sublinhado (ex.: TROPICAL10).',
             'code.unique' => 'Já existe um cupom com este código.',
             'expires_at.after' => 'O fim da validade precisa ser depois do início.',
-            'min_order_cents.min' => 'Informe um valor inteiro em TPP (ex.: 50) ou deixe vazio.',
-            'min_order_cents.integer' => 'Informe um valor inteiro em TPP (ex.: 50) ou deixe vazio.',
+            'min_order_cents.min' => 'Informe um valor em TPP (ex.: 50 ou 49,90) ou deixe vazio.',
+            'min_order_cents.integer' => 'Informe um valor em TPP (ex.: 50 ou 49,90) ou deixe vazio.',
         ];
     }
 

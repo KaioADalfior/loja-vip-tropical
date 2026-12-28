@@ -96,8 +96,8 @@ Cores, componentes e onde trocar logo e banner: [`docs/IDENTIDADE-VISUAL.md`](do
 
 - **Login com Discord:** crie um aplicativo no Discord e preencha `DISCORD_CLIENT_ID` e `DISCORD_CLIENT_SECRET`.
   Guia: [`docs/CONTAS-E-CREDITOS.md`](docs/CONTAS-E-CREDITOS.md).
-- **Tropical Points (TPP):** o jogador doa em reais e recebe TPP (R$ 1 = 1 TPP, sempre inteiros); todos os
-  preços da loja são em TPP.
+- **Tropical Points (TPP):** o jogador doa em reais inteiros e recebe TPP (R$ 1 = 1 TPP); todos os
+  preços da loja são em TPP e podem ter centavos (ex.: 69,90 TPP).
 - **Doações (InfinitePay):** desligadas por padrão (`INFINITEPAY_ENABLED=false`): nada é cobrado. Para ligar,
   ative o checkout integrado no app da InfinitePay e preencha `INFINITEPAY_HANDLE`.
   Guia: [`docs/PAGAMENTOS.md`](docs/PAGAMENTOS.md).

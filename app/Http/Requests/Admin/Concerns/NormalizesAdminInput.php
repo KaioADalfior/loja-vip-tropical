@@ -17,10 +17,10 @@ trait NormalizesAdminInput
         $this->merge(['slug' => Str::slug(filled($slug) ? (string) $slug : (string) $this->input($from))]);
     }
 
-    /** "90" (Tropical Points inteiros) → price_cents = 9000 (null se inválido ou com fração, para a validação acusar). */
+    /** "90" ou "69,90" (Tropical Points) → price_cents = 9000 / 6990 (null se inválido, para a validação acusar). */
     protected function normalizePrice(string $field = 'price'): void
     {
-        $this->merge(['price_cents' => Points::parse($this->input($field))]);
+        $this->merge(['price_cents' => Points::parseDecimal($this->input($field))]);
     }
 
     /** Textarea com um item por linha → lista. Aceita também array. */

@@ -17,8 +17,8 @@ class VipPlanResource extends JsonResource
             'tagline' => $this->tagline,
             'duration_days' => $this->durationDays,
             'price' => [
-                // Tropical Points: 1 TPP = 100 "centavos" (R$ 1 doado). 'points' é o valor inteiro exibido na loja.
-                'points' => intdiv($this->priceCents, \App\Support\Points::CENTS),
+                // Tropical Points: 1 TPP = 100 "centavos" (R$ 1 doado). 'points' é o valor exibido na loja (90 ou 69.9).
+                'points' => \App\Support\Points::value($this->priceCents),
                 'cents' => $this->priceCents,
                 'formatted' => $this->formattedPrice(),
                 'currency' => \App\Support\Points::SYMBOL,

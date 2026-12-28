@@ -6,16 +6,18 @@ Os jogadores **entram com o Discord**, **fazem uma doação** (Pix ou cartão, p
 
 ## Tropical Points (TPP)
 
-- **Sempre inteiros.** Preços, saldo, bônus e descontos são pontos inteiros (ex.: 90 TPP). Doações são em
-  reais inteiros (ex.: R$ 25 → 25 TPP). Bônus e descontos são arredondados **para baixo**.
+- **Preços com ou sem centavos.** Produtos e planos VIP podem custar 90 TPP ou 69,90 TPP. O saldo do jogador
+  fica com centavos quando ele compra algo quebrado (ex.: 100 − 69,90 = 30,10 TPP).
+- **Doações em reais inteiros** (ex.: R$ 25 → 25 TPP), e o bônus delas é em pontos inteiros (para baixo).
+- **Cupons** descontam no centavo, para baixo (10% de 69,90 TPP = 6,99 TPP).
 - **Por dentro, nada mudou:** os valores continuam guardados em centavos (1 TPP = 100), igual ao real. Saldos,
   extratos e pedidos antigos continuam certos. A migration `convert_to_tropical_points` arredondou o que tinha
   fração (preços para o ponto mais próximo; saldos com fração foram completados até o próximo ponto, com
   lançamento "Conversão para Tropical Points" no extrato).
 - **Onde aparece R$:** só no valor doado (página Doar, pagamento na InfinitePay, Painel → Doações e o aviso de
   doação no Discord). Todo o resto (loja, carrinho, pedidos, saldo, cupons, preços no painel) é em TPP.
-- **No painel**, os campos de preço, compra mínima de cupom e ajuste de saldo aceitam só números inteiros.
-  Valores com centavos (ex.: 89,90) são recusados com aviso.
+- **No painel**, os campos de preço, preço original, compra mínima de cupom e ajuste de saldo aceitam centavos,
+  com vírgula ou ponto (69,90 ou 69.90). Só os campos de **Doações e bônus** pedem reais inteiros.
 
 ## Fluxo do jogador
 
@@ -65,7 +67,7 @@ Tropical Points (não nas doações).
 | Campo | Para que serve |
 |---|---|
 | **Código** | O que o jogador digita (ex.: `TROPICAL10`). Maiúsculas e minúsculas são iguais |
-| **Desconto (%)** | De 1% a 100%. O desconto é arredondado para baixo, em pontos inteiros. 100% deixa o pedido de graça |
+| **Desconto (%)** | De 1% a 100%. O desconto é calculado no centavo, arredondado para baixo. 100% deixa o pedido de graça |
 | **Limite de usos** | Total de pedidos que podem usar o cupom (vazio = sem limite) |
 | **Usos por jogador** | Quantas vezes cada conta do Discord pode usar (padrão 1) |
 | **Compra mínima** | Valor do carrinho, antes do desconto, para o cupom valer |
@@ -84,7 +86,7 @@ Tropical Points (não nas doações).
 | Tela | O que faz |
 |---|---|
 | **Jogadores** | Lista, busca, TPP, extrato, pedidos e doações de cada jogador |
-| **Jogadores → Ajustar saldo** | Somente Dono. Adicionar ou remover TPP (inteiros) com motivo (eventos, correções). Fica no extrato e em Logs |
+| **Jogadores → Ajustar saldo** | Somente Dono. Adicionar ou remover TPP (aceita centavos) com motivo (eventos, correções). Fica no extrato e em Logs |
 | **Jogadores → Bloquear** | Somente Dono. O jogador não entra nem compra; o saldo fica guardado |
 | **Doações** | Todas as doações, valor recebido em R$, situação e o botão **Conferir na InfinitePay** quando o aviso chegou mas a API não respondeu |
 | **Pedidos → Estornar em TPP** | Somente Dono. Devolve o valor de um pedido pago ao saldo do jogador (ex.: item não pôde ser entregue) |

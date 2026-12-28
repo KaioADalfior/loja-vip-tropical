@@ -30,3 +30,6 @@ curl "http://localhost:8000/api/v1/products?categoria=helicopteros&ordem=menor-p
   "meta": { "demo": true, "total": 2, "page": 1, "per_page": 24, "last_page": 1 }
 }
 ```
+
+Preços em Tropical Points: `points` é o valor exibido na loja (`150`, ou `69.9` quando tem centavos) e
+`cents` é o mesmo valor × 100 (`6990`), sempre inteiro.
