@@ -77,13 +77,13 @@
                     </div>
                 </x-admin.field>
 
-                <x-admin.field name="price" label="Preço demonstrativo (R$)" required hint="Ex.: 89,90">
-                    <div class="admin-input-prefix"><span>R$</span><input type="text" id="price" name="price" inputmode="decimal" value="{{ old('price', $editing ? \App\Support\Money::toInput($product->price_cents) : '') }}" required maxlength="14" placeholder="0,00"></div>
+                <x-admin.field name="price" label="Preço (Tropical Points)" required hint="Só números inteiros. Ex.: 90 (1 TPP = R$ 1 doado).">
+                    <div class="admin-input-prefix"><span>TPP</span><input type="text" id="price" name="price" inputmode="numeric" value="{{ old('price', $editing ? \App\Support\Points::toInput($product->price_cents) : '') }}" required maxlength="9" placeholder="0"></div>
                 </x-admin.field>
                 @error('price_cents')<p class="admin-field__error">{{ $message }}</p>@enderror
 
                 <x-admin.field name="compare_price" label="Preço original “De” (opcional)" hint="Aparece riscado, com o selo de desconto (ex.: -31%). Deixe vazio se não houver promoção.">
-                    <div class="admin-input-prefix"><span>R$</span><input type="text" id="compare_price" name="compare_price" inputmode="decimal" value="{{ old('compare_price', $product->compare_price_cents ? \App\Support\Money::toInput($product->compare_price_cents) : '') }}" maxlength="14" placeholder="0,00"></div>
+                    <div class="admin-input-prefix"><span>TPP</span><input type="text" id="compare_price" name="compare_price" inputmode="numeric" value="{{ old('compare_price', $product->compare_price_cents ? \App\Support\Points::toInput($product->compare_price_cents) : '') }}" maxlength="9" placeholder="0"></div>
                 </x-admin.field>
                 @error('compare_price_cents')<p class="admin-field__error">{{ $message }}</p>@enderror
 

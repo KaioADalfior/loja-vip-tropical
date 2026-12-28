@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Support\Cpf;
 use App\Support\Mask;
-use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
@@ -70,7 +70,7 @@ class Customer extends Authenticatable
 
     public function formattedBalance(): string
     {
-        return Money::brl($this->balance_cents);
+        return Points::format($this->balance_cents);
     }
 
     /** Dados obrigatórios da compra já preenchidos (nome, CPF e e-mail). */

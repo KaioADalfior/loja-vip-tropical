@@ -15,18 +15,19 @@
             <article class="rich-text scroll-mt-24 rounded-3xl border border-sand-200 bg-white p-6 sm:p-10" id="como-funciona">
                 <h2>Como funciona</h2>
                 <p>
-                    Entre com a sua <strong>conta do Discord</strong> (a loja não pede senha) e carregue <strong>créditos</strong>.
+                    Entre com a sua <strong>conta do Discord</strong> (a loja não pede senha) e faça uma <strong>doação</strong>.
+                    Cada R$ 1 doado vira <strong>1 Tropical Point (TPP)</strong> na sua conta.
                     @if ($store->paymentsEnabled())
-                        A recarga é paga com Pix ou cartão em até 12x, na página segura da InfinitePay, e os créditos caem na sua
+                        A doação é paga com Pix ou cartão em até 12x, na página segura da InfinitePay, e os TPP caem na sua
                         conta assim que o pagamento é confirmado.
                     @else
-                        A recarga online ainda não está disponível: nenhum valor é cobrado por esta página.
+                        As doações online ainda não estão disponíveis: nenhum valor é cobrado por esta página.
                     @endif
                 </p>
                 <p>
-                    Com saldo, escolha os produtos e finalize: o valor sai dos seus créditos na hora, o pedido recebe um código
+                    Com seus TPP, escolha os itens e finalize: os pontos saem da sua conta na hora, o pedido recebe um código
                     (ex.: DTR-7K3QX9) e já fica como <strong>“Pago”</strong>. A equipe é avisada e libera os itens no seu personagem.
-                    Saldo, extrato, pedidos e recargas ficam em <strong>Minha conta</strong>.
+                    Tropical Points, extrato, pedidos e doações ficam em <strong>Minha conta</strong>.
                 </p>
             </article>
 
@@ -48,18 +49,19 @@
                     têm caráter comercial.
                 </p>
 
-                <h3>Créditos da loja</h3>
+                <h3>Tropical Points (TPP)</h3>
                 <p>
-                    Os créditos ficam vinculados à sua conta do Discord, são pessoais e intransferíveis e só podem ser usados
-                    nesta loja. Eles não têm validade e não podem ser trocados por dinheiro. Bônus de recarga são promocionais
-                    e podem mudar a qualquer momento; o bônus vale como estava no momento da recarga.
+                    Cada R$ 1 doado vale 1 Tropical Point. Os TPP ficam vinculados à sua conta do Discord, são pessoais e
+                    intransferíveis e só podem ser usados nesta loja, para resgatar itens dentro do servidor. Eles não têm validade
+                    e não podem ser trocados por dinheiro. Bônus de doação são promocionais e podem mudar a qualquer momento;
+                    o bônus vale como estava no momento da doação.
                 </p>
 
                 <h3>Cupons de desconto</h3>
                 <p>
-                    Cupons dão desconto em porcentagem nas compras com créditos e valem um por pedido. Cada cupom pode ter
-                    prazo, limite de usos, limite por jogador e valor mínimo de compra, conferidos no momento do pagamento.
-                    Cupons não valem para recargas de créditos e não podem ser trocados por dinheiro ou créditos.
+                    Cupons dão desconto em porcentagem nos pedidos pagos com Tropical Points e valem um por pedido. Cada cupom
+                    pode ter prazo, limite de usos, limite por jogador e valor mínimo, conferidos no momento do pedido.
+                    Cupons não valem para doações e não podem ser trocados por dinheiro ou por TPP.
                 </p>
 
                 <h3>Necessidade de doações</h3>
@@ -96,7 +98,7 @@
                     Ao finalizar uma compra pedimos nome completo, CPF e e-mail (obrigatórios; o ID do Discord vem do login) e, se você quiser,
                     ID do personagem e WhatsApp. Esses dados servem apenas para identificar o comprador, entregar
                     os itens ao personagem correto e falar com você sobre o pedido. Não vendemos seus dados. Eles são
-                    compartilhados apenas com o processador do pagamento das recargas (InfinitePay: nome e e-mail). Dados do cartão
+                    compartilhados apenas com o processador do pagamento das doações (InfinitePay: nome e e-mail). Dados do cartão
                     são digitados direto na página da InfinitePay e a loja não tem acesso a eles. Do Discord, a loja recebe apenas
                     seu ID, nome de usuário, avatar e e-mail verificado, para criar sua conta.
                 </p>

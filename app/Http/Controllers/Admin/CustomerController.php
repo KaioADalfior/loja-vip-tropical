@@ -8,13 +8,13 @@ use App\Models\WalletTransaction;
 use App\Services\Audit\AuditLogger;
 use App\Services\Wallet\InsufficientBalance;
 use App\Services\Wallet\Wallet;
-use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
-/** Jogadores (contas do Discord): saldo, extrato, pedidos, recargas, ajuste de saldo e bloqueio. */
+/** Jogadores (contas do Discord): Tropical Points, extrato, pedidos, doações, ajuste de saldo e bloqueio. */
 class CustomerController extends Controller
 {
     public function index(Request $request): View
@@ -64,10 +64,10 @@ class CustomerController extends Controller
             'reason' => ['required', 'string', 'min:5', 'max:200'],
         ], [], ['amount' => 'valor', 'reason' => 'motivo', 'direction' => 'tipo']);
 
-        $cents = Money::parseBrl($data['amount']);
+        $cents = Points::parse($data['amount']);
 
         if ($cents === null || $cents <= 0 || $cents > 500000) {
-            return back()->withErrors(['amount' => 'Informe um valor entre R$ 0,01 e R$ 5.000,00.'])->withInput();
+            return back()->withErrors(['amount' => 'Informe um valor inteiro entre 1 e 5.000 TPP.'])->withInput();
         }
 
         $admin = $request->user('admin');
@@ -81,9 +81,9 @@ class CustomerController extends Controller
             return back()->withErrors(['amount' => 'O jogador não tem saldo suficiente para esse débito.'])->withInput();
         }
 
-        $audit->record('customer.balance_adjusted', ($data['direction'] === 'credit' ? 'Crédito' : 'Débito')." manual de ".Money::brl($cents)." para {$customer->displayName()}", $customer, [
+        $audit->record('customer.balance_adjusted', ($data['direction'] === 'credit' ? 'Crédito' : 'Débito')." manual de ".Points::format($cents)." para {$customer->displayName()}", $customer, [
             'jogador' => $customer->displayName(), 'discord' => $customer->discord_id,
-            'valor' => ($data['direction'] === 'credit' ? '+ ' : '− ').Money::brl($cents),
+            'valor' => ($data['direction'] === 'credit' ? '+ ' : '− ').Points::format($cents),
             'motivo' => trim($data['reason']), 'saldo atual' => $customer->formattedBalance(),
         ]);
 

@@ -23,9 +23,11 @@ class ProductResource extends JsonResource
             'summary' => $this->summary,
             'description' => $this->description,
             'price' => [
+                // Tropical Points: 1 TPP = 100 "centavos" (R$ 1 doado). 'points' é o valor inteiro exibido na loja.
+                'points' => intdiv($this->priceCents, \App\Support\Points::CENTS),
                 'cents' => $this->priceCents,
                 'formatted' => $this->formattedPrice(),
-                'currency' => 'BRL',
+                'currency' => \App\Support\Points::SYMBOL,
                 'demo' => true,
                 // Preço original "De" (null sem promoção) e percentual de desconto.
                 'compare_cents' => $this->hasDiscount() ? $this->comparePriceCents : null,

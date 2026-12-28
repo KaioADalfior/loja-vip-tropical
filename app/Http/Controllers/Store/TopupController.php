@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
-/** Recarga de créditos: escolher o valor, pagar na InfinitePay e acompanhar. */
+/** Doação que vira Tropical Points: escolher o valor, pagar na InfinitePay e acompanhar. */
 class TopupController extends Controller
 {
     /** Pagamentos que voltaram da InfinitePay mas ainda não puderam ser conferidos. */
@@ -64,7 +64,7 @@ class TopupController extends Controller
         $target = redirect()->route('topups.show', $code);
 
         if ($topup->isPaid()) {
-            return $target->with('notice', "{$topup->formattedCredit()} em créditos já estão na sua conta!");
+            return $target->with('notice', "{$topup->formattedCredit()} já estão na sua conta. Obrigado pela doação!");
         }
 
         if (! $payments->enabled() || ! OnlinePayments::validId($nsu) || ! OnlinePayments::validId($slug)
@@ -82,7 +82,7 @@ class TopupController extends Controller
         }
 
         return $credited
-            ? $target->with('notice', "Pagamento confirmado! {$topup->fresh()->formattedCredit()} em créditos foram adicionados à sua conta.")
+            ? $target->with('notice', "Doação confirmada! {$topup->fresh()->formattedCredit()} foram adicionados à sua conta. Obrigado!")
             : $target;
     }
 

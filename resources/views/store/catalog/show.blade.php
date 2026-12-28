@@ -42,7 +42,7 @@
                     <div class="flex flex-wrap items-end gap-x-3 gap-y-1">
                         <p class="text-4xl font-extrabold tracking-tight text-ink-950">{{ $product->formattedPrice() }}</p>
                         <p class="mb-1.5 flex items-center gap-1 text-sm font-semibold text-palm-600">
-                            <x-icon name="zap" class="size-4" /> À vista no Pix @if ($store->isDemo())<span class="font-normal text-ink-400">· preço demonstrativo</span>@endif
+                            <x-icon name="coins" class="size-4" /> em Tropical Points <span class="font-normal text-ink-400">· R$ 1 doado = 1 TPP</span>
                         </p>
                     </div>
                 </div>
@@ -68,11 +68,11 @@
                     </li>
                     <li class="flex gap-4 p-4">
                         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-ocean-50 text-ocean-700"><x-icon name="shield-check" class="size-5" /></span>
-                        <div><p class="text-sm font-bold text-ink-900">Segurança total</p><p class="text-sm text-ink-500">{{ $store->isDemo() ? 'Itens 100% virtuais. Nenhum dado de pagamento é solicitado nesta versão.' : 'Login com o Discord e recarga processada pela InfinitePay. A loja não recebe dados do seu cartão.' }}</p></div>
+                        <div><p class="text-sm font-bold text-ink-900">Segurança total</p><p class="text-sm text-ink-500">{{ $store->isDemo() ? 'Itens 100% virtuais. Nenhum dado de pagamento é solicitado nesta versão.' : 'Login com o Discord e doação processada pela InfinitePay. A loja não recebe dados do seu cartão.' }}</p></div>
                     </li>
                     <li class="flex items-center gap-4 p-4">
-                        <span class="side-card__pay grid size-10 shrink-0 place-items-center rounded-xl bg-palm-50 text-palm-600"><x-icon name="pix" class="size-5" label="Pix" /></span>
-                        <div><p class="text-sm font-bold text-ink-900">Formas de pagamento</p><p class="text-sm text-ink-500">{{ $store->isDemo() ? 'Créditos da loja, carregados com Pix ou cartão em até 12x (disponível quando a loja for aberta).' : 'Créditos da loja, carregados com Pix ou cartão em até 12x pela InfinitePay.' }}</p></div>
+                        <span class="side-card__pay grid size-10 shrink-0 place-items-center rounded-xl bg-palm-50 text-palm-600"><x-icon name="coins" class="size-5" /></span>
+                        <div><p class="text-sm font-bold text-ink-900">Como pagar</p><p class="text-sm text-ink-500">{{ $store->isDemo() ? 'Com Tropical Points, ganhos doando com Pix ou cartão em até 12x (disponível quando a loja for aberta).' : 'Com Tropical Points (TPP), ganhos doando com Pix ou cartão em até 12x pela InfinitePay. R$ 1 = 1 TPP.' }}</p></div>
                     </li>
                 </ul>
             </div>
@@ -85,9 +85,9 @@
                 <p class="mt-6 flex gap-3 rounded-2xl bg-sand-100 p-4 text-sm leading-6 text-bark-600">
                     <x-icon name="info" class="mt-0.5 size-[18px]" />
                     @if ($store->isDemo())
-                        <span>Pagamento online em breve: as compras são pagas com créditos da loja, e a recarga de créditos ainda não está disponível. Nenhum valor é cobrado. Itens 100% virtuais, válidos apenas dentro do servidor.</span>
+                        <span>Doações em breve: os itens são trocados por Tropical Points, e as doações ainda não estão disponíveis. Nenhum valor é cobrado. Itens 100% virtuais, válidos apenas dentro do servidor.</span>
                     @else
-                        <span>Pague com seus créditos: carregue com Pix ou cartão e compre na hora. Itens 100% virtuais, válidos apenas dentro do servidor.</span>
+                        <span>Troque seus Tropical Points por este item: doe com Pix ou cartão, ganhe TPP (R$ 1 = 1 TPP) e finalize na hora. Itens 100% virtuais, válidos apenas dentro do servidor.</span>
                     @endif
                 </p>
             </article>

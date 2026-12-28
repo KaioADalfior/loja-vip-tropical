@@ -1,10 +1,10 @@
 @php use App\Models\Topup; @endphp
-<x-layouts.admin title="Recargas">
-    <x-admin.page-header title="Recargas de créditos" subtitle="Pagamentos dos jogadores pela InfinitePay (Pix ou cartão). Os créditos só entram depois da confirmação na API da InfinitePay." />
+<x-layouts.admin title="Doações">
+    <x-admin.page-header title="Doações" subtitle="Doações dos jogadores pela InfinitePay (Pix ou cartão), em reais. Os Tropical Points só entram depois da confirmação na API da InfinitePay." />
 
     <section class="admin-stats admin-stats--2" aria-label="Resumo">
         <div class="admin-stat"><span class="admin-stat__value admin-money">{{ \App\Support\Money::brl($paidTotal) }}</span><span class="admin-stat__label">Recebido em recargas pagas</span></div>
-        <div class="admin-stat"><span class="admin-stat__value">{{ $counts[Topup::STATUS_PAID] ?? 0 }}</span><span class="admin-stat__label">Recargas pagas</span></div>
+        <div class="admin-stat"><span class="admin-stat__value">{{ $counts[Topup::STATUS_PAID] ?? 0 }}</span><span class="admin-stat__label">Doações pagas</span></div>
     </section>
 
     <nav class="admin-status-tabs" aria-label="Filtrar por situação">
@@ -31,14 +31,14 @@
     @if ($topups->isEmpty())
         <div class="admin-card admin-empty-state">
             <x-icon name="wallet" />
-            <p>Nenhuma recarga encontrada.</p>
+            <p>Nenhuma doação encontrada.</p>
         </div>
     @else
         <div class="admin-table-wrap">
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th scope="col">Recarga</th>
+                        <th scope="col">Doação</th>
                         <th scope="col">Jogador</th>
                         <th scope="col" class="num">Valor</th>
                         <th scope="col" class="num">Bônus</th>
@@ -65,7 +65,7 @@
                             <td>{{ $topup->paymentMethodLabel() ?? '—' }}</td>
                             <td><span class="admin-badge topup-{{ $topup->status }}">{{ $topup->statusLabel() }}</span></td>
                             <td class="actions">
-                                <a href="{{ route('admin.topups.show', $topup) }}" class="admin-icon-btn" title="Ver recarga"><x-icon name="eye" /><span class="visually-hidden">Ver recarga {{ $topup->code }}</span></a>
+                                <a href="{{ route('admin.topups.show', $topup) }}" class="admin-icon-btn" title="Ver doação"><x-icon name="eye" /><span class="visually-hidden">Ver recarga {{ $topup->code }}</span></a>
                             </td>
                         </tr>
                     @endforeach

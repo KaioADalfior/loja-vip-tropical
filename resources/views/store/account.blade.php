@@ -27,11 +27,11 @@
             </section>
 
             <section class="rounded-3xl bg-ink-900 p-6 text-white sm:p-8" aria-labelledby="saldo-title">
-                <p id="saldo-title" class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-300"><x-icon name="wallet" class="size-4" /> Seus créditos</p>
+                <p id="saldo-title" class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-300"><x-icon name="coins" class="size-4" /> Seus Tropical Points</p>
                 <p class="mt-2 text-4xl font-extrabold tracking-tight" data-balance>{{ $customer->formattedBalance() }}</p>
                 <div class="mt-5 grid grid-cols-2 gap-2">
-                    <a href="{{ route('topups.index') }}" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-ocean-500 text-sm font-semibold text-white hover:bg-ocean-400"><x-icon name="plus" class="size-4" /> Carregar</a>
-                    <a href="{{ route('products.index') }}" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white/10 text-sm font-semibold text-white hover:bg-white/20"><x-icon name="store" class="size-4" /> Comprar</a>
+                    <a href="{{ route('topups.index') }}" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-ocean-500 text-sm font-semibold text-white hover:bg-ocean-400"><x-icon name="heart" class="size-4" /> Doar</a>
+                    <a href="{{ route('products.index') }}" class="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white/10 text-sm font-semibold text-white hover:bg-white/20"><x-icon name="store" class="size-4" /> Ver itens</a>
                 </div>
             </section>
         </div>
@@ -47,15 +47,15 @@
             <div class="space-y-6">
                 {{-- Extrato --}}
                 <section class="rounded-3xl border border-sand-200 bg-white p-6 sm:p-8" aria-labelledby="extrato-title" id="extrato">
-                    <h2 id="extrato-title" class="text-lg font-extrabold tracking-tight text-ink-950">Extrato de créditos</h2>
+                    <h2 id="extrato-title" class="text-lg font-extrabold tracking-tight text-ink-950">Extrato de Tropical Points</h2>
                     @if ($transactions->isEmpty())
-                        <p class="mt-4 text-sm text-ink-500">Nenhuma movimentação ainda. <a href="{{ route('topups.index') }}" class="font-semibold text-ocean-700 underline underline-offset-2">Carregue créditos</a> para começar.</p>
+                        <p class="mt-4 text-sm text-ink-500">Nenhuma movimentação ainda. <a href="{{ route('topups.index') }}" class="font-semibold text-ocean-700 underline underline-offset-2">Faça uma doação</a> para ganhar seus primeiros TPP.</p>
                     @else
                         <ul class="mt-4 divide-y divide-sand-200 text-sm">
                             @foreach ($transactions as $entry)
                                 <li class="flex items-center gap-3 py-3" wire:key="tx-{{ $entry->id }}">
                                     <span @class(['grid size-9 shrink-0 place-items-center rounded-xl', 'bg-palm-50 text-palm-600' => $entry->amount_cents > 0, 'bg-sand-100 text-ink-600' => $entry->amount_cents < 0])>
-                                        <x-icon :name="match ($entry->type) { 'purchase' => 'shopping-bag', 'bonus' => 'gift', 'refund' => 'refresh-cw', 'adjustment' => 'sliders-horizontal', default => 'wallet' }" class="size-4" />
+                                        <x-icon :name="match ($entry->type) { 'purchase' => 'shopping-bag', 'bonus' => 'gift', 'refund' => 'refresh-cw', 'adjustment' => 'sliders-horizontal', default => 'heart' }" class="size-4" />
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate font-semibold text-ink-900">{{ $entry->description }}</span>
@@ -63,7 +63,7 @@
                                     </span>
                                     <span class="text-right">
                                         <span @class(['block font-bold', 'text-palm-700' => $entry->amount_cents > 0, 'text-ink-900' => $entry->amount_cents < 0])>{{ $entry->formattedAmount() }}</span>
-                                        <span class="block text-xs text-ink-500">Saldo {{ \App\Support\Money::brl($entry->balance_after_cents) }}</span>
+                                        <span class="block text-xs text-ink-500">Saldo {{ \App\Support\Points::format($entry->balance_after_cents) }}</span>
                                     </span>
                                 </li>
                             @endforeach
@@ -95,11 +95,11 @@
                     @endif
                 </section>
 
-                {{-- Recargas --}}
-                <section class="rounded-3xl border border-sand-200 bg-white p-6 sm:p-8" aria-labelledby="recargas-title" id="recargas">
-                    <h2 id="recargas-title" class="text-lg font-extrabold tracking-tight text-ink-950">Minhas recargas</h2>
+                {{-- Doações --}}
+                <section class="rounded-3xl border border-sand-200 bg-white p-6 sm:p-8" aria-labelledby="doacoes-title" id="doacoes">
+                    <h2 id="doacoes-title" class="text-lg font-extrabold tracking-tight text-ink-950">Minhas doações</h2>
                     @if ($topups->isEmpty())
-                        <p class="mt-4 text-sm text-ink-500">Nenhuma recarga ainda.</p>
+                        <p class="mt-4 text-sm text-ink-500">Nenhuma doação ainda.</p>
                     @else
                         <ul class="mt-4 divide-y divide-sand-200 text-sm">
                             @foreach ($topups as $topup)
@@ -109,7 +109,7 @@
                                         <span class="block text-xs text-ink-500">{{ $topup->created_at->timezone(config('app.timezone'))->format('d/m/Y H:i') }}@if ($topup->paymentMethodLabel()) · {{ $topup->paymentMethodLabel() }}@endif</span>
                                     </span>
                                     <span class="flex items-center gap-3">
-                                        <span class="font-semibold text-ink-900">{{ $topup->formattedCredit() }}</span>
+                                        <span class="text-right"><span class="block font-semibold text-ink-900">{{ $topup->formattedCredit() }}</span><span class="block text-xs text-ink-500">doou {{ $topup->formattedAmount() }}</span></span>
                                         <x-ui.badge :color="match ($topup->status) { 'paid' => 'palm', 'canceled' => 'red', default => 'sand' }">{{ $topup->statusLabel() }}</x-ui.badge>
                                     </span>
                                 </li>

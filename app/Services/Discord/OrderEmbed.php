@@ -106,7 +106,7 @@ class OrderEmbed
             'username' => Str::limit((string) config('services.discord.username'), 80, ''),
             'allowed_mentions' => ['parse' => []],
             'embeds' => [[
-                'author' => ['name' => Str::limit(app(StoreSettings::class)->name().($event === DiscordWebhook::TOPUP ? ' · Créditos' : ' · Pedidos'), 250)],
+                'author' => ['name' => Str::limit(app(StoreSettings::class)->name().($event === DiscordWebhook::TOPUP ? ' · Doações' : ' · Pedidos'), 250)],
                 'title' => "Teste · {$label}",
                 'description' => "Webhook “{$label}” configurado corretamente. As mensagens deste evento chegarão aqui.",
                 'color' => $event === DiscordWebhook::TOPUP ? TopupEmbed::COLOR : (self::COLORS[$event] ?? self::COLORS[DiscordWebhook::PLACED]),

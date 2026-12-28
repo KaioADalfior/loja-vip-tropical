@@ -4,7 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\Admin\Concerns\NormalizesAdminInput;
 use App\Models\Coupon;
-use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,7 +12,7 @@ class CouponRequest extends FormRequest
 {
     use NormalizesAdminInput;
 
-    public const MAX_MIN_ORDER_CENTS = 10_000_000; // R$ 100.000,00
+    public const MAX_MIN_ORDER_CENTS = 10_000_000; // 100.000 TPP
 
     public function authorize(): bool
     {
@@ -27,8 +27,8 @@ class CouponRequest extends FormRequest
 
         $this->merge([
             'code' => Coupon::normalize($this->input('code')),
-            // "50,00" → 5000. Texto inválido vira -1 para a validação acusar.
-            'min_order_cents' => blank($minOrder) ? null : (Money::parseBrl($minOrder) ?? -1),
+            // "50" (TPP) → 5000. Texto inválido ou com fração vira -1 para a validação acusar.
+            'min_order_cents' => blank($minOrder) ? null : (Points::parse($minOrder) ?? -1),
             'max_uses' => blank($this->input('max_uses')) ? null : $this->input('max_uses'),
             'max_uses_per_customer' => blank($this->input('max_uses_per_customer')) ? null : $this->input('max_uses_per_customer'),
             'starts_at' => blank($this->input('starts_at')) ? null : $this->input('starts_at'),
@@ -59,8 +59,8 @@ class CouponRequest extends FormRequest
             'code.regex' => 'Use só letras sem acento, números, hífen ou sublinhado (ex.: TROPICAL10).',
             'code.unique' => 'Já existe um cupom com este código.',
             'expires_at.after' => 'O fim da validade precisa ser depois do início.',
-            'min_order_cents.min' => 'Informe um valor válido (ex.: 50,00) ou deixe vazio.',
-            'min_order_cents.integer' => 'Informe um valor válido (ex.: 50,00) ou deixe vazio.',
+            'min_order_cents.min' => 'Informe um valor inteiro em TPP (ex.: 50) ou deixe vazio.',
+            'min_order_cents.integer' => 'Informe um valor inteiro em TPP (ex.: 50) ou deixe vazio.',
         ];
     }
 

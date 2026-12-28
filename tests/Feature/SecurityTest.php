@@ -285,7 +285,7 @@ class SecurityTest extends TestCase
         $product = Product::where('slug', 'vortex-gt-r')->first();
         $base = [
             'category_id' => $product->category_id, 'name' => $product->name, 'slug' => $product->slug,
-            'summary' => 'Resumo', 'description' => 'Descrição', 'price' => '89,90', 'is_active' => '1',
+            'summary' => 'Resumo', 'description' => 'Descrição', 'price' => '90', 'is_active' => '1',
         ];
 
         $attacks = [

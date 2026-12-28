@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** Cupom de desconto em porcentagem, usado na compra com créditos. */
+/** Cupom de desconto em porcentagem, usado nos pedidos pagos com Tropical Points. */
 class Coupon extends Model
 {
     /** Pedidos que ocupam um uso do cupom (estornados e cancelados devolvem o uso). */
@@ -107,14 +107,14 @@ class Coupon extends Model
         return self::STATES[$this->state()];
     }
 
-    /** Desconto em centavos (arredondado para baixo, a favor da loja). */
+    /** Desconto em pontos inteiros (arredondado para baixo, a favor da loja). */
     public function discountFor(int $subtotalCents): int
     {
-        return min($subtotalCents, intdiv($subtotalCents * $this->percent, 100));
+        return min($subtotalCents, Points::floor(intdiv($subtotalCents * $this->percent, 100)));
     }
 
     public function formattedMinOrder(): ?string
     {
-        return $this->min_order_cents ? Money::brl($this->min_order_cents) : null;
+        return $this->min_order_cents ? Points::format($this->min_order_cents) : null;
     }
 }

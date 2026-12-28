@@ -46,8 +46,8 @@
             @endif
 
             @if ($customer)
-                <a href="{{ route('topups.index') }}" class="wallet-chip hidden h-10 items-center gap-2 rounded-xl bg-palm-50 px-3 text-sm font-bold text-palm-700 ring-1 ring-palm-100 transition hover:bg-palm-100 sm:inline-flex" title="Seus créditos — carregar mais">
-                    <x-icon name="wallet" class="size-[18px]" /> {{ $customer->formattedBalance() }}
+                <a href="{{ route('topups.index') }}" class="wallet-chip hidden h-10 items-center gap-2 rounded-xl bg-palm-50 px-3 text-sm font-bold text-palm-700 ring-1 ring-palm-100 transition hover:bg-palm-100 sm:inline-flex" title="Seus Tropical Points — doar e ganhar mais">
+                    <x-icon name="coins" class="size-[18px]" /> {{ $customer->formattedBalance() }}
                 </a>
                 <a href="{{ route('account.show') }}" class="account-link grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-ocean-50 text-sm font-bold text-ocean-700 ring-1 ring-sand-200 transition hover:ring-ocean-300" title="Minha conta">
                     @if ($customer->avatarUrl())
@@ -89,10 +89,10 @@
         </form>
         @if ($customer)
             <div class="rounded-2xl bg-sand-100 p-4">
-                <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">Seus créditos</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-ink-500">Seus Tropical Points</p>
                 <p class="mt-1 text-2xl font-extrabold tracking-tight text-ink-950">{{ $customer->formattedBalance() }}</p>
                 <div class="mt-3 grid grid-cols-2 gap-2">
-                    <x-ui.button :href="route('topups.index')" size="sm" icon="plus">Carregar</x-ui.button>
+                    <x-ui.button :href="route('topups.index')" size="sm" icon="heart">Doar</x-ui.button>
                     <x-ui.button :href="route('account.show')" variant="secondary" size="sm" icon="user">Minha conta</x-ui.button>
                 </div>
             </div>

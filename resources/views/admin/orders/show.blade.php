@@ -88,9 +88,9 @@
                     @endif
                 </dl>
                 @if ($order->isPaid() && $order->payment_provider === \App\Models\Order::PROVIDER_CREDITS)
-                    <p class="admin-card__text">Pago com os créditos do jogador. Se o item não puder ser entregue, o Dono pode estornar o valor para o saldo dele.</p>
+                    <p class="admin-card__text">Pago com os Tropical Points do jogador. Se o item não puder ser entregue, o Dono pode estornar os TPP para a conta dele.</p>
                 @elseif ($order->status === \App\Models\Order::STATUS_REFUNDED)
-                    <p class="admin-card__text">O valor deste pedido voltou para o saldo de créditos do jogador.</p>
+                    <p class="admin-card__text">Os Tropical Points deste pedido voltaram para a conta do jogador.</p>
                 @endif
             </section>
 
@@ -160,9 +160,9 @@
 
             @if ($order->isPaid() && $order->payment_provider === \App\Models\Order::PROVIDER_CREDITS && $order->customer_id)
                 @can('manage-settings')
-                    <form method="POST" action="{{ route('admin.orders.refund', $order) }}" data-confirm="Estornar {{ $order->formattedTotal() }} para os créditos do jogador e cancelar o pedido {{ $order->code }}?">
+                    <form method="POST" action="{{ route('admin.orders.refund', $order) }}" data-confirm="Estornar {{ $order->formattedTotal() }} para a conta do jogador e cancelar o pedido {{ $order->code }}?">
                         @csrf
-                        <x-ui.button type="submit" variant="ghost" icon="refresh-cw" class="admin-btn-danger">Estornar em créditos</x-ui.button>
+                        <x-ui.button type="submit" variant="ghost" icon="refresh-cw" class="admin-btn-danger">Estornar em TPP</x-ui.button>
                     </form>
                 @endcan
             @endif

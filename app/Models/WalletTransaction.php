@@ -2,13 +2,13 @@
 
 namespace App\Models;
 
-use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LogicException;
 
 /**
- * Lançamento no extrato de créditos. Nunca é editado nem apagado: correções viram um novo
+ * Lançamento no extrato de Tropical Points. Nunca é editado nem apagado: correções viram um novo
  * lançamento (ajuste). Criado somente por App\Services\Wallet\Wallet.
  */
 class WalletTransaction extends Model
@@ -20,7 +20,7 @@ class WalletTransaction extends Model
     public const ADJUSTMENT = 'adjustment';
 
     public const TYPES = [
-        self::TOPUP => 'Recarga',
+        self::TOPUP => 'Doação',
         self::BONUS => 'Bônus',
         self::PURCHASE => 'Compra',
         self::REFUND => 'Estorno',
@@ -69,6 +69,6 @@ class WalletTransaction extends Model
 
     public function formattedAmount(): string
     {
-        return ($this->amount_cents >= 0 ? '+ ' : '− ').Money::brl(abs($this->amount_cents));
+        return Points::signed($this->amount_cents);
     }
 }

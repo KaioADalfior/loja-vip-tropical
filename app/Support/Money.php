@@ -13,6 +13,12 @@ final class Money
         return 'R$ '.number_format($cents / 100, 2, ',', '.');
     }
 
+    /** Reais inteiros sem centavos: 2500 → "R$ 25" (com centavos, igual a brl()). Usado nas doações. */
+    public static function brlShort(int $cents): string
+    {
+        return $cents % 100 === 0 ? 'R$ '.number_format(intdiv($cents, 100), 0, ',', '.') : self::brl($cents);
+    }
+
     /**
      * Converte um valor digitado em reais para centavos.
      * Aceita: "89,90", "1.249,90", "1249.90", "R$ 89", "89". Retorna null se inválido.

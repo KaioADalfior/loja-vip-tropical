@@ -2,7 +2,7 @@
     'product',
     'variant' => 0,
 ])
-{{-- Card de produto: imagem quadrada, nome, preço "À vista no Pix" e botão "Comprar agora" (abre a página do produto). --}}
+{{-- Card de produto: imagem quadrada, nome, preço em Tropical Points e botão "Comprar agora" (abre a página do produto). --}}
 <article {{ $attributes->class('pcard group flex flex-col overflow-hidden rounded-2xl border border-sand-200 bg-white transition hover:-translate-y-0.5 hover:border-ocean-200 hover:shadow-lg hover:shadow-ink-900/5') }}>
     <a href="{{ route('products.show', $product->slug) }}" class="relative block" tabindex="-1" aria-hidden="true">
         <x-store.product-media :product="$product" :variant="$variant" />
@@ -29,10 +29,10 @@
                         <s class="whitespace-nowrap text-xs font-medium text-ink-400 max-sm:block"><span class="sr-only">De </span>{{ $product->formattedComparePrice() }}</s>
                     @endif
                 </span>
-                <span class="mt-0.5 flex items-center gap-1 text-xs font-medium text-palm-600"><x-icon name="zap" class="size-3" /> À vista no Pix</span>
+                <span class="mt-0.5 flex items-center gap-1 text-xs font-medium text-palm-600"><x-icon name="coins" class="size-3" /> Tropical Points</span>
             </p>
-            <span class="pcard__pix grid size-8 shrink-0 place-items-center rounded-lg bg-palm-50 text-palm-600 ring-1 ring-palm-100" title="Pagamento via Pix">
-                <x-icon name="pix" class="size-4" label="Pix" />
+            <span class="pcard__pix grid size-8 shrink-0 place-items-center rounded-lg bg-palm-50 text-palm-600 ring-1 ring-palm-100" title="Pago com Tropical Points">
+                <x-icon name="coins" class="size-4" />
             </span>
         </div>
 

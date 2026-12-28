@@ -38,7 +38,7 @@
 
         <ul class="mt-4 grid gap-3 sm:grid-cols-3" aria-label="Por que comprar aqui">
             @foreach ([
-                ['wallet', $store->paymentsEnabled() ? 'Créditos na hora' : 'Pix em breve', $store->paymentsEnabled() ? 'Carregue com Pix ou cartão e compre na hora' : 'Pagamento online em preparação'],
+                ['coins', $store->paymentsEnabled() ? 'Tropical Points na hora' : 'Doações em breve', $store->paymentsEnabled() ? 'Doe com Pix ou cartão: R$ 1 = 1 TPP' : 'Pagamento online em preparação'],
                 ['user-check', 'Ativação pela equipe', 'Itens vinculados ao seu personagem'],
                 ['headset', 'Suporte no Discord', 'Atendimento direto com a staff'],
             ] as [$icon, $title, $text])

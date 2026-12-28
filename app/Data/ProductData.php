@@ -2,7 +2,7 @@
 
 namespace App\Data;
 
-use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Support\Str;
 
 final readonly class ProductData
@@ -28,7 +28,7 @@ final readonly class ProductData
 
     public function formattedPrice(): string
     {
-        return Money::brl($this->priceCents);
+        return Points::format($this->priceCents);
     }
 
     /** Há preço "De" maior que o preço atual? */
@@ -39,7 +39,7 @@ final readonly class ProductData
 
     public function formattedComparePrice(): ?string
     {
-        return $this->hasDiscount() ? Money::brl($this->comparePriceCents) : null;
+        return $this->hasDiscount() ? Points::format($this->comparePriceCents) : null;
     }
 
     /** Desconto arredondado para baixo, para nunca prometer mais do que o real: 149,99 → 103,99 = 30%. */

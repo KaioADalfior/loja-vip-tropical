@@ -3,7 +3,7 @@
 namespace App\Services\Cart;
 
 use App\Models\Product;
-use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Contracts\Session\Session;
 
 /**
@@ -136,6 +136,6 @@ class Cart
 
     public function formattedTotal(): string
     {
-        return Money::brl($this->totalCents());
+        return Points::format($this->totalCents());
     }
 }

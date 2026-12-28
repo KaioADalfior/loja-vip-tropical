@@ -85,7 +85,7 @@
                                 <strong>{{ $product->name }}</strong>
                                 <small>{{ $product->category->fullName() }}</small>
                             </span>
-                            <span class="admin-money">{{ \App\Support\Money::brl($product->price_cents) }}</span>
+                            <span class="admin-money">{{ \App\Support\Points::format($product->price_cents) }}</span>
                         </a>
                     </li>
                 @endforeach

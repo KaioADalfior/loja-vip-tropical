@@ -92,11 +92,13 @@ O jogador adiciona produtos ao carrinho e finaliza informando nome completo, CPF
 Tema claro com a paleta da logo: areia, azul-oceano, azul-petróleo e verde-palmeira, na loja e no painel.
 Cores, componentes e onde trocar logo e banner: [`docs/IDENTIDADE-VISUAL.md`](docs/IDENTIDADE-VISUAL.md).
 
-## Contas, créditos e pagamento
+## Contas, doações e Tropical Points
 
 - **Login com Discord:** crie um aplicativo no Discord e preencha `DISCORD_CLIENT_ID` e `DISCORD_CLIENT_SECRET`.
   Guia: [`docs/CONTAS-E-CREDITOS.md`](docs/CONTAS-E-CREDITOS.md).
-- **Recargas (InfinitePay):** desligadas por padrão (`INFINITEPAY_ENABLED=false`): nada é cobrado. Para ligar,
+- **Tropical Points (TPP):** o jogador doa em reais e recebe TPP (R$ 1 = 1 TPP, sempre inteiros); todos os
+  preços da loja são em TPP.
+- **Doações (InfinitePay):** desligadas por padrão (`INFINITEPAY_ENABLED=false`): nada é cobrado. Para ligar,
   ative o checkout integrado no app da InfinitePay e preencha `INFINITEPAY_HANDLE`.
   Guia: [`docs/PAGAMENTOS.md`](docs/PAGAMENTOS.md).
 - **Cupons de desconto:** Painel → Cupons (somente Dono). O jogador aplica na finalização do pedido.
@@ -105,7 +107,7 @@ Cores, componentes e onde trocar logo e banner: [`docs/IDENTIDADE-VISUAL.md`](do
 ## Discord
 
 Quatro webhooks, cadastrados em **Painel → Webhooks** (somente o Dono): **Pedido realizado**,
-**Pedido cancelado**, **Pedido pago** e **Recarga de créditos**. CPF e contatos vão mascarados.
+**Pedido cancelado**, **Pedido pago** e **Doações**. CPF e contatos vão mascarados.
 As ações do painel ficam apenas em **Painel → Logs**.
 
 Guia completo: [`docs/DISCORD.md`](docs/DISCORD.md).

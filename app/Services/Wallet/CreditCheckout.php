@@ -16,7 +16,7 @@ use App\Services\Orders\OrderPlacer;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Compra com créditos: cria o pedido, desconta do saldo e marca como pago, tudo na mesma
+ * Pedido pago com Tropical Points: cria o pedido, desconta do saldo e marca como pago, tudo na mesma
  * transação do banco (com o jogador travado). Se faltar saldo, nada é gravado.
  */
 class CreditCheckout

@@ -8,7 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
-/** Minha conta: saldo, extrato, pedidos, recargas e dados para as compras. */
+/** Minha conta: Tropical Points, extrato, pedidos, doações e dados para as compras. */
 class AccountController extends Controller
 {
     public function show(): View

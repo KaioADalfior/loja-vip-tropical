@@ -9,7 +9,7 @@ use App\Services\Discord\TopupEmbed;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
-/** Envia o aviso "Recarga de créditos" ao Discord. Recebe só o ID (nada sensível na fila). */
+/** Envia o aviso "Doações" ao Discord. Recebe só o ID (nada sensível na fila). */
 class SendTopupNotification implements ShouldQueue
 {
     use Queueable;
@@ -28,7 +28,7 @@ class SendTopupNotification implements ShouldQueue
 
         [$status, $error] = match (true) {
             ! config('services.discord.enabled') => ['skipped', 'Envio ao Discord desativado (DISCORD_LOGS_ENABLED=false)'],
-            ! ($url = DiscordWebhook::urlFor(DiscordWebhook::TOPUP)) => ['skipped', 'Webhook “Recarga de créditos” não configurado'],
+            ! ($url = DiscordWebhook::urlFor(DiscordWebhook::TOPUP)) => ['skipped', 'Webhook “Doações” não configurado'],
             default => (function () use ($client, $url, $topup) {
                 $result = $client->send($url, TopupEmbed::make($topup));
 

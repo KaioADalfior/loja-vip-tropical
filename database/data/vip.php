@@ -33,7 +33,7 @@ return [
             'tier' => 'silver',
             'icon' => 'medal',
             'tagline' => 'O primeiro passo para se destacar na cidade.',
-            'price_cents' => 1990,
+            'price_cents' => 2000,
             'duration_days' => 30,
             'recommended' => false,
             'benefits' => [
@@ -49,7 +49,7 @@ return [
             'tier' => 'gold',
             'icon' => 'crown',
             'tagline' => 'O equilíbrio ideal entre status e vantagens.',
-            'price_cents' => 3990,
+            'price_cents' => 4000,
             'duration_days' => 30,
             'recommended' => true,
             'benefits' => [
@@ -67,7 +67,7 @@ return [
             'tier' => 'diamond',
             'icon' => 'gem',
             'tagline' => 'O topo da cidade. Para quem não aceita menos.',
-            'price_cents' => 6990,
+            'price_cents' => 7000,
             'duration_days' => 30,
             'recommended' => false,
             'benefits' => [

@@ -7,7 +7,7 @@
                 <ol class="mt-4 list-inside list-decimal space-y-1.5 text-sm text-ink-600 marker:font-semibold marker:text-ocean-600">
                     <li>Clique em <strong class="text-ink-900">Pagar agora</strong>: você vai para a página segura da InfinitePay.</li>
                     <li>Escolha <strong class="text-ink-900">Pix</strong> ou <strong class="text-ink-900">cartão de crédito em até 12x</strong> e conclua.</li>
-                    <li>Você volta para cá e os créditos caem na sua conta sozinhos.</li>
+                    <li>Você volta para cá e os Tropical Points caem na sua conta sozinhos.</li>
                 </ol>
             </div>
             <div class="space-y-3">
@@ -30,10 +30,10 @@
         </div>
     @elseif ($topup->payment_expires_at?->isPast())
         <h2 id="payment-title" class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink-950"><x-icon name="clock-3" class="size-5 text-bark-600" /> Prazo de pagamento encerrado</h2>
-        <p class="mt-2 text-sm text-ink-600">O prazo para pagar esta recarga terminou. Faça uma nova recarga ou, se você já pagou, fale com a equipe no Discord informando o código <strong class="text-ink-900">{{ $topup->code }}</strong>.</p>
+        <p class="mt-2 text-sm text-ink-600">O prazo para pagar esta doação terminou. Faça uma nova doação ou, se você já pagou, fale com a equipe no Discord informando o código <strong class="text-ink-900">{{ $topup->code }}</strong>.</p>
     @else
         <h2 id="payment-title" class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-ink-950"><x-icon name="wallet" class="size-5 text-ocean-600" /> Pagamento</h2>
-        <p class="mt-2 text-sm text-ink-600">{{ $topup->payment_error ?? 'O link de pagamento desta recarga não está disponível no momento.' }}</p>
+        <p class="mt-2 text-sm text-ink-600">{{ $topup->payment_error ?? 'O link de pagamento desta doação não está disponível no momento.' }}</p>
         <form method="POST" action="{{ route('topups.payment-link', $topup->code) }}" class="mt-5">
             @csrf
             <x-ui.button type="submit" size="lg" icon="refresh-cw">Gerar link novamente</x-ui.button>

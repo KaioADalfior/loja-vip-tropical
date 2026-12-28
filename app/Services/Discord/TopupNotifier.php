@@ -6,7 +6,7 @@ use App\Jobs\SendTopupNotification;
 use App\Models\Topup;
 use App\Support\AfterResponse;
 
-/** Avisa o Discord sobre uma recarga confirmada, sem atrasar a resposta. Falhas nunca afetam o crédito. */
+/** Avisa o Discord sobre uma doação confirmada, sem atrasar a resposta. Falhas nunca afetam os pontos creditados. */
 class TopupNotifier
 {
     public function notify(Topup $topup): void

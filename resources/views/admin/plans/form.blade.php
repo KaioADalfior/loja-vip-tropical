@@ -51,8 +51,8 @@
                 </x-admin.field>
 
                 <div class="admin-row">
-                    <x-admin.field name="price" label="Preço (R$)" required>
-                        <div class="admin-input-prefix"><span>R$</span><input type="text" id="price" name="price" inputmode="decimal" value="{{ old('price', $editing ? \App\Support\Money::toInput($plan->price_cents) : '') }}" required maxlength="14" placeholder="0,00"></div>
+                    <x-admin.field name="price" label="Preço (Tropical Points)" required hint="Números inteiros. Ex.: 40">
+                        <div class="admin-input-prefix"><span>TPP</span><input type="text" id="price" name="price" inputmode="numeric" value="{{ old('price', $editing ? \App\Support\Points::toInput($plan->price_cents) : '') }}" required maxlength="9" placeholder="0"></div>
                     </x-admin.field>
                     <x-admin.field name="duration_days" label="Duração (dias)" required>
                         <input type="number" id="duration_days" name="duration_days" value="{{ old('duration_days', $plan->duration_days) }}" required min="1" max="365">

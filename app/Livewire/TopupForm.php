@@ -5,28 +5,32 @@ namespace App\Livewire;
 use App\Services\Payments\OnlinePayments;
 use App\Services\Wallet\CreditSettings;
 use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 use InvalidArgumentException;
 use Livewire\Component;
 
-/** Escolha do valor da recarga (pacotes ou valor livre) com o bônus calculado na hora. */
+/**
+ * Escolha do valor da doação (pacotes ou valor livre, em reais inteiros) com os
+ * Tropical Points e o bônus calculados na hora. R$ 1 doado = 1 TPP.
+ */
 class TopupForm extends Component
 {
-    /** Valor digitado, em reais (ex.: "50,00"). */
+    /** Valor digitado, em reais inteiros (ex.: "50"). */
     public string $amount = '';
 
     public function mount(CreditSettings $credits): void
     {
         $packages = $credits->packages();
-        $this->amount = Money::toInput($packages[min(1, count($packages) - 1)] ?? $credits->min());
+        $this->amount = Points::toInput($packages[min(1, count($packages) - 1)] ?? $credits->min());
     }
 
     public function pick(int $cents, CreditSettings $credits): void
     {
         if (in_array($cents, $credits->packages(), true)) {
-            $this->amount = Money::toInput($cents);
+            $this->amount = Points::toInput($cents);
             $this->resetErrorBag();
         }
     }
@@ -37,23 +41,23 @@ class TopupForm extends Component
         abort_unless($customer && ! $customer->is_blocked, 403);
 
         if (! $payments->enabled()) {
-            $this->addError('amount', 'A recarga de créditos ainda não está disponível nesta loja.');
+            $this->addError('amount', 'As doações ainda não estão disponíveis nesta loja.');
 
             return null;
         }
 
-        $cents = Money::parseBrl($this->amount);
+        $cents = Points::parse($this->amount);
 
         if ($cents === null || $cents < $credits->min() || $cents > $credits->max()) {
-            $this->addError('amount', 'Escolha um valor entre '.Money::brl($credits->min()).' e '.Money::brl($credits->max()).'.');
+            $this->addError('amount', $this->rangeMessage($credits));
 
             return null;
         }
 
-        // No máximo 10 recargas a cada 10 minutos por jogador.
+        // No máximo 10 doações a cada 10 minutos por jogador.
         $key = 'topup-create:'.$customer->id;
         if (RateLimiter::tooManyAttempts($key, 10)) {
-            $this->addError('amount', 'Muitas recargas em pouco tempo. Tente novamente em alguns minutos.');
+            $this->addError('amount', 'Muitas doações em pouco tempo. Tente novamente em alguns minutos.');
 
             return null;
         }
@@ -62,7 +66,7 @@ class TopupForm extends Component
         try {
             $topup = $payments->createTopup($customer, $cents, request()->ip());
         } catch (InvalidArgumentException) {
-            $this->addError('amount', 'Valor de recarga inválido.');
+            $this->addError('amount', 'Valor de doação inválido.');
 
             return null;
         }
@@ -70,9 +74,14 @@ class TopupForm extends Component
         return $this->redirectRoute('topups.show', $topup->code);
     }
 
+    private function rangeMessage(CreditSettings $credits): string
+    {
+        return 'Escolha um valor inteiro entre '.Money::brlShort($credits->min()).' e '.Money::brlShort($credits->max()).'.';
+    }
+
     public function render(CreditSettings $credits): View
     {
-        $cents = Money::parseBrl($this->amount);
+        $cents = Points::parse($this->amount);
         $valid = $cents !== null && $cents >= $credits->min() && $cents <= $credits->max();
         $bonus = $valid ? $credits->bonusFor($cents) : 0;
 
@@ -82,6 +91,8 @@ class TopupForm extends Component
             'max' => $credits->max(),
             'cents' => $valid ? $cents : null,
             'bonus' => $bonus,
+            // Digitou centavos (ex.: 25,50): avisa já, antes de tentar doar.
+            'fraction' => $cents === null && preg_match('/[,.]\d{1,2}\s*$/', trim($this->amount)) && ! preg_match('/[,.]0{1,2}\s*$/', trim($this->amount)),
         ]);
     }
 }

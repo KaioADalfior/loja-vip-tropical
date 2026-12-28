@@ -9,7 +9,7 @@
     ];
 @endphp
 <x-layouts.admin title="Cupons">
-    <x-admin.page-header title="Cupons de desconto" subtitle="Desconto em porcentagem nas compras com créditos. O jogador digita o código na finalização do pedido. Um cupom por pedido.">
+    <x-admin.page-header title="Cupons de desconto" subtitle="Desconto em porcentagem nos pedidos pagos com Tropical Points. O jogador digita o código na finalização do pedido. Um cupom por pedido.">
         <x-slot:actions>
             <x-ui.button :href="route('admin.coupons.create')" size="sm" icon="plus">Novo cupom</x-ui.button>
         </x-slot:actions>
@@ -18,7 +18,7 @@
     <section class="admin-stats admin-stats--3" aria-label="Resumo">
         <div class="admin-stat"><span class="admin-stat__value">{{ $stats['active'] }}</span><span class="admin-stat__label">Cupons valendo agora</span></div>
         <div class="admin-stat"><span class="admin-stat__value">{{ $stats['orders'] }}</span><span class="admin-stat__label">Pedidos pagos com cupom</span></div>
-        <div class="admin-stat"><span class="admin-stat__value admin-money">{{ \App\Support\Money::brl($stats['discount']) }}</span><span class="admin-stat__label">Descontos concedidos</span></div>
+        <div class="admin-stat"><span class="admin-stat__value admin-money">{{ \App\Support\Points::format($stats['discount']) }}</span><span class="admin-stat__label">Descontos concedidos</span></div>
     </section>
 
     @if ($coupons->isEmpty())

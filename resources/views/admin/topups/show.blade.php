@@ -1,5 +1,5 @@
-<x-layouts.admin :title="'Recarga '.$topup->code">
-    <x-admin.page-header :title="'Recarga '.$topup->code" :subtitle="'Criada em '.$topup->created_at->format('d/m/Y \à\s H:i')" :back="route('admin.topups.index')">
+<x-layouts.admin :title="'Doação '.$topup->code">
+    <x-admin.page-header :title="'Doação '.$topup->code" :subtitle="'Criada em '.$topup->created_at->format('d/m/Y \à\s H:i')" :back="route('admin.topups.index')">
         <x-slot:actions>
             <span class="admin-badge admin-badge--lg topup-{{ $topup->status }}">{{ $topup->statusLabel() }}</span>
         </x-slot:actions>
@@ -12,7 +12,7 @@
                 <dl class="admin-dl">
                     <div><dt>Valor pago</dt><dd class="admin-money">{{ $topup->formattedAmount() }}</dd></div>
                     <div><dt>Bônus</dt><dd>{{ $topup->bonus_cents ? '+ '.$topup->formattedBonus() : '—' }}</dd></div>
-                    <div><dt>Créditos</dt><dd><strong>{{ $topup->formattedCredit() }}</strong></dd></div>
+                    <div><dt>Tropical Points</dt><dd><strong>{{ $topup->formattedCredit() }}</strong></dd></div>
                     <div><dt>Provedor</dt><dd>InfinitePay{{ $topup->paymentMethodLabel() ? ' · '.$topup->paymentMethodLabel() : '' }}</dd></div>
                     @if ($topup->payment_nsu)<div><dt>Transação (NSU)</dt><dd><code>{{ $topup->payment_nsu }}</code></dd></div>@endif
                     @if ($topup->payment_ref)<div><dt>Cobrança</dt><dd><code>{{ $topup->payment_ref }}</code></dd></div>@endif
@@ -43,7 +43,7 @@
                         <x-ui.button type="submit" variant="ghost" size="sm" icon="refresh-cw">Conferir na InfinitePay</x-ui.button>
                     </form>
                 @elseif ($topup->isPending())
-                    <p class="admin-card__text">Os créditos entram sozinhos quando o jogador conclui o pagamento na InfinitePay. O painel não credita recargas manualmente.</p>
+                    <p class="admin-card__text">Os Tropical Points entram sozinhos quando o jogador conclui o pagamento na InfinitePay. O painel não credita doações manualmente.</p>
                 @endif
             </section>
         </div>

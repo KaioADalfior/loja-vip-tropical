@@ -4,7 +4,7 @@ namespace App\Services\Coupons;
 
 use App\Models\Coupon;
 use App\Models\Customer;
-use App\Support\Money;
+use App\Support\Points;
 
 /** Confere se um cupom pode ser usado por um jogador numa compra. */
 class CouponRules
@@ -36,7 +36,7 @@ class CouponRules
         }
 
         if ($coupon->min_order_cents !== null && $subtotalCents < $coupon->min_order_cents) {
-            throw new CouponException('Este cupom vale para compras a partir de '.Money::brl($coupon->min_order_cents).'.');
+            throw new CouponException('Este cupom vale para compras a partir de '.Points::format($coupon->min_order_cents).'.');
         }
 
         return $coupon;

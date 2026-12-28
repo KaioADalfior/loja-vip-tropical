@@ -29,7 +29,7 @@ class CrudTest extends AdminTestCase
             'name' => 'Carro do Painel',
             'summary' => 'Resumo',
             'description' => 'Descrição completa',
-            'price' => '1.234,56',
+            'price' => '1.234',
             'benefits' => "Benefício A\nBenefício B",
             'details' => 'Tipo: Teste',
             'is_active' => '1',
@@ -46,12 +46,12 @@ class CrudTest extends AdminTestCase
         ]))->assertRedirect('/painel/produtos')->assertSessionHas('success');
 
         $product = Product::where('slug', 'carro-do-painel')->firstOrFail();
-        $this->assertSame(123456, $product->price_cents);
+        $this->assertSame(123400, $product->price_cents);
         $this->assertSame(['Benefício A', 'Benefício B'], $product->benefits);
         $this->assertStringStartsWith('storage/products/', $product->image);
         Storage::disk('public')->assertExists(substr($product->image, 8));
 
-        $this->get('/produtos/carro-do-painel')->assertOk()->assertSee('R$ 1.234,56')->assertSee($product->image, false);
+        $this->get('/produtos/carro-do-painel')->assertOk()->assertSee('1.234 TPP')->assertSee($product->image, false);
         $this->assertDatabaseHas('audit_logs', ['event' => 'product.created', 'subject_id' => $product->id]);
     }
 
@@ -60,11 +60,11 @@ class CrudTest extends AdminTestCase
         $product = Product::where('slug', 'vortex-gt-r')->first();
 
         $this->put("/painel/produtos/{$product->id}", $this->productPayload([
-            'category_id' => $product->category_id, 'name' => $product->name, 'slug' => $product->slug, 'price' => '99,90',
+            'category_id' => $product->category_id, 'name' => $product->name, 'slug' => $product->slug, 'price' => '100',
         ]))->assertRedirect('/painel/produtos');
 
         $log = AuditLog::where('event', 'product.price_changed')->latest('id')->first();
-        $this->assertSame(['de' => 'R$ 89,90', 'para' => 'R$ 99,90'], $log->properties);
+        $this->assertSame(['de' => '90 TPP', 'para' => '100 TPP'], $log->properties);
         $this->assertDatabaseHas('audit_logs', ['event' => 'product.updated', 'subject_id' => $product->id]);
     }
 
@@ -74,7 +74,7 @@ class CrudTest extends AdminTestCase
 
         $this->put("/painel/produtos/{$p->id}", [
             'category_id' => $p->category_id, 'name' => $p->name, 'slug' => $p->slug, 'summary' => $p->summary,
-            'description' => $p->description, 'price' => '89,90', 'badge' => $p->badge,
+            'description' => $p->description, 'price' => '90', 'badge' => $p->badge,
             'benefits' => implode("\n", $p->benefits), 'details' => collect($p->details)->map(fn ($v, $k) => "$k: $v")->implode("\n"),
             'is_active' => '1', 'is_featured' => '1', 'sort_order' => $p->sort_order,
         ])->assertRedirect();
@@ -142,7 +142,7 @@ class CrudTest extends AdminTestCase
         $diamante = VipPlan::where('slug', 'diamante')->first();
 
         $this->put("/painel/planos/{$diamante->id}", [
-            'name' => $diamante->name, 'slug' => 'diamante', 'tier' => 'diamond', 'icon' => 'gem', 'price' => '69,90',
+            'name' => $diamante->name, 'slug' => 'diamante', 'tier' => 'diamond', 'icon' => 'gem', 'price' => '70',
             'duration_days' => 30, 'benefits' => implode("\n", $diamante->benefits), 'is_recommended' => '1', 'is_active' => '1',
         ])->assertRedirect('/painel/planos');
 
@@ -155,7 +155,7 @@ class CrudTest extends AdminTestCase
         $ouro = VipPlan::where('slug', 'ouro')->first();
 
         $this->put("/painel/planos/{$ouro->id}", [
-            'name' => 'VIP Ouro', 'slug' => 'ouro-plus', 'tier' => 'gold', 'icon' => 'crown', 'price' => '39,90',
+            'name' => 'VIP Ouro', 'slug' => 'ouro-plus', 'tier' => 'gold', 'icon' => 'crown', 'price' => '40',
             'duration_days' => 30, 'benefits' => 'A', 'is_recommended' => '1', 'is_active' => '1',
         ]);
 
@@ -167,7 +167,7 @@ class CrudTest extends AdminTestCase
     public function test_cria_e_exclui_plano(): void
     {
         $this->post('/painel/planos', [
-            'name' => 'VIP Bronze', 'tier' => 'silver', 'icon' => 'medal', 'price' => '9,90', 'duration_days' => 15,
+            'name' => 'VIP Bronze', 'tier' => 'silver', 'icon' => 'medal', 'price' => '10', 'duration_days' => 15,
             'benefits' => "A\nB", 'is_active' => '1',
         ])->assertRedirect('/painel/planos');
 

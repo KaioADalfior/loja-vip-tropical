@@ -5,7 +5,7 @@
         ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'layout-dashboard', 'label' => 'Dashboard'],
         ['route' => 'admin.orders.index', 'match' => 'admin.orders.*', 'icon' => 'receipt', 'label' => 'Pedidos'],
         ['route' => 'admin.customers.index', 'match' => 'admin.customers.*', 'icon' => 'users', 'label' => 'Jogadores'],
-        ['route' => 'admin.topups.index', 'match' => 'admin.topups.*', 'icon' => 'wallet', 'label' => 'Recargas'],
+        ['route' => 'admin.topups.index', 'match' => 'admin.topups.*', 'icon' => 'heart', 'label' => 'Doações'],
         ['route' => 'admin.products.index', 'match' => 'admin.products.*', 'icon' => 'package', 'label' => 'Produtos'],
         ['route' => 'admin.categories.index', 'match' => 'admin.categories.*', 'icon' => 'folder', 'label' => 'Categorias'],
         ['route' => 'admin.plans.index', 'match' => 'admin.plans.*', 'icon' => 'crown', 'label' => 'Planos VIP'],
@@ -14,7 +14,7 @@
     ];
     if ($admin?->isOwner()) {
         $nav[] = ['route' => 'admin.coupons.index', 'match' => 'admin.coupons.*', 'icon' => 'ticket', 'label' => 'Cupons'];
-        $nav[] = ['route' => 'admin.credits.edit', 'match' => 'admin.credits.*', 'icon' => 'gift', 'label' => 'Créditos e bônus'];
+        $nav[] = ['route' => 'admin.credits.edit', 'match' => 'admin.credits.*', 'icon' => 'gift', 'label' => 'Doações e bônus'];
         $nav[] = ['route' => 'admin.webhooks.edit', 'match' => 'admin.webhooks.*', 'icon' => 'webhook', 'label' => 'Webhooks'];
         $nav[] = ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'icon' => 'settings', 'label' => 'Configurações'];
     }

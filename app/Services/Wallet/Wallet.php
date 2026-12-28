@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 /**
- * Ponto ÚNICO que mexe no saldo de créditos.
+ * Ponto ÚNICO que mexe no saldo de Tropical Points (guardado em centavos: 1 TPP = 100).
  *
  * Cada movimento trava a linha do jogador, grava um lançamento no extrato e atualiza o saldo na
  * mesma transação do banco: duas compras ao mesmo tempo não gastam o mesmo crédito, e o saldo é

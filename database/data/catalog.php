@@ -10,7 +10,8 @@
 | Serão substituídos pelo cadastro no Painel Administrativo (Etapa 7)
 | e usados como seed do banco de dados (Etapa 6).
 |
-| - Preços em centavos (inteiros). 'compare_price_cents' (opcional) é o preço "De" riscado.
+| - Preços em centavos de Tropical Points (1 TPP = 100), sempre em pontos inteiros (múltiplos de 100).
+|   'compare_price_cents' (opcional) é o preço "De" riscado.
 | - Nomes de veículos e locais são fictícios (sem marcas reais ou da Rockstar).
 | - Não incluir venda de moeda do jogo (regra 3.1(3) da Cfx.re).
 | - Subcategorias: informe 'parent' => slug da categoria principal (um nível).
@@ -100,7 +101,7 @@ return [
             'category' => 'carros-vip',
             'summary' => 'Superesportivo de motor central, feito para as noites da Tropical.',
             'description' => 'O Vortex GT-R combina aceleração brutal com acabamento de luxo. Ideal para quem quer chegar primeiro e ser lembrado. Acompanha placa personalizada e vaga na garagem VIP.',
-            'price_cents' => 8990,
+            'price_cents' => 9000,
             'badge' => 'Mais procurado',
             'featured' => true,
             'benefits' => [
@@ -121,7 +122,7 @@ return [
             'category' => 'carros-blindados',
             'summary' => 'SUV executivo com blindagem reforçada e vidros resistentes.',
             'description' => 'Para quem vive perigosamente, o Sentinel Blindado oferece proteção reforçada sem abrir mão do conforto. Espaço para toda a equipe e presença imponente nas ruas.',
-            'price_cents' => 12990,
+            'price_cents' => 13000,
             'badge' => 'Novo',
             'featured' => true,
             'benefits' => [
@@ -142,8 +143,8 @@ return [
             'category' => 'helicopteros',
             'summary' => 'Helicóptero executivo para deslocamentos rápidos e discretos.',
             'description' => 'O Falcon Executivo leva você do centro às colinas em minutos. Cabine silenciosa, acabamento premium e acesso ao heliponto privativo.',
-            'price_cents' => 19990,
-            'compare_price_cents' => 24990,
+            'price_cents' => 20000,
+            'compare_price_cents' => 25000,
             'badge' => 'Exclusivo',
             'featured' => true,
             'benefits' => [
@@ -163,8 +164,8 @@ return [
             'category' => 'mansoes-e-propriedades',
             'summary' => 'Mansão à beira-mar, com garagem para 6 veículos.',
             'description' => 'Ampla, reservada e com vista para o mar. A Mansão Vista Mar é o endereço de quem já conquistou a cidade. Inclui garagem para seis veículos e baú de armazenamento ampliado.',
-            'price_cents' => 24990,
-            'compare_price_cents' => 29990,
+            'price_cents' => 25000,
+            'compare_price_cents' => 30000,
             'badge' => 'Destaque',
             'featured' => true,
             'benefits' => [
@@ -185,7 +186,7 @@ return [
             'category' => 'personalizacao',
             'summary' => 'Conjunto de roupas e acessórios com o clima da Tropical.',
             'description' => 'Peças exclusivas inspiradas na cultura de praia e de rua da Tropical: camisas, bonés, tênis e acessórios para deixar seu personagem com estilo próprio.',
-            'price_cents' => 2990,
+            'price_cents' => 3000,
             'benefits' => [
                 '6 peças de roupa exclusivas',
                 'Acessórios temáticos',
@@ -202,7 +203,7 @@ return [
             'category' => 'pacotes-de-beneficios',
             'summary' => 'Um empurrão para começar sua história com o pé direito.',
             'description' => 'Pensado para novos moradores: inclui um veículo de entrada, kit de roupas e vaga extra na garagem para você começar a sua história na Tropical.',
-            'price_cents' => 3990,
+            'price_cents' => 4000,
             'benefits' => [
                 'Veículo de entrada',
                 'Kit de roupas inicial',
@@ -221,7 +222,7 @@ return [
             'category' => 'vips-e-passes',
             'summary' => 'Trinta dias de vantagens de qualidade de vida na cidade.',
             'description' => 'O Passe Cidadão Premium reúne pequenas vantagens que fazem diferença no dia a dia: mais espaço na garagem, tag exclusiva no Discord e acesso a personalizações reservadas durante 30 dias.',
-            'price_cents' => 2490,
+            'price_cents' => 2500,
             'badge' => 'Popular',
             'benefits' => [
                 'Duração de 30 dias',
@@ -241,7 +242,7 @@ return [
             'category' => 'vips-e-passes',
             'summary' => 'Entre na cidade mais rápido nos horários de pico.',
             'description' => 'Com o Passe Prioridade de Fila você ganha posição preferencial na fila de entrada do servidor durante 30 dias, ideal para quem joga nos horários mais disputados.',
-            'price_cents' => 1490,
+            'price_cents' => 1500,
             'benefits' => [
                 'Duração de 30 dias',
                 'Prioridade na fila de entrada',
@@ -260,8 +261,8 @@ return [
             'category' => 'carros-vip',
             'summary' => 'Cupê de luxo com interior artesanal e motor V12.',
             'description' => 'Elegância sem esforço. O Phantom S Coupé é o carro de quem chega aos eventos mais exclusivos da Tropical sem precisar dizer uma palavra.',
-            'price_cents' => 7490,
-            'compare_price_cents' => 8990,
+            'price_cents' => 7500,
+            'compare_price_cents' => 9000,
             'benefits' => [
                 'Veículo exclusivo na garagem pessoal',
                 'Interior personalizável',
@@ -279,7 +280,7 @@ return [
             'category' => 'carros-vip',
             'summary' => 'Muscle car clássico com alma das ruas da Tropical.',
             'description' => 'Ronco grave, tração traseira e estilo de outra época. O Raptor Street é uma homenagem aos muscle cars clássicos, pronto para as ruas e para os encontros de carros.',
-            'price_cents' => 5990,
+            'price_cents' => 6000,
             'badge' => 'Clássico',
             'benefits' => [
                 'Veículo exclusivo na garagem pessoal',
@@ -300,8 +301,8 @@ return [
             'category' => 'carros-importados',
             'summary' => 'Cupê europeu de motor dianteiro, equilíbrio entre luxo e esportividade.',
             'description' => 'Projetado para longas viagens em alta velocidade, o Kaiser GT Coupé traz acabamento refinado, câmbio de dupla embreagem e presença discreta para quem prefere sofisticação a exagero.',
-            'price_cents' => 6990,
-            'compare_price_cents' => 7990,
+            'price_cents' => 7000,
+            'compare_price_cents' => 8000,
             'benefits' => [
                 'Veículo exclusivo na garagem pessoal',
                 'Interior em couro personalizável',
@@ -319,7 +320,7 @@ return [
             'category' => 'carros-importados',
             'summary' => 'Esportivo oriental preparado para encontros e pistas de arrancada.',
             'description' => 'Leve, ágil e com motor turbo, o Ronin R34 Street é o queridinho dos encontros noturnos. Ideal para quem gosta de personalização e de deixar todo mundo para trás no sinal.',
-            'price_cents' => 5490,
+            'price_cents' => 5500,
             'badge' => 'Tuning',
             'benefits' => [
                 'Veículo exclusivo na garagem pessoal',
@@ -340,7 +341,7 @@ return [
             'category' => 'carros-brasileiros',
             'summary' => 'O clássico nacional que marcou gerações, restaurado com carinho.',
             'description' => 'Simples, confiável e cheio de personalidade. O Cometa 1.6 Clássico é perfeito para quem quer um carro com história, rodas de época e aquele ronco inconfundível.',
-            'price_cents' => 2990,
+            'price_cents' => 3000,
             'badge' => 'Clássico',
             'benefits' => [
                 'Veículo exclusivo na garagem pessoal',
@@ -359,7 +360,7 @@ return [
             'category' => 'carros-brasileiros',
             'summary' => 'Picape nacional robusta para trabalho pesado e trilhas.',
             'description' => 'Tração 4x4, caçamba ampla e suspensão reforçada. A Tupã Picape encara estradas de terra, carrega o que for preciso e ainda faz bonito na cidade.',
-            'price_cents' => 4490,
+            'price_cents' => 4500,
             'benefits' => [
                 'Veículo exclusivo na garagem pessoal',
                 'Tração 4x4',
@@ -379,7 +380,7 @@ return [
             'category' => 'carros-blindados',
             'summary' => 'Sedã executivo blindado com aparência discreta.',
             'description' => 'Por fora, um sedã executivo comum. Por dentro, blindagem reforçada e vidros resistentes. O Bastion é a escolha de quem prefere não chamar atenção.',
-            'price_cents' => 9990,
+            'price_cents' => 10000,
             'benefits' => [
                 'Blindagem reforçada',
                 'Visual discreto',
@@ -399,7 +400,7 @@ return [
             'category' => 'helicopteros',
             'summary' => 'Helicóptero leve para passeios panorâmicos pela cidade.',
             'description' => 'Ágil e econômico, o Kestrel Turismo é perfeito para conhecer a Tropical de cima, organizar passeios pela costa ou chegar rápido a qualquer ponto do mapa.',
-            'price_cents' => 14990,
+            'price_cents' => 15000,
             'benefits' => [
                 'Acesso ao heliponto público',
                 'Cabine para 2 passageiros',
@@ -419,7 +420,7 @@ return [
             'category' => 'mansoes-e-propriedades',
             'summary' => 'Cobertura com vista panorâmica para o mar e a cidade.',
             'description' => 'No alto de um dos edifícios mais cobiçados da orla, esta cobertura oferece vista para o pôr do sol da Tropical, acesso privativo e garagem no subsolo.',
-            'price_cents' => 17990,
+            'price_cents' => 18000,
             'badge' => 'Vista panorâmica',
             'benefits' => [
                 'Garagem para 3 veículos',
@@ -438,8 +439,8 @@ return [
             'category' => 'mansoes-e-propriedades',
             'summary' => 'Casa de tijolinhos em um dos bairros mais tradicionais.',
             'description' => 'Charmosa e bem localizada, a Casa Palmeiras é ideal para quem quer o primeiro endereço fixo na cidade, com garagem e armazenamento próprios.',
-            'price_cents' => 8990,
-            'compare_price_cents' => 10490,
+            'price_cents' => 9000,
+            'compare_price_cents' => 10500,
             'benefits' => [
                 'Garagem para 2 veículos',
                 'Armazenamento pessoal',
@@ -459,7 +460,7 @@ return [
             'category' => 'personalizacao',
             'summary' => 'Coleção de tatuagens com estética tropical e urbana.',
             'description' => 'Mais de 20 desenhos exclusivos inspirados na arte de rua do Eastside, para contar a história do seu personagem na pele.',
-            'price_cents' => 1990,
+            'price_cents' => 2000,
             'benefits' => [
                 'Mais de 20 tatuagens exclusivas',
                 'Aplicação no estúdio da cidade',
@@ -475,7 +476,7 @@ return [
             'category' => 'personalizacao',
             'summary' => 'Pinturas e luzes neon para destacar seu veículo à noite.',
             'description' => 'Cores metálicas, efeitos perolados e kits de luz neon para deixar qualquer veículo seu impossível de passar despercebido nas noites da Tropical.',
-            'price_cents' => 2490,
+            'price_cents' => 2500,
             'badge' => 'Novo',
             'benefits' => [
                 '12 pinturas exclusivas',
@@ -495,7 +496,7 @@ return [
             'category' => 'pacotes-de-beneficios',
             'summary' => 'Tudo para tirar o seu negócio do papel na cidade.',
             'description' => 'Para quem quer empreender no Roleplay: veículo utilitário, uniforme personalizado e vaga extra para o seu negócio crescer na Tropical.',
-            'price_cents' => 6990,
+            'price_cents' => 7000,
             'benefits' => [
                 'Veículo utilitário de carga',
                 'Uniformes personalizados',
@@ -514,7 +515,7 @@ return [
             'category' => 'pacotes-especiais',
             'summary' => 'Kit completo para fundar a sua organização na cidade.',
             'description' => 'Base personalizada, frota padronizada e uniformes exclusivos para a sua organização. Sujeito às regras do servidor e à aprovação da administração.',
-            'price_cents' => 29990,
+            'price_cents' => 30000,
             'badge' => 'Edição limitada',
             'benefits' => [
                 'Base personalizada',
@@ -534,8 +535,8 @@ return [
             'category' => 'pacotes-especiais',
             'summary' => 'Combo temático com carro clássico, casa e visual completo.',
             'description' => 'O clima da Tropical em um único pacote: o muscle car Raptor Street, a Casa Palmeiras e o Kit Streetwear Tropical.',
-            'price_cents' => 15990,
-            'compare_price_cents' => 19990,
+            'price_cents' => 16000,
+            'compare_price_cents' => 20000,
             'benefits' => [
                 'Raptor Street',
                 'Casa Palmeiras',

@@ -87,9 +87,9 @@ class DatabaseLayerTest extends TestCase
 
     public function test_alteracao_no_banco_aparece_na_loja(): void
     {
-        Product::where('slug', 'vortex-gt-r')->first()->update(['price_cents' => 12345, 'name' => 'Vortex GT-R Turbo']);
+        Product::where('slug', 'vortex-gt-r')->first()->update(['price_cents' => 12300, 'name' => 'Vortex GT-R Turbo']);
 
-        $this->get('/produtos/vortex-gt-r')->assertSee('Vortex GT-R Turbo')->assertSee('R$ 123,45');
+        $this->get('/produtos/vortex-gt-r')->assertSee('Vortex GT-R Turbo')->assertSee('123 TPP');
     }
 
     public function test_banner_do_banco_e_usado_na_home_e_tem_padrao(): void

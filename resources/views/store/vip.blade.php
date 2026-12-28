@@ -49,7 +49,7 @@
                     </header>
 
                     <div class="mt-6" aria-live="polite">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-ink-400">Preço demonstrativo</p>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-ink-400">Valor em Tropical Points</p>
                         <p class="mt-1 flex items-baseline gap-1">
                             <span class="text-4xl font-extrabold tracking-tight text-ink-950"
                                   data-monthly="{{ $plan->formattedPrice() }}"
@@ -60,7 +60,7 @@
                         </p>
                         @if ($discount > 0)
                             <p class="mt-1 text-xs font-medium text-palm-600" data-quarterly-only hidden>
-                                Equivale a {{ \App\Support\Money::brl(intdiv($plan->quarterlyPriceCents($discount), 3)) }} por mês
+                                Equivale a {{ \App\Support\Points::format($plan->quarterlyMonthlyCents($discount)) }} por mês
                             </p>
                         @endif
                     </div>
@@ -73,7 +73,7 @@
 
                     <div class="mt-8">
                         <x-ui.button href="#comparativo" :variant="$plan->recommended ? 'primary' : 'secondary'" icon-end="arrow-right" block>Comparar benefícios</x-ui.button>
-                        <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-500"><x-icon name="info" class="size-3.5" /> Indisponível na versão demonstrativa</p>
+                        <p class="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-500"><x-icon name="info" class="size-3.5" /> Fale com a equipe no Discord para ativar</p>
                     </div>
                 </article>
             @endforeach
@@ -117,7 +117,7 @@
                             </tr>
                         @endforeach
                         <tr>
-                            <th scope="row" class="px-6 py-4 font-semibold text-ink-900">Preço demonstrativo</th>
+                            <th scope="row" class="px-6 py-4 font-semibold text-ink-900">Valor (TPP)</th>
                             @foreach ($plans as $plan)
                                 <td @class(['px-6 py-4 text-center', 'bg-ocean-50/60' => $plan->recommended])>
                                     <span class="text-base font-extrabold text-ink-950"

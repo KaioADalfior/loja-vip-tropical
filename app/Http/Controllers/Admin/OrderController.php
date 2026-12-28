@@ -76,7 +76,7 @@ class OrderController extends Controller
         return back()->with('success', "Pedido {$order->code} cancelado.");
     }
 
-    /** Devolve o valor de um pedido pago com créditos ao saldo do jogador (somente Dono). */
+    /** Devolve os Tropical Points de um pedido pago ao saldo do jogador (somente Dono). */
     public function refund(Request $request, Order $order, AuditLogger $audit, Wallet $wallet, OrderNotifier $notifier): RedirectResponse
     {
         Gate::authorize('manage-settings');
@@ -90,7 +90,7 @@ class OrderController extends Controller
             }
 
             $fresh->forceFill(['status' => Order::STATUS_REFUNDED, 'canceled_at' => now()])->save();
-            // Pedido de R$ 0,00 (cupom de 100%): não há créditos a devolver.
+            // Pedido de 0 TPP (cupom de 100%): não há pontos a devolver.
             if ($fresh->total_cents > 0) {
                 $wallet->credit($fresh->customer, $fresh->total_cents, WalletTransaction::REFUND, "Estorno do pedido {$fresh->code}", order: $fresh, admin: $admin);
             }
@@ -99,14 +99,14 @@ class OrderController extends Controller
         });
 
         if (! $refunded) {
-            return back()->with('error', 'Somente pedidos pagos com créditos podem ser estornados.');
+            return back()->with('error', 'Somente pedidos pagos com Tropical Points podem ser estornados.');
         }
 
         $order->refresh();
-        $notifier->notify($order, DiscordWebhook::CANCELED, $admin ? "{$admin->name} (estorno em créditos)" : 'Painel (estorno em créditos)');
-        $audit->record('order.refunded', "Pedido {$order->code} estornado em créditos", $order, ['pedido' => $order->code, 'valor' => $order->formattedTotal()]);
+        $notifier->notify($order, DiscordWebhook::CANCELED, $admin ? "{$admin->name} (estorno em TPP)" : 'Painel (estorno em TPP)');
+        $audit->record('order.refunded', "Pedido {$order->code} estornado em TPP", $order, ['pedido' => $order->code, 'valor' => $order->formattedTotal()]);
 
-        return back()->with('success', "Pedido {$order->code} estornado: {$order->formattedTotal()} voltaram para os créditos do jogador.");
+        return back()->with('success', "Pedido {$order->code} estornado: {$order->formattedTotal()} voltaram para a conta do jogador.");
     }
 
     /** Reenvia um aviso ao Discord (ex.: o webhook estava errado ou o Discord estava fora do ar). */

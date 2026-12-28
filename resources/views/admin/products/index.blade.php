@@ -74,7 +74,7 @@
                                 </div>
                             </td>
                             <td>{{ $product->category->fullName() }}</td>
-                            <td class="num admin-money">{{ \App\Support\Money::brl($product->price_cents) }}</td>
+                            <td class="num admin-money">{{ \App\Support\Points::format($product->price_cents) }}</td>
                             <td class="num admin-muted">{{ number_format((int) $product->views_30d, 0, ',', '.') }}</td>
                             <td>
                                 <span @class(['admin-badge', 'is-on' => $product->is_active])>{{ $product->is_active ? 'Ativo' : 'Inativo' }}</span>

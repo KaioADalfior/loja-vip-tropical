@@ -17,7 +17,7 @@
                         <input type="text" id="code" name="code" value="{{ old('code', $coupon->code) }}" required minlength="3" maxlength="30"
                                autocomplete="off" spellcheck="false" class="admin-input-code" aria-describedby="code-hint">
                     </x-admin.field>
-                    <x-admin.field name="percent" label="Desconto (%)" required hint="De 1% a 100%. 100% deixa o pedido de graça.">
+                    <x-admin.field name="percent" label="Desconto (%)" required hint="De 1% a 100%, arredondado para baixo em TPP inteiros. 100% deixa o pedido de graça.">
                         <input type="number" id="percent" name="percent" value="{{ old('percent', $coupon->percent) }}" required min="1" max="100" step="1" aria-describedby="percent-hint">
                     </x-admin.field>
                 </div>
@@ -36,8 +36,8 @@
                     <x-admin.field name="max_uses_per_customer" label="Usos por jogador" hint="1 = cada jogador usa uma vez.">
                         <input type="number" id="max_uses_per_customer" name="max_uses_per_customer" value="{{ old('max_uses_per_customer', $coupon->max_uses_per_customer) }}" min="1" max="1000" placeholder="Sem limite" aria-describedby="max_uses_per_customer-hint">
                     </x-admin.field>
-                    <x-admin.field name="min_order_cents" for="min_order" label="Compra mínima (R$)" hint="Valor do carrinho antes do desconto.">
-                        <input type="text" id="min_order" name="min_order" value="{{ old('min_order', $coupon->min_order_cents ? \App\Support\Money::toInput($coupon->min_order_cents) : '') }}" inputmode="decimal" maxlength="12" placeholder="Ex.: 50,00" aria-describedby="min_order_cents-hint">
+                    <x-admin.field name="min_order_cents" for="min_order" label="Compra mínima (TPP)" hint="Valor do carrinho antes do desconto.">
+                        <input type="text" id="min_order" name="min_order" value="{{ old('min_order', $coupon->min_order_cents ? \App\Support\Points::toInput($coupon->min_order_cents) : '') }}" inputmode="numeric" maxlength="9" placeholder="Ex.: 50" aria-describedby="min_order_cents-hint">
                     </x-admin.field>
                 </div>
             </section>

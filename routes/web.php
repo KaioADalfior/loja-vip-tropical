@@ -37,7 +37,11 @@ Route::get('/entrar', [DiscordLoginController::class, 'redirect'])->middleware('
 Route::get('/entrar/discord/retorno', [DiscordLoginController::class, 'callback'])->middleware('throttle:20,1')->name('auth.discord.callback');
 Route::post('/sair', [DiscordLoginController::class, 'logout'])->name('auth.logout');
 
-// Volta da InfinitePay depois de pagar uma recarga (endereço assinado; confere o pagamento na API).
+// Endereço antigo da página de recarga (agora "Doar").
+Route::permanentRedirect('/creditos', '/doar');
+
+// Volta da InfinitePay depois de pagar uma doação (endereço assinado; confere o pagamento na API).
+// Os endereços /creditos/recarga/... continuam iguais: links de pagamento já criados seguem funcionando.
 Route::get('/creditos/recarga/{code}/retorno/{token}', [TopupController::class, 'paymentReturn'])
     ->where(['code' => 'REC-[A-Z0-9]{6}', 'token' => '[a-f0-9]{40}'])->middleware('throttle:30,1')->name('topups.return');
 
@@ -45,8 +49,8 @@ Route::middleware(['auth:customer', 'customer.active'])->group(function () {
     Route::get('/minha-conta', [AccountController::class, 'show'])->name('account.show');
     Route::put('/minha-conta/dados', [AccountController::class, 'updateProfile'])->middleware('throttle:10,1')->name('account.profile');
 
-    // Créditos: recarga pela InfinitePay (Pix ou cartão). A recarga é criada pelo componente Livewire.
-    Route::get('/creditos', [TopupController::class, 'index'])->name('topups.index');
+    // Doações pela InfinitePay (Pix ou cartão) que viram Tropical Points. A doação é criada pelo componente Livewire.
+    Route::get('/doar', [TopupController::class, 'index'])->name('topups.index');
     Route::get('/creditos/recarga/{code}', [TopupController::class, 'show'])->where('code', 'REC-[A-Z0-9]{6}')->name('topups.show');
     Route::post('/creditos/recarga/{code}/pagamento', [TopupController::class, 'regenerateLink'])
         ->where('code', 'REC-[A-Z0-9]{6}')->middleware('throttle:5,10')->name('topups.payment-link');

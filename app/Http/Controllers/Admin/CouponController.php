@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
-/** Cupons de desconto em porcentagem para as compras com créditos (somente Dono). */
+/** Cupons de desconto em porcentagem para os pedidos pagos com Tropical Points (somente Dono). */
 class CouponController extends Controller
 {
     public function index(): View

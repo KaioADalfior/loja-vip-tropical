@@ -130,7 +130,7 @@ class TropicalRebrandTest extends TestCase
     public function test_card_e_pagina_do_produto_no_novo_layout(): void
     {
         $this->get('/produtos')->assertOk()
-            ->assertSee('À vista no Pix')
+            ->assertSee('Tropical Points')
             ->assertSee('Comprar agora')
             ->assertSee('pcard__pix', false);
 

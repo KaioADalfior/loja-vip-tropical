@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 use InvalidArgumentException;
 
 /**
- * Recargas de créditos pela InfinitePay: criar a recarga com o link de pagamento e, quando o
+ * Doações pela InfinitePay (viram Tropical Points): criar a doação com o link de pagamento e, quando o
  * pagamento chega, conferir na API e creditar o saldo (valor + bônus) UMA única vez.
  *
  * O retorno do jogador e o aviso (webhook) da InfinitePay só trazem os identificadores da
@@ -44,8 +44,9 @@ class OnlinePayments
      */
     public function createTopup(Customer $customer, int $cents, ?string $ip): Topup
     {
-        if ($cents < $this->credits->min() || $cents > $this->credits->max()) {
-            throw new InvalidArgumentException('Valor de recarga fora do permitido.');
+        // Doações só em reais inteiros (1 R$ = 1 Tropical Point).
+        if ($cents < $this->credits->min() || $cents > $this->credits->max() || ! \App\Support\Points::isWhole($cents)) {
+            throw new InvalidArgumentException('Valor de doação fora do permitido.');
         }
 
         $topup = Topup::create([
@@ -111,15 +112,15 @@ class OnlinePayments
         $check = $this->gateway->check($topup, $transactionNsu, $slug);
 
         if (! $check->paid) {
-            Log::info('InfinitePay: transação informada não confere com a recarga.', ['recarga' => $topup->code]);
+            Log::info('InfinitePay: transação informada não confere com a doação.', ['doacao' => $topup->code]);
 
             return false;
         }
 
         // "amount" é o valor cobrado; o pago pode ser maior (juros do cartão pagos pelo comprador).
         if ($check->amountCents < $topup->amount_cents) {
-            $this->audit->record('topup.payment_mismatch', "Recarga {$topup->code} paga com valor menor que o esperado", $topup, [
-                'recarga' => $topup->code, 'pago' => $check->amountCents / 100, 'esperado' => $topup->amount_cents / 100,
+            $this->audit->record('topup.payment_mismatch', "Doação {$topup->code} paga com valor menor que o esperado", $topup, [
+                'doação' => $topup->code, 'pago' => $check->amountCents / 100, 'esperado' => $topup->amount_cents / 100,
             ]);
 
             return false;
@@ -130,8 +131,8 @@ class OnlinePayments
         if ($topup->status === Topup::STATUS_CANCELED) {
             // O link continuou válido depois do prazo: a equipe decide se credita ou estorna.
             $topup->forceFill(['payment_nsu' => $transactionNsu, 'payment_method' => $check->method, 'payment_receipt_url' => $receipt ?? $topup->payment_receipt_url])->save();
-            $this->audit->record('topup.paid_after_cancel', "Pagamento recebido para a recarga cancelada {$topup->code}: verifique e credite ou estorne", $topup, [
-                'recarga' => $topup->code, 'valor' => $topup->formattedAmount(),
+            $this->audit->record('topup.paid_after_cancel', "Pagamento recebido para a doação cancelada {$topup->code}: verifique e credite ou estorne", $topup, [
+                'doação' => $topup->code, 'valor' => $topup->formattedAmount(),
             ]);
 
             return false;
@@ -155,10 +156,10 @@ class OnlinePayments
             ])->save();
 
             $customer = $fresh->customer;
-            $this->wallet->credit($customer, $fresh->amount_cents, WalletTransaction::TOPUP, "Recarga {$fresh->code}", topup: $fresh);
+            $this->wallet->credit($customer, $fresh->amount_cents, WalletTransaction::TOPUP, "Doação {$fresh->code}", topup: $fresh);
 
             if ($fresh->bonus_cents > 0) {
-                $this->wallet->credit($customer, $fresh->bonus_cents, WalletTransaction::BONUS, "Bônus da recarga {$fresh->code}", topup: $fresh);
+                $this->wallet->credit($customer, $fresh->bonus_cents, WalletTransaction::BONUS, "Bônus da doação {$fresh->code}", topup: $fresh);
             }
 
             return true;

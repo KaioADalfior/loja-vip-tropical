@@ -11,7 +11,7 @@
     <div class="admin-form admin-form--split">
         <div class="admin-form__main">
             <section class="admin-card">
-                <h2 class="admin-card__title"><x-icon name="wallet" /> Extrato de créditos</h2>
+                <h2 class="admin-card__title"><x-icon name="coins" /> Extrato de Tropical Points</h2>
                 @if ($transactions->isEmpty())
                     <p class="admin-card__text">Nenhuma movimentação.</p>
                 @else
@@ -42,7 +42,7 @@
                                             @if ($entry->admin)<small class="admin-muted admin-block">por {{ $entry->admin->name }}</small>@endif
                                         </td>
                                         <td @class(['num', 'admin-money' => $entry->amount_cents > 0])>{{ $entry->formattedAmount() }}</td>
-                                        <td class="num">{{ \App\Support\Money::brl($entry->balance_after_cents) }}</td>
+                                        <td class="num">{{ \App\Support\Points::format($entry->balance_after_cents) }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -67,7 +67,7 @@
             </section>
 
             <section class="admin-card">
-                <h2 class="admin-card__title"><x-icon name="credit-card" /> Recargas</h2>
+                <h2 class="admin-card__title"><x-icon name="heart" /> Doações</h2>
                 @forelse ($topups as $topup)
                     <p class="admin-row-line">
                         <a href="{{ route('admin.topups.show', $topup) }}" class="admin-link"><strong>{{ $topup->code }}</strong></a>
@@ -76,7 +76,7 @@
                         <span class="admin-badge topup-{{ $topup->status }}">{{ $topup->statusLabel() }}</span>
                     </p>
                 @empty
-                    <p class="admin-card__text">Nenhuma recarga.</p>
+                    <p class="admin-card__text">Nenhuma doação.</p>
                 @endforelse
             </section>
         </div>
@@ -103,20 +103,20 @@
             @can('manage-settings')
                 <section class="admin-card">
                     <h2 class="admin-card__title"><x-icon name="sliders-horizontal" /> Ajustar saldo</h2>
-                    <p class="admin-card__text">Use para créditos de evento, correções ou devoluções. Fica no extrato do jogador e nos Logs.</p>
+                    <p class="admin-card__text">Use para TPP de evento, correções ou devoluções. Fica no extrato do jogador e nos Logs.</p>
                     <form method="POST" action="{{ route('admin.customers.adjust', $customer) }}" class="admin-stack" data-confirm="Confirmar o ajuste de saldo de {{ $customer->displayName() }}?">
                         @csrf
                         <x-admin.field name="direction" label="Tipo" required>
                             <div class="field field--select">
                                 <x-icon name="arrow-down-up" class="field__icon" />
                                 <select id="direction" name="direction">
-                                    <option value="credit" @selected(old('direction') !== 'debit')>Adicionar créditos</option>
-                                    <option value="debit" @selected(old('direction') === 'debit')>Remover créditos</option>
+                                    <option value="credit" @selected(old('direction') !== 'debit')>Adicionar TPP</option>
+                                    <option value="debit" @selected(old('direction') === 'debit')>Remover TPP</option>
                                 </select>
                             </div>
                         </x-admin.field>
-                        <x-admin.field name="amount" label="Valor (R$)" required>
-                            <input type="text" id="amount" name="amount" value="{{ old('amount') }}" inputmode="decimal" maxlength="12" placeholder="10,00" required>
+                        <x-admin.field name="amount" label="Valor (TPP)" required>
+                            <input type="text" id="amount" name="amount" value="{{ old('amount') }}" inputmode="numeric" maxlength="8" placeholder="10" required>
                         </x-admin.field>
                         <x-admin.field name="reason" label="Motivo" required hint="Ex.: prêmio do evento de sábado.">
                             <input type="text" id="reason" name="reason" value="{{ old('reason') }}" maxlength="200" required>

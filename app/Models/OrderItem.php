@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -34,11 +34,11 @@ class OrderItem extends Model
 
     public function formattedUnitPrice(): string
     {
-        return Money::brl($this->unit_price_cents);
+        return Points::format($this->unit_price_cents);
     }
 
     public function formattedTotal(): string
     {
-        return Money::brl($this->total_cents);
+        return Points::format($this->total_cents);
     }
 }

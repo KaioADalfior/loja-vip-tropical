@@ -3,7 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Http\Requests\Admin\Concerns\NormalizesAdminInput;
-use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -22,7 +22,7 @@ class ProductRequest extends FormRequest
     {
         $this->normalizeSlug();
         $this->normalizePrice();
-        $this->merge(['compare_price_cents' => filled($this->input('compare_price')) ? Money::parseBrl($this->input('compare_price')) : null]);
+        $this->merge(['compare_price_cents' => filled($this->input('compare_price')) ? Points::parse($this->input('compare_price')) : null]);
         $this->normalizeLines('benefits');
         $this->normalizeKeyValueLines('details');
         $this->normalizeBooleans(['is_featured', 'is_active', 'remove_image']);
@@ -57,13 +57,13 @@ class ProductRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'price_cents.required' => 'Informe um preço válido (ex.: 89,90).',
-            'price_cents.integer' => 'Informe um preço válido (ex.: 89,90).',
-            'price_cents.max' => 'O preço máximo é R$ 100.000,00.',
-            'compare_price_cents.required' => 'Informe um preço original válido (ex.: 149,90) ou deixe em branco.',
-            'compare_price_cents.integer' => 'Informe um preço original válido (ex.: 149,90) ou deixe em branco.',
+            'price_cents.required' => 'Informe o preço em Tropical Points inteiros (ex.: 90).',
+            'price_cents.integer' => 'Informe o preço em Tropical Points inteiros (ex.: 90).',
+            'price_cents.max' => 'O preço máximo é 100.000 TPP.',
+            'compare_price_cents.required' => 'Informe o preço original em TPP inteiros (ex.: 150) ou deixe em branco.',
+            'compare_price_cents.integer' => 'Informe o preço original em TPP inteiros (ex.: 150) ou deixe em branco.',
             'compare_price_cents.gt' => 'O preço original deve ser maior que o preço atual (ou fique em branco).',
-            'compare_price_cents.max' => 'O preço máximo é R$ 100.000,00.',
+            'compare_price_cents.max' => 'O preço máximo é 100.000 TPP.',
             'slug.regex' => 'O identificador deve conter apenas letras minúsculas, números e hífens.',
             'image.max' => 'A imagem deve ter no máximo 4 MB.',
         ];

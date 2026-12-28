@@ -125,33 +125,33 @@
 
                 <dl class="mt-4 space-y-1.5 text-sm">
                     @if ($discount > 0)
-                        <div class="flex justify-between"><dt class="text-ink-600">Subtotal</dt><dd class="font-semibold text-ink-900">{{ \App\Support\Money::brl($subtotal) }}</dd></div>
-                        <div class="flex justify-between"><dt class="text-palm-700">Desconto ({{ $coupon->percent }}%)</dt><dd class="font-semibold text-palm-700" data-discount>− {{ \App\Support\Money::brl($discount) }}</dd></div>
+                        <div class="flex justify-between"><dt class="text-ink-600">Subtotal</dt><dd class="font-semibold text-ink-900">{{ \App\Support\Points::format($subtotal) }}</dd></div>
+                        <div class="flex justify-between"><dt class="text-palm-700">Desconto ({{ $coupon->percent }}%)</dt><dd class="font-semibold text-palm-700" data-discount>− {{ \App\Support\Points::format($discount) }}</dd></div>
                     @endif
                     <div @class(['flex items-baseline justify-between', 'border-t border-sand-200 pt-3' => $discount > 0])>
-                        <dt class="font-semibold text-ink-900">Total</dt><dd class="text-2xl font-extrabold tracking-tight text-ink-950" data-total>{{ \App\Support\Money::brl($total) }}</dd>
+                        <dt class="font-semibold text-ink-900">Total</dt><dd class="text-2xl font-extrabold tracking-tight text-ink-950" data-total>{{ \App\Support\Points::format($total) }}</dd>
                     </div>
                 </dl>
 
                 <dl class="mt-4 space-y-2 rounded-2xl bg-sand-100 p-4 text-sm">
-                    <div class="flex justify-between"><dt class="text-ink-600">Seus créditos</dt><dd class="font-semibold text-ink-900" data-balance>{{ $customer->formattedBalance() }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-ink-600">Seus Tropical Points</dt><dd class="font-semibold text-ink-900" data-balance>{{ $customer->formattedBalance() }}</dd></div>
                     @if ($missing === 0)
-                        <div class="flex justify-between"><dt class="text-ink-600">Saldo depois da compra</dt><dd class="font-semibold text-palm-700">{{ \App\Support\Money::brl($customer->balance_cents - $total) }}</dd></div>
+                        <div class="flex justify-between"><dt class="text-ink-600">Saldo depois do pedido</dt><dd class="font-semibold text-palm-700">{{ \App\Support\Points::format($customer->balance_cents - $total) }}</dd></div>
                     @else
-                        <div class="flex justify-between"><dt class="font-semibold text-red-700">Faltam</dt><dd class="font-bold text-red-700" data-missing>{{ \App\Support\Money::brl($missing) }}</dd></div>
+                        <div class="flex justify-between"><dt class="font-semibold text-red-700">Faltam</dt><dd class="font-bold text-red-700" data-missing>{{ \App\Support\Points::format($missing) }}</dd></div>
                     @endif
                 </dl>
 
                 @if ($missing > 0)
                     <p class="mt-4 flex gap-3 rounded-2xl bg-ocean-50 p-4 text-sm leading-6 text-ocean-800">
-                        <x-icon name="wallet" class="mt-0.5 size-[18px]" />
-                        <span><strong>Créditos insuficientes.</strong> Carregue pelo menos {{ \App\Support\Money::brl($missing) }} para concluir. Seu carrinho fica guardado.</span>
+                        <x-icon name="coins" class="mt-0.5 size-[18px]" />
+                        <span><strong>Tropical Points insuficientes.</strong> Faltam {{ \App\Support\Points::format($missing) }}. Faça uma doação para ganhar mais (R$ 1 = 1 TPP). Seu carrinho fica guardado.</span>
                     </p>
-                    <x-ui.button :href="route('topups.index')" size="lg" block icon="plus" class="mt-4">Carregar créditos</x-ui.button>
+                    <x-ui.button :href="route('topups.index')" size="lg" block icon="heart" class="mt-4">Doar e ganhar TPP</x-ui.button>
                 @else
                     <p class="mt-4 flex gap-3 rounded-2xl bg-palm-50 p-4 text-sm leading-6 text-palm-700">
-                        <x-icon name="wallet" class="mt-0.5 size-[18px]" />
-                        <span><strong>Pago com seus créditos.</strong> O valor sai do saldo na hora e o pedido já fica como <strong>Pago</strong>.</span>
+                        <x-icon name="coins" class="mt-0.5 size-[18px]" />
+                        <span><strong>Pago com Tropical Points.</strong> Os TPP saem da sua conta na hora e o pedido já fica como <strong>Pago</strong>.</span>
                     </p>
                 @endif
 
@@ -167,7 +167,7 @@
                 </div>
 
                 @if ($missing === 0)
-                    <x-ui.button type="submit" size="lg" block icon="check" class="mt-6">{{ $total > 0 ? 'Pagar '.\App\Support\Money::brl($total).' com créditos' : 'Confirmar pedido' }}</x-ui.button>
+                    <x-ui.button type="submit" size="lg" block icon="check" class="mt-6">{{ $total > 0 ? 'Pagar '.\App\Support\Points::format($total) : 'Confirmar pedido' }}</x-ui.button>
                 @endif
                 <x-ui.button :href="route('cart.show')" variant="secondary" block icon="arrow-left" class="mt-3">Voltar ao carrinho</x-ui.button>
                 <p class="mt-4 text-center text-xs text-ink-500">Ao continuar, você concorda com os <a href="{{ route('info') }}#termos" class="font-semibold text-ocean-700 underline underline-offset-2">Termos de Compra</a>.</p>

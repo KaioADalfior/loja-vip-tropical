@@ -92,9 +92,9 @@ class OrderWebhooksTest extends TestCase
         $this->assertSame('`4521`', $fields['ID do personagem']);
         $this->assertSame('`gu***@exemplo.com`', $fields['E-mail']);
         $this->assertSame('`(11) *****-4321`', $fields['Telefone']);
-        $this->assertStringContainsString('**2×** Vortex GT-R — R$ 179,80 · Carros › Carros VIP', $fields['Itens']);
-        $this->assertStringContainsString('**1×** Falcon Executivo — R$ 199,90 · Helicópteros', $fields['Itens']);
-        $this->assertSame('R$ 379,70', $fields['Total']);
+        $this->assertStringContainsString('**2×** Vortex GT-R — 180 TPP · Carros › Carros VIP', $fields['Itens']);
+        $this->assertStringContainsString('**1×** Falcon Executivo — 200 TPP · Helicópteros', $fields['Itens']);
+        $this->assertSame('380 TPP', $fields['Total']);
         $this->assertArrayNotHasKey('Pagamento', $fields->all());
         $this->assertSame(['parse' => []], $sent[0]['allowed_mentions']);
 
@@ -142,7 +142,7 @@ class OrderWebhooksTest extends TestCase
         $paid = $this->sentTo(self::PAID);
         $this->assertCount(1, $paid);
         $this->assertSame("Pedido pago · {$order->code}", $paid[0]['embeds'][0]['title']);
-        $this->assertSame('Créditos da loja · '.$order->payment_ref, $this->fields($paid[0])['Pagamento']);
+        $this->assertSame('Tropical Points · '.$order->payment_ref, $this->fields($paid[0])['Pagamento']);
     }
 
     public function test_pagamento_confirmado_duas_vezes_avisa_uma_vez(): void
@@ -305,7 +305,7 @@ class OrderWebhooksTest extends TestCase
         $product = Product::where('slug', 'vortex-gt-r')->first();
         $this->put("/painel/produtos/{$product->id}", [
             'category_id' => $product->category_id, 'name' => 'Vortex GT-R', 'slug' => 'vortex-gt-r',
-            'summary' => 'x', 'description' => 'y', 'price' => '99,90', 'is_active' => '1',
+            'summary' => 'x', 'description' => 'y', 'price' => '100', 'is_active' => '1',
         ]);
 
         Http::assertNothingSent();

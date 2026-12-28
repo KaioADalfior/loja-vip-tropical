@@ -1,17 +1,32 @@
-# Contas, créditos e recargas — TROPICAL ROLEPLAY Loja VIP
+# Contas, doações e Tropical Points — TROPICAL ROLEPLAY Loja VIP
 
-Os jogadores **entram com o Discord**, **carregam créditos** (Pix ou cartão, pela InfinitePay) e usam o saldo
-para comprar. Todo produto é pago com créditos: o pedido já nasce **Pago** e a equipe é avisada no Discord.
+Os jogadores **entram com o Discord**, **fazem uma doação** (Pix ou cartão, pela InfinitePay) e recebem
+**Tropical Points (TPP)**: **R$ 1 doado = 1 TPP**. Todo item da loja tem o preço em TPP: o pedido já nasce
+**Pago** e a equipe é avisada no Discord.
+
+## Tropical Points (TPP)
+
+- **Sempre inteiros.** Preços, saldo, bônus e descontos são pontos inteiros (ex.: 90 TPP). Doações são em
+  reais inteiros (ex.: R$ 25 → 25 TPP). Bônus e descontos são arredondados **para baixo**.
+- **Por dentro, nada mudou:** os valores continuam guardados em centavos (1 TPP = 100), igual ao real. Saldos,
+  extratos e pedidos antigos continuam certos. A migration `convert_to_tropical_points` arredondou o que tinha
+  fração (preços para o ponto mais próximo; saldos com fração foram completados até o próximo ponto, com
+  lançamento "Conversão para Tropical Points" no extrato).
+- **Onde aparece R$:** só no valor doado (página Doar, pagamento na InfinitePay, Painel → Doações e o aviso de
+  doação no Discord). Todo o resto (loja, carrinho, pedidos, saldo, cupons, preços no painel) é em TPP.
+- **No painel**, os campos de preço, compra mínima de cupom e ajuste de saldo aceitam só números inteiros.
+  Valores com centavos (ex.: 89,90) são recusados com aviso.
 
 ## Fluxo do jogador
 
 1. **Entrar com Discord** (botão no topo ou ao finalizar a compra). A loja não pede nem guarda senha.
-2. **Carregar créditos** (`/creditos`): pacotes prontos ou valor livre. O bônus da faixa aparece na hora.
-3. **Pagar** na página da InfinitePay (Pix ou cartão em até 12x). Os créditos caem quando o pagamento é
+2. **Doar** (`/doar`, também no menu): valores prontos ou valor livre em reais inteiros. Os TPP e o bônus
+   aparecem na hora. O endereço antigo `/creditos` leva para `/doar`.
+3. **Pagar** na página da InfinitePay (Pix ou cartão em até 12x). Os TPP caem quando o pagamento é
    conferido na API da InfinitePay.
-4. **Comprar** (`/finalizar`): o valor sai do saldo na hora. Sem saldo suficiente, a loja mostra quanto falta
-   e leva para a recarga (o carrinho fica guardado).
-5. **Minha conta** (`/minha-conta`): saldo, extrato, pedidos, recargas e dados para as compras.
+4. **Finalizar o pedido** (`/finalizar`): os TPP saem do saldo na hora. Sem saldo suficiente, a loja mostra quantos
+   TPP faltam e leva para a página Doar (o carrinho fica guardado).
+5. **Minha conta** (`/minha-conta`): Tropical Points, extrato, pedidos, doações e dados para as compras.
 
 ## Configurar o login com Discord
 
@@ -32,19 +47,19 @@ para comprar. Todo produto é pago com créditos: o pedido já nasce **Pago** e 
 O endereço precisa ser **idêntico** ao `APP_URL` + `/entrar/discord/retorno`. Do Discord, a loja recebe apenas
 ID, nome de usuário, nome de exibição, avatar e e-mail verificado (escopos `identify` e `email`).
 
-## Regras de recarga (Painel → Créditos e bônus)
+## Regras de doação (Painel → Doações e bônus)
 
-- **Pacotes:** até 6 botões prontos (padrão: R$ 10, 25, 50 e 100).
-- **Valor mínimo e máximo** por recarga (padrão: R$ 5,00 a R$ 500,00; o mínimo da InfinitePay é R$ 1,00).
-- **Bônus por faixa:** ex.: a partir de R$ 50,00, +10%. Vale a maior faixa alcançada. Sem faixas, sem bônus.
-  O bônus fica gravado na recarga no momento em que ela é criada.
-- Uma recarga não paga em `INFINITEPAY_EXPIRATION_HOURS` (padrão 24 h) é cancelada automaticamente.
+- **Valores prontos:** até 6 botões (padrão: R$ 10, 25, 50 e 100), sempre em reais inteiros.
+- **Valor mínimo e máximo** por doação (padrão: R$ 5 a R$ 500; o mínimo da InfinitePay é R$ 1).
+- **Bônus por faixa:** ex.: a partir de R$ 50, +10% → doou R$ 50, recebe 55 TPP. Vale a maior faixa alcançada,
+  arredondado para baixo em pontos inteiros. Sem faixas, sem bônus. O bônus fica gravado na doação quando ela é criada.
+- Uma doação não paga em `INFINITEPAY_EXPIRATION_HOURS` (padrão 24 h) é cancelada automaticamente.
 
 ## Cupons de desconto (Painel → Cupons)
 
 Somente o Dono cadastra. O jogador digita o código na **finalização do pedido** (campo "Cupom de desconto")
 e vê o subtotal, o desconto e o novo total antes de pagar. Vale um cupom por pedido, só nas compras com
-créditos (não nas recargas).
+Tropical Points (não nas doações).
 
 | Campo | Para que serve |
 |---|---|
@@ -67,35 +82,35 @@ créditos (não nas recargas).
 
 | Tela | O que faz |
 |---|---|
-| **Jogadores** | Lista, busca, saldo, extrato, pedidos e recargas de cada jogador |
-| **Jogadores → Ajustar saldo** | Somente Dono. Adicionar ou remover créditos com motivo (eventos, correções). Fica no extrato e em Logs |
+| **Jogadores** | Lista, busca, TPP, extrato, pedidos e doações de cada jogador |
+| **Jogadores → Ajustar saldo** | Somente Dono. Adicionar ou remover TPP (inteiros) com motivo (eventos, correções). Fica no extrato e em Logs |
 | **Jogadores → Bloquear** | Somente Dono. O jogador não entra nem compra; o saldo fica guardado |
-| **Recargas** | Todas as recargas, valor recebido, situação e o botão **Conferir na InfinitePay** quando o aviso chegou mas a API não respondeu |
-| **Pedidos → Estornar em créditos** | Somente Dono. Devolve o valor de um pedido pago ao saldo do jogador (ex.: item não pôde ser entregue) |
+| **Doações** | Todas as doações, valor recebido em R$, situação e o botão **Conferir na InfinitePay** quando o aviso chegou mas a API não respondeu |
+| **Pedidos → Estornar em TPP** | Somente Dono. Devolve o valor de um pedido pago ao saldo do jogador (ex.: item não pôde ser entregue) |
 | **Cupons** | Somente Dono. Cadastro, situação (ativo, agendado, expirado, esgotado), usos e últimos pedidos de cada cupom |
-| **Créditos e bônus** | Somente Dono. Pacotes, mínimo, máximo e faixas de bônus |
-| **Webhooks → Recarga de créditos** | Aviso no Discord a cada recarga confirmada |
+| **Doações e bônus** | Somente Dono. Valores prontos, mínimo, máximo e faixas de bônus |
+| **Webhooks → Doações** | Aviso no Discord a cada doação confirmada (valor em R$ e TPP recebidos) |
 
-O painel **não** credita recargas manualmente: créditos de recarga só entram depois da confirmação na API
-da InfinitePay. Para dar créditos (evento, cortesia), use **Ajustar saldo**, que fica registrado.
+O painel **não** credita doações manualmente: os TPP de uma doação só entram depois da confirmação na API
+da InfinitePay. Para dar TPP (evento, cortesia), use **Ajustar saldo**, que fica registrado.
 
 ## Segurança
 
 - **Login:** OAuth2 com `state` de uso único (proteção contra login forjado); sessão renovada ao entrar;
   o Client Secret fica só no servidor; voltar após o login só para páginas desta loja.
 - **Saldo:** muda somente pela carteira (`App\Services\Wallet\Wallet`), que trava a linha do jogador, grava o
-  lançamento e atualiza o saldo na mesma transação. Duas compras ao mesmo tempo não gastam o mesmo crédito,
+  lançamento e atualiza o saldo na mesma transação. Dois pedidos ao mesmo tempo não gastam os mesmos pontos,
   o saldo nunca fica negativo e o extrato não pode ser editado nem apagado (correções viram novo lançamento).
 - **Compra:** preços sempre do banco; pedido, débito e "Pago" acontecem juntos ou nada acontece.
-- **Recarga:** crédito uma única vez por recarga (mesmo com avisos repetidos); valor pago menor que o da
-  recarga não credita e fica nos Logs.
-- **Cartão:** a InfinitePay não permite desligar o cartão. Um cartão clonado pode recarregar, gastar e depois
+- **Doação:** os TPP entram uma única vez por doação (mesmo com avisos repetidos); valor pago menor que o da
+  doação não credita e fica nos Logs.
+- **Cartão:** a InfinitePay não permite desligar o cartão. Um cartão clonado pode doar, gastar os TPP e depois
   ter o pagamento devolvido pelo banco ao dono do cartão. Os itens são entregues pela equipe: em caso de
-  dúvida, confira a recarga (forma de pagamento em **Recargas**) antes de liberar, e bloqueie o jogador se preciso.
+  dúvida, confira a doação (forma de pagamento em **Doações**) antes de liberar, e bloqueie o jogador se preciso.
 - **Dados pessoais:** CPF, e-mail e WhatsApp da conta e dos pedidos ficam criptografados com a `APP_KEY`.
 
 ## Comandos
 
 ```bash
-php artisan pedidos:conferir-pagamentos   # confere recargas avisadas e cancela as vencidas (agendado a cada 5 min)
+php artisan pedidos:conferir-pagamentos   # confere doações avisadas e cancela as vencidas (agendado a cada 5 min)
 ```

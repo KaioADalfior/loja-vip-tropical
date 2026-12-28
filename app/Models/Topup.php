@@ -4,10 +4,11 @@ namespace App\Models;
 
 use App\Contracts\Integrations\Payable;
 use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Recarga de créditos paga pela InfinitePay (Pix ou cartão). */
+/** Doação paga pela InfinitePay (Pix ou cartão): o valor em reais vira Tropical Points (R$ 1 = 1 TPP) + bônus. */
 class Topup extends Model implements Payable
 {
     public const STATUS_PENDING = 'pending';
@@ -77,12 +78,12 @@ class Topup extends Model implements Payable
 
     public function formattedBonus(): string
     {
-        return Money::brl($this->bonus_cents);
+        return Points::format($this->bonus_cents);
     }
 
     public function formattedCredit(): string
     {
-        return Money::brl($this->creditCents());
+        return Points::format($this->creditCents());
     }
 
     /** Link de pagamento gerado e ainda dentro do prazo. */
@@ -110,7 +111,8 @@ class Topup extends Model implements Payable
     public function paymentItems(): array
     {
         return [[
-            'description' => 'Créditos '.config('store.short_name', 'TROPICAL').' — '.$this->formattedAmount(),
+            // Aparece na página de pagamento da InfinitePay. Ex.: "Doação TROPICAL — 29 TPP".
+            'description' => 'Doação '.config('store.short_name', 'TROPICAL').' — '.$this->formattedCredit(),
             'price' => $this->amount_cents,
             'quantity' => 1,
         ]];

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\TestCase;
 
-/** Cupons de desconto: cadastro no painel (Dono) e uso na finalização da compra com créditos. */
+/** Cupons de desconto: cadastro no painel (Dono) e uso na finalização do pedido com Tropical Points. */
 class CouponTest extends TestCase
 {
     protected function setUp(): void
@@ -79,7 +79,7 @@ class CouponTest extends TestCase
         $this->assertSame($this->owner()->id, $coupon->created_by);
         $this->assertSame(1, AuditLog::where('event', 'coupon.created')->count());
 
-        $this->get('/painel/cupons')->assertOk()->assertSee('TROPICAL10')->assertSee('15%')->assertSee('a partir de R$ 50,00')->assertSee('Ativo');
+        $this->get('/painel/cupons')->assertOk()->assertSee('TROPICAL10')->assertSee('15%')->assertSee('a partir de 50 TPP')->assertSee('Ativo');
     }
 
     public function test_validacoes_do_cadastro(): void
@@ -165,9 +165,9 @@ class CouponTest extends TestCase
     {
         $this->loginCustomer();
         $this->coupon();
-        $this->addToCart('vortex-gt-r', 2); // R$ 179,80
+        $this->addToCart('vortex-gt-r', 2); // 180 TPP
 
-        $this->get('/finalizar')->assertOk()->assertSee('Cupom de desconto')->assertSee('Pagar R$ 179,80 com créditos');
+        $this->get('/finalizar')->assertOk()->assertSee('Cupom de desconto')->assertSee('Pagar 180 TPP');
 
         $this->apply(' tropical10 ', ['customer_name' => 'Nome Digitado Agora', 'consent' => '1'])
             ->assertRedirect('/finalizar')
@@ -176,9 +176,9 @@ class CouponTest extends TestCase
 
         $this->get('/finalizar')->assertOk()
             ->assertSee('TROPICAL10')->assertSee('10% de desconto')
-            ->assertSee('Subtotal')->assertSee('R$ 179,80')
-            ->assertSee('− R$ 17,98', false)
-            ->assertSee('Pagar R$ 161,82 com créditos')
+            ->assertSee('Subtotal')->assertSee('180 TPP')
+            ->assertSee('− 18 TPP', false)
+            ->assertSee('Pagar 162 TPP')
             ->assertSee('Remover');
     }
 
@@ -212,7 +212,7 @@ class CouponTest extends TestCase
 
         $customer = $this->loginCustomer();
         $coupon = $this->coupon(['percent' => 15]);
-        $this->addToCart('vortex-gt-r');      // 89,90
+        $this->addToCart('vortex-gt-r');      // 90 TPP
         $this->addToCart('falcon-executivo'); // 199,90 → subtotal 289,80
         $this->apply('TROPICAL10');
 
@@ -220,31 +220,31 @@ class CouponTest extends TestCase
 
         $order = Order::firstOrFail();
         $this->assertSame(Order::STATUS_PAID, $order->status);
-        $this->assertSame(28980, $order->subtotal_cents);
-        $this->assertSame(4347, $order->discount_cents);           // 15% de 289,80 = 43,47
-        $this->assertSame(28980 - 4347, $order->total_cents);
+        $this->assertSame(29000, $order->subtotal_cents);
+        $this->assertSame(4300, $order->discount_cents);           // 15% de 290 = 43,5 → 43 TPP (para baixo)
+        $this->assertSame(29000 - 4300, $order->total_cents);
         $this->assertSame($coupon->id, $order->coupon_id);
         $this->assertSame('TROPICAL10', $order->coupon_code);
         $this->assertSame(15, $order->coupon_percent);
 
-        $this->assertSame(100000 - 24633, $customer->fresh()->balance_cents);
-        $this->assertSame(-24633, WalletTransaction::where('type', WalletTransaction::PURCHASE)->value('amount_cents'));
+        $this->assertSame(100000 - 24700, $customer->fresh()->balance_cents);
+        $this->assertSame(-24700, WalletTransaction::where('type', WalletTransaction::PURCHASE)->value('amount_cents'));
         $this->assertNull(session(AppliedCoupon::SESSION_KEY)); // cupom sai da sessão depois da compra
 
         $this->get("/pedido/{$order->code}")->assertOk()
-            ->assertSee('Cupom TROPICAL10 (15%)')->assertSee('− R$ 43,47', false)->assertSee('R$ 246,33');
+            ->assertSee('Cupom TROPICAL10 (15%)')->assertSee('− 43 TPP', false)->assertSee('247 TPP');
 
         $embed = OrderEmbed::make($order->fresh(), DiscordWebhook::PAID);
         $fields = collect($embed['embeds'][0]['fields']);
         $cupom = $fields->firstWhere('name', 'Cupom');
         $this->assertNotNull($cupom);
         $this->assertStringContainsString('TROPICAL10 (15%)', $cupom['value']);
-        $this->assertSame('R$ 246,33', $fields->firstWhere('name', 'Total')['value']);
+        $this->assertSame('247 TPP', $fields->firstWhere('name', 'Total')['value']);
 
         $this->actingAs($this->owner(), 'admin')->get("/painel/pedidos/{$order->id}")
-            ->assertSee('Subtotal')->assertSee('TROPICAL10 (15%)')->assertSee('− R$ 43,47', false);
+            ->assertSee('Subtotal')->assertSee('TROPICAL10 (15%)')->assertSee('− 43 TPP', false);
         $this->get('/painel/pedidos')->assertSee('cupom TROPICAL10');
-        $this->get('/painel/cupons')->assertSee('R$ 43,47'); // descontos concedidos
+        $this->get('/painel/cupons')->assertSee('43 TPP'); // descontos concedidos
     }
 
     public function test_limite_por_jogador_e_estorno_devolve_o_uso(): void
@@ -285,14 +285,14 @@ class CouponTest extends TestCase
     public function test_regras_de_validade_e_compra_minima(): void
     {
         $this->loginCustomer();
-        $this->addToCart(); // 89,90
+        $this->addToCart(); // 90 TPP
 
         $this->coupon(['code' => 'MINIMO', 'min_order_cents' => 10000]);
         $this->coupon(['code' => 'VENCIDO', 'expires_at' => now()->subMinute()]);
         $this->coupon(['code' => 'FUTURO', 'starts_at' => now()->addHour()]);
         $this->coupon(['code' => 'DESLIGADO', 'is_active' => false]);
 
-        $this->apply('MINIMO')->assertSessionHasErrorsIn('coupon', ['coupon' => 'Este cupom vale para compras a partir de R$ 100,00.']);
+        $this->apply('MINIMO')->assertSessionHasErrorsIn('coupon', ['coupon' => 'Este cupom vale para compras a partir de 100 TPP.']);
         $this->apply('VENCIDO')->assertSessionHasErrorsIn('coupon', ['coupon' => 'Este cupom expirou.']);
         $this->apply('FUTURO')->assertSessionHasErrorsIn('coupon', ['coupon' => 'Este cupom ainda não está valendo.']);
         $this->apply('DESLIGADO')->assertSessionHasErrorsIn('coupon', ['coupon' => 'Cupom inválido. Confira o código.']);
@@ -318,7 +318,7 @@ class CouponTest extends TestCase
         $this->assertSame(0, Order::count());
         $this->assertSame(100000, $customer->fresh()->balance_cents);
         $this->assertNull(session(AppliedCoupon::SESSION_KEY));
-        $this->get('/finalizar')->assertOk()->assertSee('Pagar R$ 89,90 com créditos'); // carrinho mantido, preço cheio
+        $this->get('/finalizar')->assertOk()->assertSee('Pagar 90 TPP'); // carrinho mantido, preço cheio
     }
 
     public function test_cupom_guardado_que_expirou_sai_da_tela_com_aviso(): void
@@ -332,7 +332,7 @@ class CouponTest extends TestCase
 
         $this->get('/finalizar')->assertOk()
             ->assertSee('O cupom TROPICAL10 foi removido: Este cupom expirou.')
-            ->assertSee('Pagar R$ 89,90 com créditos');
+            ->assertSee('Pagar 90 TPP');
         $this->assertNull(session(AppliedCoupon::SESSION_KEY));
     }
 
@@ -346,22 +346,22 @@ class CouponTest extends TestCase
         $this->post('/finalizar/cupom/remover', ['customer_name' => 'Fulano Digitado'])
             ->assertRedirect('/finalizar')->assertSessionHasInput('customer_name', 'Fulano Digitado');
         $this->assertNull(session(AppliedCoupon::SESSION_KEY));
-        $this->get('/finalizar')->assertSee('Pagar R$ 89,90 com créditos');
+        $this->get('/finalizar')->assertSee('Pagar 90 TPP');
     }
 
     public function test_desconto_permite_pagar_com_saldo_menor_que_o_preco_cheio(): void
     {
-        $customer = $this->loginCustomer(balance: 8000); // R$ 80,00
+        $customer = $this->loginCustomer(balance: 8000); // 80 TPP
         $this->coupon(['code' => 'METADE', 'percent' => 50]);
-        $this->addToCart(); // 89,90
+        $this->addToCart(); // 90 TPP
 
-        $this->get('/finalizar')->assertSee('Créditos insuficientes');
+        $this->get('/finalizar')->assertSee('Tropical Points insuficientes');
 
         $this->apply('METADE');
-        $this->get('/finalizar')->assertDontSee('Créditos insuficientes')->assertSee('Pagar R$ 44,95 com créditos');
+        $this->get('/finalizar')->assertDontSee('Tropical Points insuficientes')->assertSee('Pagar 45 TPP');
 
         $this->pay()->assertRedirect();
-        $this->assertSame(8000 - 4495, $customer->fresh()->balance_cents);
+        $this->assertSame(8000 - 4500, $customer->fresh()->balance_cents);
     }
 
     public function test_cupom_de_100_por_cento_e_estorno_sem_valor(): void
@@ -371,13 +371,13 @@ class CouponTest extends TestCase
         $this->addToCart();
         $this->apply('GRATIS');
 
-        $this->get('/finalizar')->assertSee('Confirmar pedido')->assertSee('R$ 0,00');
+        $this->get('/finalizar')->assertSee('Confirmar pedido')->assertSee('0 TPP');
         $this->pay()->assertRedirect();
 
         $order = Order::firstOrFail();
         $this->assertSame(Order::STATUS_PAID, $order->status);
         $this->assertSame(0, $order->total_cents);
-        $this->assertSame(8990, $order->discount_cents);
+        $this->assertSame(9000, $order->discount_cents);
         $this->assertNull($order->payment_ref);
         $this->assertSame(1000, $customer->fresh()->balance_cents);
         $this->assertSame(0, WalletTransaction::where('type', WalletTransaction::PURCHASE)->count());
@@ -391,9 +391,10 @@ class CouponTest extends TestCase
     {
         $coupon = new Coupon(['percent' => 15]);
 
-        $this->assertSame(499, $coupon->discountFor(3333));  // 15% de 33,33 = 4,9995
-        $this->assertSame(0, $coupon->discountFor(5));       // 15% de 0,05 = 0,0075
-        $this->assertSame(3333, (new Coupon(['percent' => 100]))->discountFor(3333));
+        $this->assertSame(400, $coupon->discountFor(3300));  // 15% de 33 TPP = 4,95 → 4 TPP
+        $this->assertSame(0, $coupon->discountFor(500));     // 15% de 5 TPP = 0,75 → 0
+        $this->assertSame(1500, $coupon->discountFor(10000)); // 15% de 100 TPP = 15 TPP
+        $this->assertSame(3300, (new Coupon(['percent' => 100]))->discountFor(3300));
     }
 
     public function test_visitante_sem_login_nao_aplica_cupom(): void

@@ -4,7 +4,7 @@ namespace App\Models;
 
 use App\Support\Cpf;
 use App\Support\Mask;
-use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -24,10 +24,10 @@ class Order extends Model
         self::STATUS_PENDING => 'Aguardando pagamento',
         self::STATUS_PAID => 'Pago',
         self::STATUS_CANCELED => 'Cancelado',
-        self::STATUS_REFUNDED => 'Estornado em créditos',
+        self::STATUS_REFUNDED => 'Estornado em TPP',
     ];
 
-    /** Pedidos pagos com o saldo de créditos. */
+    /** Pedidos pagos com o saldo de Tropical Points. */
     public const PROVIDER_CREDITS = 'creditos';
 
     protected $fillable = [
@@ -116,7 +116,7 @@ class Order extends Model
         return match ($this->payment_provider) {
             null, '' => null,
             'infinitepay' => 'InfinitePay',
-            self::PROVIDER_CREDITS => 'Créditos da loja',
+            self::PROVIDER_CREDITS => 'Tropical Points',
             'mercadopago' => 'Mercado Pago',
             default => $this->payment_provider,
         };
@@ -134,7 +134,7 @@ class Order extends Model
 
     public function formattedTotal(): string
     {
-        return Money::brl($this->total_cents);
+        return Points::format($this->total_cents);
     }
 
     /** Pedido com cupom de desconto. */
@@ -146,12 +146,12 @@ class Order extends Model
     /** Valor dos itens antes do desconto (pedidos antigos: igual ao total). */
     public function formattedSubtotal(): string
     {
-        return Money::brl($this->subtotal_cents ?? $this->total_cents);
+        return Points::format($this->subtotal_cents ?? $this->total_cents);
     }
 
     public function formattedDiscount(): string
     {
-        return Money::brl($this->discount_cents);
+        return Points::format($this->discount_cents);
     }
 
     /** Ex.: "TROPICAL10 (10%)". */

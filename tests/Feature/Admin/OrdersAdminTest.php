@@ -129,17 +129,17 @@ class OrdersAdminTest extends AdminTestCase
     {
         $order = $this->paidOrder();
         $customer = Customer::firstOrFail();
-        $this->assertSame(100000 - 8990, $customer->balance_cents);
+        $this->assertSame(100000 - 9000, $customer->balance_cents);
 
         $this->actingAs($this->admin(), 'admin')->post("/painel/pedidos/{$order->id}/estornar")->assertForbidden();
 
-        $this->asOwner()->get("/painel/pedidos/{$order->id}")->assertSee('Créditos da loja')->assertSee('Estornar em créditos');
+        $this->asOwner()->get("/painel/pedidos/{$order->id}")->assertSee('Tropical Points')->assertSee('Estornar em TPP');
         $this->post("/painel/pedidos/{$order->id}/estornar")->assertSessionHas('success');
 
         $this->assertSame(Order::STATUS_REFUNDED, $order->fresh()->status);
         $this->assertSame(100000, $customer->fresh()->balance_cents);
         $refund = WalletTransaction::where('type', WalletTransaction::REFUND)->firstOrFail();
-        $this->assertSame(8990, $refund->amount_cents);
+        $this->assertSame(9000, $refund->amount_cents);
         $this->assertSame($this->owner()->id, $refund->admin_id);
         $this->assertSame(1, AuditLog::where('event', 'order.refunded')->count());
         $this->assertSame('skipped', $order->notifications()->where('event', 'canceled')->value('status')); // sem webhook de cancelado

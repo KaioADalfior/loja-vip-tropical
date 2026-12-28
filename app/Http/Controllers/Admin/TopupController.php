@@ -10,7 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** Recargas de créditos (InfinitePay). O painel só consulta: nunca credita por conta própria. */
+/** Doações (InfinitePay), que viram Tropical Points. O painel só consulta: nunca credita por conta própria. */
 class TopupController extends Controller
 {
     public function index(Request $request): View
@@ -45,7 +45,7 @@ class TopupController extends Controller
     public function check(Topup $topup, OnlinePayments $payments): RedirectResponse
     {
         if (! $topup->payment_nsu || ! $topup->payment_ref) {
-            return back()->with('error', 'A InfinitePay ainda não avisou nenhum pagamento desta recarga.');
+            return back()->with('error', 'A InfinitePay ainda não avisou nenhum pagamento desta doação.');
         }
 
         try {
@@ -55,7 +55,7 @@ class TopupController extends Controller
         }
 
         return back()->with('success', $credited
-            ? 'Pagamento confirmado pela InfinitePay: créditos adicionados ao jogador.'
-            : 'Conferido na InfinitePay: nenhum crédito novo.');
+            ? 'Pagamento confirmado pela InfinitePay: Tropical Points adicionados ao jogador.'
+            : 'Conferido na InfinitePay: nenhum pagamento novo.');
     }
 }

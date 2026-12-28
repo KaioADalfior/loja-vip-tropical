@@ -5,7 +5,8 @@ namespace App\Services\Wallet;
 use App\Services\Settings\StoreSettings;
 
 /**
- * Regras das recargas, editáveis em Painel → Créditos: pacotes, valor mínimo/máximo e bônus.
+ * Regras das doações (em reais inteiros), editáveis em Painel → Doações e bônus: valores prontos,
+ * mínimo/máximo e bônus em Tropical Points.
  * Guardadas na tabela "settings" (dados públicos, sem segredos).
  */
 class CreditSettings
@@ -68,7 +69,8 @@ class CreditSettings
             }
         }
 
-        return intdiv($cents * $percent, 100);
+        // Bônus em Tropical Points inteiros (arredondado para baixo).
+        return \App\Support\Points::floor(intdiv($cents * $percent, 100));
     }
 
     /**

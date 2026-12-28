@@ -8,7 +8,7 @@ use App\Models\WalletTransaction;
 use App\Services\Wallet\CreditSettings;
 use Illuminate\Support\Facades\Http;
 
-/** Painel: jogadores, ajuste de saldo, bloqueio e regras de recarga. */
+/** Painel: jogadores, ajuste de saldo (TPP), bloqueio e regras de doação. */
 class CustomersAdminTest extends AdminTestCase
 {
     protected function setUp(): void
@@ -23,13 +23,13 @@ class CustomersAdminTest extends AdminTestCase
         $b = $this->makeCustomer(['discord_id' => '876543210987654321', 'discord_username' => 'christopher', 'discord_name' => 'Chris']);
 
         $this->actingAs($this->admin(), 'admin');
-        $this->get('/painel/jogadores')->assertOk()->assertSee('Gustavo')->assertSee('Chris')->assertSee('R$ 25,00');
+        $this->get('/painel/jogadores')->assertOk()->assertSee('Gustavo')->assertSee('Chris')->assertSee('25 TPP');
         $this->get('/painel/jogadores?busca=christ')->assertSee('Chris')->assertDontSee('gustavo.dias');
         $this->get('/painel/jogadores?busca=8765432')->assertSee('Chris')->assertDontSee('gustavo.dias');
         $this->get('/painel/jogadores?busca=%25')->assertOk()->assertDontSee('gustavo.dias');
 
         $this->get("/painel/jogadores/{$a->id}")->assertOk()
-            ->assertSee('Extrato de créditos')->assertSee('Saldo inicial de teste')
+            ->assertSee('Extrato de Tropical Points')->assertSee('Saldo inicial de teste')
             ->assertSee('***.982.247-**')->assertDontSee('529.982.247-25')->assertDontSee('gustavo@exemplo.com')
             ->assertDontSee('Ajustar saldo'); // administrador comum não ajusta
     }
@@ -39,9 +39,11 @@ class CustomersAdminTest extends AdminTestCase
         $customer = $this->makeCustomer(balance: 1000);
         $this->asOwner();
 
-        $this->post("/painel/jogadores/{$customer->id}/ajustar-saldo", ['direction' => 'credit', 'amount' => '15,50', 'reason' => 'Prêmio do evento de sábado'])
+        $this->post("/painel/jogadores/{$customer->id}/ajustar-saldo", ['direction' => 'credit', 'amount' => '15,50', 'reason' => 'Fração de ponto'])
+            ->assertSessionHasErrors(['amount' => 'Informe um valor inteiro entre 1 e 5.000 TPP.']); // TPP inteiros
+        $this->post("/painel/jogadores/{$customer->id}/ajustar-saldo", ['direction' => 'credit', 'amount' => '15', 'reason' => 'Prêmio do evento de sábado'])
             ->assertSessionHas('success');
-        $this->assertSame(2550, $customer->fresh()->balance_cents);
+        $this->assertSame(2500, $customer->fresh()->balance_cents); // 10 + 15 TPP
 
         $entry = WalletTransaction::latest('id')->firstOrFail();
         $this->assertSame(WalletTransaction::ADJUSTMENT, $entry->type);
@@ -55,7 +57,7 @@ class CustomersAdminTest extends AdminTestCase
             ->assertSessionHasErrors('reason');
         $this->post("/painel/jogadores/{$customer->id}/ajustar-saldo", ['direction' => 'credit', 'amount' => '-5', 'reason' => 'Valor negativo'])
             ->assertSessionHasErrors('amount');
-        $this->assertSame(2550, $customer->fresh()->balance_cents);
+        $this->assertSame(2500, $customer->fresh()->balance_cents);
     }
 
     public function test_administrador_comum_nao_ajusta_saldo_nem_bloqueia(): void
@@ -88,10 +90,10 @@ class CustomersAdminTest extends AdminTestCase
         $this->assertFalse($customer->fresh()->is_blocked);
     }
 
-    public function test_regras_de_recarga_e_bonus(): void
+    public function test_regras_de_doacao_e_bonus(): void
     {
         $this->asOwner();
-        $this->get('/painel/creditos')->assertOk()->assertSee('Pacotes de recarga')->assertSee('Bônus por faixa');
+        $this->get('/painel/creditos')->assertOk()->assertSee('Valores de doação')->assertSee('Bônus por faixa')->assertSee('Doações e bônus');
 
         $this->put('/painel/creditos', [
             'min' => '5,00', 'max' => '300,00',
@@ -111,12 +113,15 @@ class CustomersAdminTest extends AdminTestCase
         $this->put('/painel/creditos', ['min' => '10,00', 'max' => '5,00'])->assertSessionHasErrors('max');
         $this->put('/painel/creditos', ['min' => '10,00', 'max' => '100,00', 'packages' => ['500,00']])->assertSessionHasErrors('packages.0');
         $this->put('/painel/creditos', ['min' => '10,00', 'max' => '100,00', 'bonus' => [['min' => '50,00', 'percent' => 150]]])->assertSessionHasErrors('bonus.0.percent');
+        // Doações só em reais inteiros.
+        $this->put('/painel/creditos', ['min' => '5,50', 'max' => '100'])->assertSessionHasErrors('min');
+        $this->put('/painel/creditos', ['min' => '5', 'max' => '100', 'packages' => ['25,50']])->assertSessionHasErrors('packages.0');
         $this->assertSame(500, app(CreditSettings::class)->min());
     }
 
-    public function test_menu_do_painel_tem_jogadores_e_recargas(): void
+    public function test_menu_do_painel_tem_jogadores_e_doacoes(): void
     {
-        $this->asOwner()->get('/painel')->assertSee('Jogadores')->assertSee('Recargas')->assertSee('Créditos e bônus');
-        $this->actingAs($this->admin(), 'admin')->get('/painel')->assertSee('Jogadores')->assertDontSee('Créditos e bônus');
+        $this->asOwner()->get('/painel')->assertSee('Jogadores')->assertSee('Doações')->assertSee('Doações e bônus');
+        $this->actingAs($this->admin(), 'admin')->get('/painel')->assertSee('Jogadores')->assertDontSee('Doações e bônus');
     }
 }

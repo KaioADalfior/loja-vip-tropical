@@ -8,7 +8,7 @@ use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\Audit\AuditLogger;
-use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -60,7 +60,7 @@ class ProductController extends Controller
 
         $audit->record('product.created', "Produto \"{$product->name}\" cadastrado", $product, [
             'categoria' => $product->category->fullName(),
-            'preço' => Money::brl($product->price_cents),
+            'preço' => Points::format($product->price_cents),
         ]);
 
         return redirect()->route('admin.products.index')->with('success', "Produto \"{$product->name}\" cadastrado.");
@@ -92,8 +92,8 @@ class ProductController extends Controller
 
         if (isset($changes['price_cents'])) {
             $audit->record('product.price_changed', "Preço de \"{$product->name}\" alterado", $product, [
-                'de' => Money::brl((int) $changes['price_cents']['de']),
-                'para' => Money::brl((int) $changes['price_cents']['para']),
+                'de' => Points::format((int) $changes['price_cents']['de']),
+                'para' => Points::format((int) $changes['price_cents']['para']),
             ]);
         }
 

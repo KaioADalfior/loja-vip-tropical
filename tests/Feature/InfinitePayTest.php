@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Recarga de créditos pela InfinitePay (Checkout Integrado), com a API simulada. */
+/** Doações pela InfinitePay (Checkout Integrado) que viram Tropical Points, com a API simulada. */
 class InfinitePayTest extends TestCase
 {
     private const HANDLE = 'tropicalrp';
@@ -118,10 +118,11 @@ class InfinitePayTest extends TestCase
 
     public function test_recarga_gera_o_link_de_pagamento_na_infinitepay(): void
     {
-        $this->get('/creditos')->assertOk()->assertSee('Carregar créditos')->assertSee('R$ 25,00')->assertSee('R$ 100,00');
+        $this->get('/creditos')->assertRedirect('/doar'); // endereço antigo
+        $this->get('/doar')->assertOk()->assertSee('Doe e ganhe Tropical Points')->assertSee('R$ 25')->assertSee('R$ 100')->assertSee('25 TPP');
 
         Livewire::test(TopupForm::class)
-            ->set('amount', '50,00')
+            ->set('amount', '50')
             ->call('create')
             ->assertRedirect(route('topups.show', Topup::firstOrFail()->code));
 
@@ -133,7 +134,7 @@ class InfinitePayTest extends TestCase
         $body = $calls[0]->data();
         $this->assertSame(self::HANDLE, $body['handle']); // sem o "$"
         $this->assertSame($topup->code, $body['order_nsu']);
-        $this->assertSame([['description' => 'Créditos TROPICAL — R$ 50,00', 'price' => 5000, 'quantity' => 1]], $body['items']);
+        $this->assertSame([['description' => 'Doação TROPICAL — 50 TPP', 'price' => 5000, 'quantity' => 1]], $body['items']);
         $this->assertSame(['name' => 'Gustavo Dias Vieira', 'email' => 'gustavo@exemplo.com'], $body['customer']);
         $this->assertSame(url("/creditos/recarga/{$topup->code}/retorno/".OnlinePayments::token($topup->code)), $body['redirect_url']);
         $this->assertSame("https://loja.exemplo.com/api/webhooks/infinitepay/{$topup->code}/".OnlinePayments::token($topup->code), $body['webhook_url']);
@@ -173,21 +174,21 @@ class InfinitePayTest extends TestCase
         $this->assertSame(self::LINK, $this->topup()->payment_url);
     }
 
-    public function test_pacotes_e_bonus_aparecem_e_ficam_gravados_na_recarga(): void
+    public function test_pacotes_e_bonus_aparecem_e_ficam_gravados_na_doacao(): void
     {
         app(CreditSettings::class)->save([1000, 5000], 500, 50000, [['min' => 5000, 'percent' => 10]]);
 
-        $this->get('/creditos')->assertSee('A partir de')->assertSee('+10%');
+        $this->get('/doar')->assertSee('Doando a partir de')->assertSee('+10%');
 
         Livewire::test(TopupForm::class)
             ->call('pick', 5000)
-            ->assertSet('amount', '50,00')
-            ->assertSee('+ R$ 5,00')
-            ->assertSee('R$ 55,00')
+            ->assertSet('amount', '50')
+            ->assertSee('+ 5 TPP')
+            ->assertSee('55 TPP')
             ->call('pick', 777) // valor que não é pacote: ignorado
-            ->assertSet('amount', '50,00');
+            ->assertSet('amount', '50');
 
-        $topup = $this->topup('50,00');
+        $topup = $this->topup('50');
         $this->assertSame(500, $topup->bonus_cents);
 
         // Mudar as faixas depois não muda o bônus da recarga já criada.
@@ -203,6 +204,9 @@ class InfinitePayTest extends TestCase
         Livewire::test(TopupForm::class)->set('amount', '2,00')->call('create')->assertHasErrors('amount');
         Livewire::test(TopupForm::class)->set('amount', '999999')->call('create')->assertHasErrors('amount');
         Livewire::test(TopupForm::class)->set('amount', 'abc')->call('create')->assertHasErrors('amount');
+        // Doações só em reais inteiros (1 R$ = 1 TPP): centavos são recusados, com aviso já ao digitar.
+        Livewire::test(TopupForm::class)->set('amount', '25,50')->assertSee('reais inteiros')
+            ->call('create')->assertHasErrors('amount');
 
         $this->assertSame(0, Topup::count());
         $this->assertEmpty($this->sentTo(self::API));
@@ -276,7 +280,7 @@ class InfinitePayTest extends TestCase
     {
         auth('customer')->logout();
 
-        $this->get('/creditos')->assertRedirect(route('auth.discord', ['voltar' => '/creditos']));
+        $this->get('/doar')->assertRedirect(route('auth.discord', ['voltar' => '/doar']));
         $this->get('/minha-conta')->assertRedirect(route('auth.discord', ['voltar' => '/minha-conta']));
     }
 
@@ -300,18 +304,19 @@ class InfinitePayTest extends TestCase
         $this->assertSame(5000, $this->customer->fresh()->balance_cents);
         $this->assertSame(1, WalletTransaction::where('type', WalletTransaction::TOPUP)->where('topup_id', $topup->id)->count());
 
-        // Aviso "Recarga de créditos" no Discord (sem dados pessoais).
+        // Aviso "Doações" no Discord (sem dados pessoais).
         $discord = $this->sentTo(self::TOPUP_HOOK);
         $this->assertCount(1, $discord);
         $embed = $discord[0]->data()['embeds'][0];
-        $this->assertSame("Recarga de créditos · {$topup->code}", $embed['title']);
+        $this->assertSame("Nova doação · {$topup->code}", $embed['title']);
+        $this->assertStringContainsString('doou R$ 50,00 e recebeu 50 TPP', $embed['description']);
         $this->assertStringContainsString('<@123456789012345678>', json_encode($embed));
         $this->assertStringNotContainsString('gustavo@exemplo.com', json_encode($discord[0]->data()));
         $this->assertSame('sent', $topup->fresh()->discord_status);
 
         $this->actingAs($this->customer->fresh(), 'customer'); // como numa nova requisição
-        $this->get("/creditos/recarga/{$topup->code}")->assertSee('Créditos na conta!')->assertDontSee('Pagar agora');
-        $this->get('/')->assertSee('wallet-chip', false)->assertSee('R$ 50,00'); // saldo no topo
+        $this->get("/creditos/recarga/{$topup->code}")->assertSee('Obrigado pela doação!')->assertDontSee('Pagar agora');
+        $this->get('/')->assertSee('wallet-chip', false)->assertSee('50 TPP'); // saldo no topo
     }
 
     public function test_retorno_com_endereco_adulterado_e_recusado(): void
@@ -470,7 +475,7 @@ class InfinitePayTest extends TestCase
         $this->actingAs($this->owner(), 'admin');
 
         $this->get("/painel/recargas/{$topup->id}")->assertSee('Conferir na InfinitePay');
-        $this->post("/painel/recargas/{$topup->id}/conferir")->assertSessionHas('success', 'Pagamento confirmado pela InfinitePay: créditos adicionados ao jogador.');
+        $this->post("/painel/recargas/{$topup->id}/conferir")->assertSessionHas('success', 'Pagamento confirmado pela InfinitePay: Tropical Points adicionados ao jogador.');
         $this->assertSame(5000, $this->customer->fresh()->balance_cents);
         $this->get('/painel/recargas')->assertSee($topup->code)->assertSee('Paga');
     }
@@ -486,7 +491,7 @@ class InfinitePayTest extends TestCase
         $this->artisan('pedidos:conferir-pagamentos')->assertSuccessful();
 
         $this->assertSame(Topup::STATUS_CANCELED, $topup->fresh()->status);
-        $this->get("/creditos/recarga/{$topup->code}")->assertSee('Recarga cancelada');
+        $this->get("/creditos/recarga/{$topup->code}")->assertSee('Doação cancelada');
     }
 
     public function test_comando_esta_agendado(): void
@@ -496,13 +501,13 @@ class InfinitePayTest extends TestCase
 
     // ------------------------------------------------------------- Ligada / desligada
 
-    public function test_desligada_nao_permite_recarga_e_a_loja_fica_demonstrativa(): void
+    public function test_desligada_nao_permite_doacao_e_a_loja_fica_demonstrativa(): void
     {
         config(['services.infinitepay.enabled' => false]); // InfiniteTag preenchida, mas desligada
         $this->app->forgetInstance(PaymentGateway::class);
 
-        $this->get('/creditos')->assertSee('Recarga em breve')->assertDontSee('wire:submit="create"', false);
-        Livewire::test(TopupForm::class)->set('amount', '50,00')->call('create')->assertHasErrors('amount');
+        $this->get('/doar')->assertSee('Doações em breve')->assertDontSee('wire:submit="create"', false);
+        Livewire::test(TopupForm::class)->set('amount', '50')->call('create')->assertHasErrors('amount');
 
         $this->assertSame(0, Topup::count());
         $this->assertEmpty($this->sentTo(self::API));
@@ -522,7 +527,7 @@ class InfinitePayTest extends TestCase
 
     public function test_ligada_a_loja_sai_do_modo_demonstrativo(): void
     {
-        $this->get('/')->assertDontSee('Versão demonstrativa')->assertSee('Créditos na hora');
-        $this->get('/produtos/vortex-gt-r')->assertSee('À vista no Pix')->assertSee('pela InfinitePay');
+        $this->get('/')->assertDontSee('Versão demonstrativa')->assertSee('Tropical Points na hora');
+        $this->get('/produtos/vortex-gt-r')->assertSee('em Tropical Points')->assertSee('pela InfinitePay');
     }
 }

@@ -67,7 +67,7 @@ class CartAndCheckoutTest extends TestCase
 
         $this->addToCart('vortex-gt-r', 2);
 
-        $this->get('/carrinho')->assertOk()->assertSee('Vortex GT-R')->assertSee('R$ 269,70'); // 3 × 89,90
+        $this->get('/carrinho')->assertOk()->assertSee('Vortex GT-R')->assertSee('270 TPP'); // 3 × 90 TPP
         $this->get('/')->assertSee('class="cart-btn__count" aria-hidden="true">3<', false);
     }
 
@@ -75,7 +75,7 @@ class CartAndCheckoutTest extends TestCase
     {
         $this->loginCustomer();
         $this->post('/carrinho', ['produto' => 'vortex-gt-r', 'comprar' => '1'])->assertRedirect('/finalizar');
-        $this->get('/finalizar')->assertOk()->assertSee('Seus dados')->assertSee('Vortex GT-R')->assertSee('Pagar R$ 89,90 com créditos');
+        $this->get('/finalizar')->assertOk()->assertSee('Seus dados')->assertSee('Vortex GT-R')->assertSee('Pagar 90 TPP');
     }
 
     public function test_finalizar_exige_login_com_discord_e_guarda_o_carrinho(): void
@@ -152,7 +152,7 @@ class CartAndCheckoutTest extends TestCase
         $this->assertSame('52998224725', $order->customer_cpf);
         $this->assertSame('gustavo@exemplo.com', $order->customer_email);
         $this->assertSame('11987654321', $order->customer_phone);
-        $this->assertSame(2 * 8990 + 19990, $order->total_cents);
+        $this->assertSame(2 * 9000 + 20000, $order->total_cents); // 2 × 90 + 200 TPP
         $this->assertCount(2, $order->items);
         $this->assertSame('Carros › Carros VIP', $order->items->firstWhere('product_name', 'Vortex GT-R')->category_name);
         $this->assertNotNull($order->consented_at);
@@ -178,19 +178,19 @@ class CartAndCheckoutTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_saldo_insuficiente_nao_cria_pedido_e_leva_para_a_recarga(): void
+    public function test_saldo_insuficiente_nao_cria_pedido_e_leva_para_a_doacao(): void
     {
         $customer = $this->loginCustomer(balance: 5000);
-        $this->addToCart('vortex-gt-r'); // 89,90
+        $this->addToCart('vortex-gt-r'); // 90 TPP
 
         $this->get('/finalizar')->assertOk()
-            ->assertSee('Faltam')->assertSee('R$ 39,90')
-            ->assertSee('Carregar créditos')
-            ->assertDontSee('com créditos</', false);
+            ->assertSee('Faltam')->assertSee('40 TPP')
+            ->assertSee('Doar e ganhar TPP')
+            ->assertDontSee('Pagar 90 TPP');
 
         $this->post('/finalizar', self::customer())
             ->assertRedirect('/finalizar')
-            ->assertSessionHas('cart_error', 'Saldo insuficiente: faltam R$ 39,90 em créditos.');
+            ->assertSessionHas('cart_error', 'Tropical Points insuficientes: faltam 40 TPP.');
 
         $this->assertSame(0, Order::count());
         $this->assertSame(5000, $customer->fresh()->balance_cents);
@@ -216,8 +216,8 @@ class CartAndCheckoutTest extends TestCase
         $this->get("/pedido/{$order->code}")
             ->assertOk()
             ->assertSee($order->code)
-            ->assertSee('Compra concluída!')
-            ->assertSee('Pago com seus créditos.')
+            ->assertSee('Pedido concluído!')
+            ->assertSee('Pago com seus Tropical Points.')
             ->assertSee('***.982.247-**')
             ->assertDontSee('529.982.247-25')
             ->assertDontSee('52998224725');
@@ -287,7 +287,7 @@ class CartAndCheckoutTest extends TestCase
 
         Product::where('slug', 'vortex-gt-r')->update(['price_cents' => 100]);
 
-        $this->assertSame(8990, Order::first()->items->first()->unit_price_cents);
+        $this->assertSame(9000, Order::first()->items->first()->unit_price_cents);
     }
 
     public function test_jogador_bloqueado_perde_o_acesso(): void

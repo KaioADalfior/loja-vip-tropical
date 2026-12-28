@@ -6,12 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Services\Audit\AuditLogger;
 use App\Services\Wallet\CreditSettings;
 use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
-/** Regras das recargas: pacotes, valor mínimo/máximo e faixas de bônus (somente Dono). */
+/** Regras das doações: valores prontos, mínimo/máximo (reais inteiros) e faixas de bônus em TPP (somente Dono). */
 class CreditSettingsController extends Controller
 {
     public const MAX_PACKAGES = 6;
@@ -38,15 +39,15 @@ class CreditSettingsController extends Controller
             'bonus.*.percent' => ['nullable', 'integer', 'between:1,100'],
         ], [], ['min' => 'valor mínimo', 'max' => 'valor máximo', 'bonus.*.percent' => 'porcentagem do bônus']);
 
-        $min = Money::parseBrl($data['min']);
-        $max = Money::parseBrl($data['max']);
+        $min = Points::parse($data['min']);
+        $max = Points::parse($data['max']);
         $errors = [];
 
         if ($min === null || $min < CreditSettings::LIMIT_MIN) {
-            $errors['min'] = 'O valor mínimo precisa ser de pelo menos '.Money::brl(CreditSettings::LIMIT_MIN).' (mínimo da InfinitePay).';
+            $errors['min'] = 'Use reais inteiros. O valor mínimo precisa ser de pelo menos '.Money::brlShort(CreditSettings::LIMIT_MIN).' (mínimo da InfinitePay).';
         }
         if ($max === null || $max > CreditSettings::LIMIT_MAX || ($min !== null && $max < $min)) {
-            $errors['max'] = 'O valor máximo precisa ficar entre o mínimo e '.Money::brl(CreditSettings::LIMIT_MAX).'.';
+            $errors['max'] = 'Use reais inteiros. O valor máximo precisa ficar entre o mínimo e '.Money::brlShort(CreditSettings::LIMIT_MAX).'.';
         }
 
         $packages = [];
@@ -54,9 +55,9 @@ class CreditSettingsController extends Controller
             if (blank($value)) {
                 continue;
             }
-            $cents = Money::parseBrl($value);
+            $cents = Points::parse($value);
             if ($cents === null || ($min !== null && $cents < $min) || ($max !== null && $cents > $max)) {
-                $errors["packages.{$i}"] = 'Cada pacote precisa ficar entre o valor mínimo e o máximo.';
+                $errors["packages.{$i}"] = 'Cada valor precisa ser em reais inteiros, entre o mínimo e o máximo.';
             } else {
                 $packages[] = $cents;
             }
@@ -67,9 +68,9 @@ class CreditSettingsController extends Controller
             if (blank($tier['min'] ?? null) && blank($tier['percent'] ?? null)) {
                 continue;
             }
-            $cents = Money::parseBrl($tier['min'] ?? '');
+            $cents = Points::parse($tier['min'] ?? '');
             if ($cents === null || $cents < CreditSettings::LIMIT_MIN || blank($tier['percent'] ?? null)) {
-                $errors["bonus.{$i}.min"] = 'Preencha o valor a partir do qual vale o bônus e a porcentagem.';
+                $errors["bonus.{$i}.min"] = 'Preencha o valor (em reais inteiros) a partir do qual vale o bônus e a porcentagem.';
             } else {
                 $tiers[] = ['min' => $cents, 'percent' => (int) $tier['percent']];
             }
@@ -83,12 +84,12 @@ class CreditSettingsController extends Controller
         sort($packages);
         $credits->save($packages, $min, $max, $tiers);
 
-        $audit->record('credits.settings_changed', 'Regras de recarga e bônus alteradas', properties: [
-            'mínimo' => Money::brl($min), 'máximo' => Money::brl($max),
-            'pacotes' => implode(', ', array_map(fn ($c) => Money::brl($c), $packages)) ?: 'padrão',
-            'bônus' => implode(', ', array_map(fn ($t) => 'a partir de '.Money::brl($t['min']).': +'.$t['percent'].'%', $tiers)) ?: 'sem bônus',
+        $audit->record('credits.settings_changed', 'Regras de doação e bônus alteradas', properties: [
+            'mínimo' => Money::brlShort($min), 'máximo' => Money::brlShort($max),
+            'pacotes' => implode(', ', array_map(fn ($c) => Money::brlShort($c), $packages)) ?: 'padrão',
+            'bônus' => implode(', ', array_map(fn ($t) => 'a partir de '.Money::brlShort($t['min']).': +'.$t['percent'].'%', $tiers)) ?: 'sem bônus',
         ]);
 
-        return redirect()->route('admin.credits.edit')->with('success', 'Regras de recarga salvas.');
+        return redirect()->route('admin.credits.edit')->with('success', 'Regras de doação salvas.');
     }
 }

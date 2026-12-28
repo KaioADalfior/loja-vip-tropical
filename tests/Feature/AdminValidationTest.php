@@ -57,12 +57,12 @@ class AdminValidationTest extends TestCase
             'name' => 'Carro Teste',
             'summary' => 'Resumo',
             'description' => 'Descrição completa',
-            'price' => 'R$ 1.249,90',
+            'price' => '1.250 TPP',
             'benefits' => "Benefício 1\n\n  Benefício   2  \n",
             'details' => "Tipo: Sedã\nLugares: 4\nlinha inválida",
             'is_featured' => 'on',
         ])->assertOk()
-            ->assertJsonPath('price_cents', 124990)
+            ->assertJsonPath('price_cents', 125000)
             ->assertJsonPath('benefits', ['Benefício 1', 'Benefício 2'])
             ->assertJsonPath('details', ['Tipo' => 'Sedã', 'Lugares' => '4'])
             ->assertJsonPath('is_featured', true)
@@ -98,12 +98,12 @@ class AdminValidationTest extends TestCase
     public function test_plano_vip_valida_nivel_e_duracao(): void
     {
         $this->postJson('/_test/plan', [
-            'name' => 'VIP Platina', 'tier' => 'platinum', 'icon' => 'gem', 'price' => '99,90', 'duration_days' => 0, 'benefits' => '',
+            'name' => 'VIP Platina', 'tier' => 'platinum', 'icon' => 'gem', 'price' => '100', 'duration_days' => 0, 'benefits' => '',
         ])->assertStatus(422)->assertJsonValidationErrors(['tier', 'duration_days', 'benefits']);
 
         $this->postJson('/_test/plan', [
-            'name' => 'VIP Bronze', 'tier' => 'silver', 'icon' => 'medal', 'price' => '9,90', 'duration_days' => 30, 'benefits' => "A\nB",
-        ])->assertOk()->assertJsonPath('price_cents', 990)->assertJsonPath('slug', 'vip-bronze');
+            'name' => 'VIP Bronze', 'tier' => 'silver', 'icon' => 'medal', 'price' => '10', 'duration_days' => 30, 'benefits' => "A\nB",
+        ])->assertOk()->assertJsonPath('price_cents', 1000)->assertJsonPath('slug', 'vip-bronze');
     }
 
     public function test_banner_exige_imagem_larga_ao_criar(): void

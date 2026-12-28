@@ -4,6 +4,7 @@
         ['route' => 'home', 'label' => 'Início', 'match' => 'home'],
         ['route' => 'products.index', 'label' => 'Produtos', 'match' => 'products.*'],
         ['route' => 'vip', 'label' => 'Planos VIP', 'match' => 'vip'],
+        ['route' => 'topups.index', 'label' => 'Doar', 'match' => 'topups.*'],
         ['route' => 'info', 'label' => 'Informações', 'match' => 'info'],
     ];
 @endphp

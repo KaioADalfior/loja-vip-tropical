@@ -28,11 +28,12 @@ class AccountTest extends TestCase
         $this->actingAs($customer->fresh(), 'customer');
         $this->get('/minha-conta')->assertOk()
             ->assertSee('Olá, Gustavo!')
-            ->assertSee('R$ 110,10') // 200,00 − 89,90
-            ->assertSee('Extrato de créditos')
+            ->assertSee('110 TPP') // 200 − 90
+            ->assertSee('Extrato de Tropical Points')
             ->assertSee("Pedido {$order->code}")
-            ->assertSee('− R$ 89,90')
-            ->assertSee('+ R$ 200,00')
+            ->assertSee('− 90 TPP')
+            ->assertSee('+ 200 TPP')
+            ->assertSee('Minhas doações')->assertSee('doou R$ 25,00')
             ->assertSee($order->code)
             ->assertSee('REC-ABCDEF')
             ->assertSee('Aguardando pagamento');

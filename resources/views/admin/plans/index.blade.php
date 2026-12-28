@@ -15,7 +15,7 @@
                         <small>{{ \App\Models\VipPlan::TIERS[$plan->tier] ?? $plan->tier }} · {{ $plan->duration_days }} dias</small>
                     </div>
                 </header>
-                <p class="admin-plan__price admin-money">{{ \App\Support\Money::brl($plan->price_cents) }}</p>
+                <p class="admin-plan__price admin-money">{{ \App\Support\Points::format($plan->price_cents) }}</p>
                 <div class="admin-plan__badges">
                     <span @class(['admin-badge', 'is-on' => $plan->is_active])>{{ $plan->is_active ? 'Ativo' : 'Inativo' }}</span>
                     @if ($plan->is_recommended)<span class="admin-badge is-gold"><x-icon name="star" /> Recomendado</span>@endif

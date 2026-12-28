@@ -7,7 +7,7 @@ use App\Http\Requests\Admin\VipPlanRequest;
 use App\Models\VipComparisonRow;
 use App\Models\VipPlan;
 use App\Services\Audit\AuditLogger;
-use App\Support\Money;
+use App\Support\Points;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -36,7 +36,7 @@ class VipPlanController extends Controller
             return $plan;
         });
 
-        $audit->record('plan.created', "Plano \"{$plan->name}\" criado", $plan, ['preço' => Money::brl($plan->price_cents)]);
+        $audit->record('plan.created', "Plano \"{$plan->name}\" criado", $plan, ['preço' => Points::format($plan->price_cents)]);
 
         return redirect()->route('admin.plans.index')->with('success', "Plano \"{$plan->name}\" criado.");
     }
@@ -73,8 +73,8 @@ class VipPlanController extends Controller
 
         if (isset($changes['price_cents'])) {
             $audit->record('plan.price_changed', "Preço do plano \"{$plan->name}\" alterado", $plan, [
-                'de' => Money::brl((int) $changes['price_cents']['de']),
-                'para' => Money::brl((int) $changes['price_cents']['para']),
+                'de' => Points::format((int) $changes['price_cents']['de']),
+                'para' => Points::format((int) $changes['price_cents']['para']),
             ]);
         }
 

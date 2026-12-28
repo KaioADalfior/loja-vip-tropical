@@ -7,21 +7,21 @@
             <div class="flex-1">
                 <p class="eyebrow">Pedido <span class="font-mono">{{ $order->code }}</span></p>
                 <h1 class="mt-1 text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">{{ match ($order->status) {
-                    \App\Models\Order::STATUS_PAID => 'Compra concluída!',
+                    \App\Models\Order::STATUS_PAID => 'Pedido concluído!',
                     \App\Models\Order::STATUS_REFUNDED => 'Pedido estornado',
                     \App\Models\Order::STATUS_CANCELED => 'Pedido cancelado',
                     default => 'Pedido registrado, '.$order->firstName().'!',
                 } }}</h1>
                 <p class="mt-2 text-[15px] leading-7 text-ink-600">
                     @if ($order->isPaid())
-                        {{ $order->payment_provider === \App\Models\Order::PROVIDER_CREDITS ? 'Pago com seus créditos.' : 'Pagamento confirmado.' }}
+                        {{ $order->payment_provider === \App\Models\Order::PROVIDER_CREDITS ? 'Pago com seus Tropical Points.' : 'Pagamento confirmado.' }}
                         A equipe foi avisada e vai liberar seus itens no servidor.
                     @elseif ($order->status === \App\Models\Order::STATUS_REFUNDED)
-                        O valor deste pedido voltou para os seus créditos. Em caso de dúvida, fale com a equipe no Discord.
+                        Os Tropical Points deste pedido voltaram para a sua conta. Em caso de dúvida, fale com a equipe no Discord.
                     @elseif ($order->status === \App\Models\Order::STATUS_CANCELED)
                         Este pedido foi cancelado. Em caso de dúvida, fale com a equipe no Discord.
                     @else
-                        Guarde o código <strong class="text-ink-900">{{ $order->code }}</strong>. Este pedido é anterior aos créditos: fale com a equipe no Discord para concluí-lo.
+                        Guarde o código <strong class="text-ink-900">{{ $order->code }}</strong>. Este pedido é anterior aos Tropical Points: fale com a equipe no Discord para concluí-lo.
                     @endif
                 </p>
             </div>

@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Os webhooks do Discord: três eventos de pedido e as recargas de créditos.
+ * Os webhooks do Discord: três eventos de pedido e as doações (que viram Tropical Points).
  * A URL fica criptografada no banco e nunca é serializada.
  */
 class DiscordWebhook extends Model
@@ -21,9 +21,9 @@ class DiscordWebhook extends Model
     /** Evento => [rótulo, descrição] — na ordem exibida no painel. */
     public const EVENTS = [
         self::PLACED => ['Pedido realizado', 'Quando um jogador finaliza um pedido.'],
-        self::CANCELED => ['Pedido cancelado', 'Quando um pedido é cancelado ou estornado em créditos.'],
-        self::PAID => ['Pedido pago', 'Quando um pedido é pago com créditos: libere os itens no servidor.'],
-        self::TOPUP => ['Recarga de créditos', 'Quando um jogador carrega créditos e o pagamento é confirmado.'],
+        self::CANCELED => ['Pedido cancelado', 'Quando um pedido é cancelado ou estornado em Tropical Points.'],
+        self::PAID => ['Pedido pago', 'Quando um pedido é pago com Tropical Points: libere os itens no servidor.'],
+        self::TOPUP => ['Doações', 'Quando um jogador faz uma doação, o pagamento é confirmado e os Tropical Points caem na conta.'],
     ];
 
     /** Eventos ligados a pedidos (aparecem na página do pedido no painel). */

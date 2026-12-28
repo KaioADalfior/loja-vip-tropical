@@ -2,7 +2,7 @@
 
 namespace App\Data;
 
-use App\Support\Money;
+use App\Support\Points;
 
 final readonly class VipPlanData
 {
@@ -23,19 +23,24 @@ final readonly class VipPlanData
 
     public function formattedPrice(): string
     {
-        return Money::brl($this->priceCents);
+        return Points::format($this->priceCents);
     }
 
     /**
-     * Preço total de 3 períodos com desconto, arredondado PARA BAIXO até terminar
-     * em ,90 (o desconto real nunca é menor que o anunciado).
+     * Preço total de 3 períodos com desconto, arredondado PARA BAIXO até um ponto inteiro
+     * (o desconto real nunca é menor que o anunciado).
      */
     public function quarterlyPriceCents(int $discountPercent): int
     {
         $raw = intdiv($this->priceCents * 3 * (100 - $discountPercent), 100);
-        $rounded = intdiv($raw, 100) * 100 + 90;
 
-        return max(90, $rounded > $raw ? $rounded - 100 : $rounded);
+        return max(Points::CENTS, Points::floor($raw));
+    }
+
+    /** Valor por mês no trimestral (arredondado para baixo, em pontos inteiros). */
+    public function quarterlyMonthlyCents(int $discountPercent): int
+    {
+        return Points::floor(intdiv($this->quarterlyPriceCents($discountPercent), 3));
     }
 
     public function durationLabel(): string
@@ -45,6 +50,6 @@ final readonly class VipPlanData
 
     public function formattedQuarterlyPrice(int $discountPercent): string
     {
-        return Money::brl($this->quarterlyPriceCents($discountPercent));
+        return Points::format($this->quarterlyPriceCents($discountPercent));
     }
 }

@@ -8,7 +8,7 @@ use App\Services\Payments\CheckoutLink;
 use App\Services\Payments\PaymentCheck;
 use App\Services\Payments\PaymentException;
 
-/** Pagamentos desligados: não é possível recarregar créditos e nada é cobrado. */
+/** Pagamentos desligados: não é possível doar e nada é cobrado. */
 class DisabledPaymentGateway implements PaymentGateway
 {
     public function isEnabled(): bool

@@ -17,7 +17,7 @@ class ProductPageTest extends TestCase
                 ->assertSee($product->formattedPrice())
                 ->assertSee('Benefícios inclusos')
                 ->assertSee('Voltar ao catálogo')
-                ->assertSee('Pagamento online em breve');
+                ->assertSee('Doações em breve');
 
             foreach ($product->benefits as $benefit) {
                 $response->assertSee($benefit);
@@ -36,11 +36,11 @@ class ProductPageTest extends TestCase
 
     public function test_preco_original_mostra_valor_riscado_e_desconto(): void
     {
-        // Kaiser GT Coupé: de R$ 79,90 por R$ 69,90 → 12% (arredondado para baixo)
+        // Kaiser GT Coupé: de 80 TPP por 70 TPP → 12,5% → 12% (arredondado para baixo)
         $this->get('/produtos/kaiser-gt-coupe')
             ->assertSee('-12%')
-            ->assertSee('R$ 79,90')
-            ->assertSee('R$ 69,90');
+            ->assertSee('80 TPP')
+            ->assertSee('70 TPP');
 
         $this->get('/produtos/vortex-gt-r')->assertDontSee('discount-tag--lg', false);
     }

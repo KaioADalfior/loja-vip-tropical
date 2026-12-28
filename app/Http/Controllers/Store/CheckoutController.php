@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
-/** Finalização da compra com créditos (com cupom opcional) e página do pedido. */
+/** Finalização do pedido com Tropical Points (com cupom opcional) e página do pedido. */
 class CheckoutController extends Controller
 {
     /** Pedidos feitos nesta sessão (pedidos antigos, de antes das contas de jogador). */
@@ -119,8 +119,8 @@ class CheckoutController extends Controller
         $applied->forget();
 
         $paid = $order->hasDiscount()
-            ? "Compra concluída! O pedido {$order->code} foi pago com seus créditos (cupom {$order->coupon_code}: -{$order->formattedDiscount()})."
-            : "Compra concluída! O pedido {$order->code} foi pago com seus créditos.";
+            ? "Pedido concluído! O pedido {$order->code} foi pago com seus Tropical Points (cupom {$order->coupon_code}: -{$order->formattedDiscount()})."
+            : "Pedido concluído! O pedido {$order->code} foi pago com seus Tropical Points.";
 
         return redirect()->route('orders.show', $order->code)->with('notice', $paid);
     }

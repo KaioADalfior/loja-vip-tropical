@@ -11,7 +11,7 @@ use InvalidArgumentException;
 use LogicException;
 use Tests\TestCase;
 
-/** Carteira de créditos: saldo sempre igual ao extrato, sem saldo negativo e sem edição do extrato. */
+/** Carteira de Tropical Points: saldo sempre igual ao extrato, sem saldo negativo e sem edição do extrato. */
 class WalletTest extends TestCase
 {
     public function test_credito_e_debito_geram_lancamentos_e_atualizam_o_saldo(): void
@@ -39,7 +39,7 @@ class WalletTest extends TestCase
             $this->fail('Deveria recusar por saldo insuficiente.');
         } catch (InsufficientBalance $e) {
             $this->assertSame(1, $e->missingCents);
-            $this->assertSame('Saldo insuficiente: faltam R$ 0,01 em créditos.', $e->getMessage());
+            $this->assertSame('Tropical Points insuficientes: faltam 0,01 TPP.', $e->getMessage());
         }
 
         $this->assertSame(1000, $customer->fresh()->balance_cents);

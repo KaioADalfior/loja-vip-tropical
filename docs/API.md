@@ -23,7 +23,7 @@ curl "http://localhost:8000/api/v1/products?categoria=helicopteros&ordem=menor-p
       "slug": "kestrel-turismo",
       "name": "Kestrel Turismo",
       "category": { "slug": "helicopteros", "name": "Helicópteros", "parent": null },
-      "price": { "cents": 14990, "formatted": "R$ 149,90", "currency": "BRL", "demo": true, "compare_cents": null, "discount_percent": null },
+      "price": { "points": 150, "cents": 15000, "formatted": "150 TPP", "currency": "TPP", "demo": true, "compare_cents": null, "discount_percent": null },
       "url": "http://localhost:8000/produtos/kestrel-turismo"
     }
   ],

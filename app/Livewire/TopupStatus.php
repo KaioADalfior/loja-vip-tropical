@@ -13,8 +13,8 @@ use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
- * Caixa de pagamento da recarga: botão "Pagar agora" (página da InfinitePay) e acompanhamento.
- * Quando o pagamento é confirmado, recarrega a página com os créditos já no saldo.
+ * Caixa de pagamento da doação: botão "Pagar agora" (página da InfinitePay) e acompanhamento.
+ * Quando o pagamento é confirmado, recarrega a página com os Tropical Points já no saldo.
  */
 class TopupStatus extends Component
 {

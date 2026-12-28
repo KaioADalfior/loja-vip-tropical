@@ -52,9 +52,9 @@ class DashboardController extends Controller
 
         $warnings = [
             ! app(\App\Services\Auth\DiscordOAuth::class)->isConfigured()
-                ? 'Defina DISCORD_CLIENT_ID e DISCORD_CLIENT_SECRET no .env: sem o login com Discord, os jogadores não conseguem entrar, recarregar nem comprar.' : null,
+                ? 'Defina DISCORD_CLIENT_ID e DISCORD_CLIENT_SECRET no .env: sem o login com Discord, os jogadores não conseguem entrar, doar nem fazer pedidos.' : null,
             $ipOn && ! str_starts_with((string) ($ip['public_url'] ?: config('app.url')), 'https://')
-                ? 'A InfinitePay está ligada, mas a loja não tem endereço público HTTPS: os avisos automáticos de pagamento não chegam e os créditos só entram quando o jogador volta para a loja depois de pagar. No computador, use INFINITEPAY_PUBLIC_URL com um túnel; na VPS, APP_URL com https.' : null,
+                ? 'A InfinitePay está ligada, mas a loja não tem endereço público HTTPS: os avisos automáticos de pagamento não chegam e os Tropical Points só entram quando o jogador volta para a loja depois de pagar. No computador, use INFINITEPAY_PUBLIC_URL com um túnel; na VPS, APP_URL com https.' : null,
             $ipOn && \App\Services\Payments\InfinitePayGateway::normalizeHandle((string) ($ip['handle'] ?? '')) === null
                 ? 'INFINITEPAY_ENABLED está ligado, mas a INFINITEPAY_HANDLE (InfiniteTag) está vazia ou inválida: os pagamentos continuam desligados.' : null,
         ];

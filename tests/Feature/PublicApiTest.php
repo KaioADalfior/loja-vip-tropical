@@ -47,8 +47,10 @@ class PublicApiTest extends TestCase
         $this->getJson('/api/v1/products/vortex-gt-r')
             ->assertOk()
             ->assertJsonPath('data.name', 'Vortex GT-R')
-            ->assertJsonPath('data.price.cents', 8990)
-            ->assertJsonPath('data.price.formatted', 'R$ 89,90');
+            ->assertJsonPath('data.price.cents', 9000)
+            ->assertJsonPath('data.price.points', 90)
+            ->assertJsonPath('data.price.currency', 'TPP')
+            ->assertJsonPath('data.price.formatted', '90 TPP');
 
         $this->getJson('/api/v1/products/nao-existe')->assertNotFound()->assertJsonPath('message', 'Produto não encontrado.');
     }

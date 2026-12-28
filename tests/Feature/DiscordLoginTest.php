@@ -162,8 +162,8 @@ class DiscordLoginTest extends TestCase
     {
         $this->get('/')->assertSee('Entrar com Discord')->assertDontSee('class="wallet-chip', false);
 
-        $customer = $this->loginCustomer($this->makeCustomer(['discord_avatar' => str_repeat('a', 32)], 4250));
-        $this->get('/')->assertSee('class="wallet-chip', false)->assertSee('R$ 42,50')
+        $customer = $this->loginCustomer($this->makeCustomer(['discord_avatar' => str_repeat('a', 32)], 4200));
+        $this->get('/')->assertSee('class="wallet-chip', false)->assertSee('42 TPP')
             ->assertSee('https://cdn.discordapp.com/avatars/', false)
             ->assertDontSee('Entrar com Discord');
 

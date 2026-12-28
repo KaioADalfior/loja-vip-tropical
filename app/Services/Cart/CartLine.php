@@ -3,7 +3,7 @@
 namespace App\Services\Cart;
 
 use App\Data\ProductData;
-use App\Support\Money;
+use App\Support\Points;
 
 final readonly class CartLine
 {
@@ -20,6 +20,6 @@ final readonly class CartLine
 
     public function formattedTotal(): string
     {
-        return Money::brl($this->totalCents());
+        return Points::format($this->totalCents());
     }
 }

@@ -24,9 +24,12 @@ class ComparePriceAndContactAdminTest extends AdminTestCase
         $this->from('/painel/produtos/create')->post('/painel/produtos', $base + ['compare_price' => '90,00'])
             ->assertSessionHasErrors(['compare_price_cents' => 'O preço original deve ser maior que o preço atual (ou fique em branco).']);
 
-        $this->post('/painel/produtos', $base + ['compare_price' => '149,90'])->assertRedirect();
-        $this->assertSame(14990, Product::where('slug', 'promo')->value('compare_price_cents'));
-        $this->get('/produtos/promo')->assertSee('-33%')->assertSee('R$ 149,90');
+        // Tropical Points são inteiros: fração é recusada.
+        $this->post('/painel/produtos', $base + ['compare_price' => '149,90'])->assertSessionHasErrors('compare_price_cents');
+
+        $this->post('/painel/produtos', $base + ['compare_price' => '150'])->assertRedirect();
+        $this->assertSame(15000, Product::where('slug', 'promo')->value('compare_price_cents'));
+        $this->get('/produtos/promo')->assertSee('-33%')->assertSee('150 TPP');
 
         // Apagar o campo remove a promoção.
         $product = Product::where('slug', 'promo')->first();
