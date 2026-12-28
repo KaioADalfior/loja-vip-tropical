@@ -16,6 +16,8 @@ class CreditSettings
     public const DEFAULT_MAX = 50000;
     public const LIMIT_MIN = 100;      // mínimo da InfinitePay: R$ 1,00
     public const LIMIT_MAX = 500000;   // teto de segurança por recarga: R$ 5.000,00
+    // Bônus pode passar de 100% (100% dobra, 500% = 6x). O teto só evita erro de digitação (um zero a mais).
+    public const BONUS_MAX_PERCENT = 10000;
 
     public function __construct(private StoreSettings $settings) {}
 
@@ -48,7 +50,7 @@ class CreditSettings
             $min = (int) ($tier['min'] ?? 0);
             $percent = (int) ($tier['percent'] ?? 0);
 
-            if ($min >= self::LIMIT_MIN && $percent >= 1 && $percent <= 100) {
+            if ($min >= self::LIMIT_MIN && $percent >= 1 && $percent <= self::BONUS_MAX_PERCENT) {
                 $tiers[$min] = ['min' => $min, 'percent' => $percent];
             }
         }

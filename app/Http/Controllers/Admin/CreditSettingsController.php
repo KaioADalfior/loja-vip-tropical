@@ -36,7 +36,7 @@ class CreditSettingsController extends Controller
             'packages.*' => ['nullable', 'string', 'max:12'],
             'bonus' => ['array', 'max:'.self::MAX_TIERS],
             'bonus.*.min' => ['nullable', 'string', 'max:12'],
-            'bonus.*.percent' => ['nullable', 'integer', 'between:1,100'],
+            'bonus.*.percent' => ['nullable', 'integer', 'between:1,'.CreditSettings::BONUS_MAX_PERCENT],
         ], [], ['min' => 'valor mínimo', 'max' => 'valor máximo', 'bonus.*.percent' => 'porcentagem do bônus']);
 
         $min = Points::parse($data['min']);

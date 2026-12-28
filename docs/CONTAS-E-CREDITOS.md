@@ -51,8 +51,9 @@ ID, nome de usuário, nome de exibição, avatar e e-mail verificado (escopos `i
 
 - **Valores prontos:** até 6 botões (padrão: R$ 10, 25, 50 e 100), sempre em reais inteiros.
 - **Valor mínimo e máximo** por doação (padrão: R$ 5 a R$ 500; o mínimo da InfinitePay é R$ 1).
-- **Bônus por faixa:** ex.: a partir de R$ 50, +10% → doou R$ 50, recebe 55 TPP. Vale a maior faixa alcançada,
-  arredondado para baixo em pontos inteiros. Sem faixas, sem bônus. O bônus fica gravado na doação quando ela é criada.
+- **Bônus por faixa:** ex.: a partir de R$ 50, +10% → doou R$ 50, recebe 55 TPP. Vale a maior faixa alcançada
+  (R$ 50 a R$ 99 usa a faixa de R$ 50; R$ 100 em diante, a de R$ 100…), sobre o valor inteiro da doação,
+  arredondado para baixo em pontos inteiros. Pode passar de 100% (+100% dobra; teto de 10.000% só contra erro de digitação). Sem faixas, sem bônus. O bônus fica gravado na doação quando ela é criada.
 - Uma doação não paga em `INFINITEPAY_EXPIRATION_HOURS` (padrão 24 h) é cancelada automaticamente.
 
 ## Cupons de desconto (Painel → Cupons)
@@ -64,7 +65,7 @@ Tropical Points (não nas doações).
 | Campo | Para que serve |
 |---|---|
 | **Código** | O que o jogador digita (ex.: `TROPICAL10`). Maiúsculas e minúsculas são iguais |
-| **Desconto (%)** | De 1% a 100%. O desconto é arredondado para baixo, em centavos. 100% deixa o pedido de graça |
+| **Desconto (%)** | De 1% a 100%. O desconto é arredondado para baixo, em pontos inteiros. 100% deixa o pedido de graça |
 | **Limite de usos** | Total de pedidos que podem usar o cupom (vazio = sem limite) |
 | **Usos por jogador** | Quantas vezes cada conta do Discord pode usar (padrão 1) |
 | **Compra mínima** | Valor do carrinho, antes do desconto, para o cupom valer |

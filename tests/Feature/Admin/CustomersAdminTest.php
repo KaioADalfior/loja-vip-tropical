@@ -112,11 +112,42 @@ class CustomersAdminTest extends AdminTestCase
         $this->put('/painel/creditos', ['min' => '0,50', 'max' => '300,00'])->assertSessionHasErrors('min');
         $this->put('/painel/creditos', ['min' => '10,00', 'max' => '5,00'])->assertSessionHasErrors('max');
         $this->put('/painel/creditos', ['min' => '10,00', 'max' => '100,00', 'packages' => ['500,00']])->assertSessionHasErrors('packages.0');
-        $this->put('/painel/creditos', ['min' => '10,00', 'max' => '100,00', 'bonus' => [['min' => '50,00', 'percent' => 150]]])->assertSessionHasErrors('bonus.0.percent');
+        $this->put('/painel/creditos', ['min' => '10,00', 'max' => '100,00', 'bonus' => [['min' => '50,00', 'percent' => 0]]])->assertSessionHasErrors('bonus.0.percent');
+        $this->put('/painel/creditos', ['min' => '10,00', 'max' => '100,00', 'bonus' => [['min' => '50,00', 'percent' => CreditSettings::BONUS_MAX_PERCENT + 1]]])->assertSessionHasErrors('bonus.0.percent');
         // Doações só em reais inteiros.
         $this->put('/painel/creditos', ['min' => '5,50', 'max' => '100'])->assertSessionHasErrors('min');
         $this->put('/painel/creditos', ['min' => '5', 'max' => '100', 'packages' => ['25,50']])->assertSessionHasErrors('packages.0');
         $this->assertSame(500, app(CreditSettings::class)->min());
+    }
+
+    public function test_bonus_pode_passar_de_100_por_cento(): void
+    {
+        $this->asOwner();
+
+        // As faixas do print: 10 → 100%, 50 → 190%, 100 → 250%, 500 → 370%, 1000 → 500%.
+        $this->put('/painel/creditos', [
+            'min' => '10', 'max' => '5000',
+            'bonus' => [
+                ['min' => '10', 'percent' => 100], ['min' => '50', 'percent' => 190], ['min' => '100', 'percent' => 250],
+                ['min' => '500', 'percent' => 370], ['min' => '1000', 'percent' => 500],
+            ],
+        ])->assertRedirect('/painel/creditos')->assertSessionHasNoErrors();
+
+        $credits = app(CreditSettings::class);
+        $this->assertCount(5, $credits->bonusTiers());
+        $this->assertSame(1000, $credits->bonusFor(1000));       // doou R$ 10  → +10 TPP (100%)
+        $this->assertSame(9500, $credits->bonusFor(5000));       // doou R$ 50  → +95 TPP (190%)
+        $this->assertSame(18800, $credits->bonusFor(9900));      // doou R$ 99  → +188 TPP (190%, arredondado para baixo)
+        $this->assertSame(500000, $credits->bonusFor(100000));   // doou R$ 1.000 → +5.000 TPP (500%)
+
+        // O formulário mostra o valor salvo e não limita mais a 100.
+        $this->get('/painel/creditos')->assertOk()
+            ->assertSee('value="370"', false)
+            ->assertSee('max="'.CreditSettings::BONUS_MAX_PERCENT.'"', false)
+            ->assertDontSee('max="100"', false);
+
+        // A página de doação mostra a faixa acima de 100%.
+        $this->actingAs($this->makeCustomer(), 'customer')->get('/doar')->assertOk()->assertSee('+190%')->assertSee('+500%');
     }
 
     public function test_menu_do_painel_tem_jogadores_e_doacoes(): void

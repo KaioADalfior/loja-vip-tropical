@@ -25,14 +25,14 @@
 
             <section class="admin-card">
                 <h2 class="admin-card__title"><x-icon name="gift" /> Bônus por faixa</h2>
-                <p class="admin-card__text">Ex.: a partir de R$ 50, +10% → doou R$ 50, recebe 55 TPP. Vale a maior faixa alcançada, e o bônus é arredondado para baixo em pontos inteiros. Deixe tudo vazio para não dar bônus. O bônus fica gravado na doação no momento em que ela é criada.</p>
+                <p class="admin-card__text">Ex.: a partir de R$ 50, +10% → doou R$ 50, recebe 55 TPP. Pode passar de 100%: +100% dobra (doou R$ 50, recebe 100 TPP). Vale a maior faixa alcançada, e o bônus é arredondado para baixo em pontos inteiros. Deixe tudo vazio para não dar bônus. O bônus fica gravado na doação no momento em que ela é criada.</p>
                 @foreach ($tiers as $i => $tier)
                     <div class="admin-grid-2">
                         <x-admin.field :name="'bonus['.$i.'][min]'" :for="'bonus-min-'.$i" :label="'A partir de (R$)'">
                             <input type="text" id="bonus-min-{{ $i }}" name="bonus[{{ $i }}][min]" value="{{ $tier['min'] }}" inputmode="numeric" maxlength="8" placeholder="Ex.: 50">
                         </x-admin.field>
                         <x-admin.field :name="'bonus['.$i.'][percent]'" :for="'bonus-percent-'.$i" :label="'Bônus (%)'">
-                            <input type="number" id="bonus-percent-{{ $i }}" name="bonus[{{ $i }}][percent]" value="{{ $tier['percent'] }}" min="1" max="100" placeholder="Ex.: 10">
+                            <input type="number" id="bonus-percent-{{ $i }}" name="bonus[{{ $i }}][percent]" value="{{ $tier['percent'] }}" min="1" max="{{ \App\Services\Wallet\CreditSettings::BONUS_MAX_PERCENT }}" placeholder="Ex.: 10">
                         </x-admin.field>
                     </div>
                 @endforeach
