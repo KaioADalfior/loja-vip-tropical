@@ -83,6 +83,9 @@ artisan admin:create --owner
 Use o comando `artisan` (sem `php` na frente): ele roda como o usuário da loja e evita arquivos do
 banco com dono errado.
 
+Só o primeiro (Dono) precisa do console. Os outros usuários são criados no próprio painel, na aba
+**Equipe**, onde o Dono escolhe as áreas que cada um acessa.
+
 Outros comandos úteis no console:
 
 ```

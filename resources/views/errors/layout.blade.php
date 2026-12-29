@@ -33,7 +33,11 @@
         <h1>@yield('title')</h1>
         <p>@yield('message')</p>
         <div class="actions">
-            <a href="{{ url('/') }}" class="primary">Voltar ao início</a>
+            @if (request()->is(config('store.admin_path', 'painel').'*') && auth('admin')->check())
+                <a href="{{ route('admin.dashboard') }}" class="primary">Voltar ao painel</a>
+            @else
+                <a href="{{ url('/') }}" class="primary">Voltar ao início</a>
+            @endif
             @hasSection('secondary')
                 @yield('secondary')
             @endif

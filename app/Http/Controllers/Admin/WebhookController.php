@@ -21,7 +21,7 @@ class WebhookController extends Controller
 {
     public function edit(): View
     {
-        Gate::authorize('manage-settings');
+        Gate::authorize('area.webhooks');
 
         return view('admin.webhooks.edit', ['masked' => DiscordWebhook::maskedAll()]);
     }
@@ -64,7 +64,7 @@ class WebhookController extends Controller
 
     public function test(Request $request, string $event, DiscordWebhookClient $client, AuditLogger $audit): RedirectResponse
     {
-        Gate::authorize('manage-settings');
+        Gate::authorize('area.webhooks');
 
         $url = DiscordWebhook::urlFor($event);
         $label = DiscordWebhook::label($event);

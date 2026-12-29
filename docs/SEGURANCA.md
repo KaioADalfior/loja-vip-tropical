@@ -13,20 +13,30 @@ Os itens marcados com 🔧 foram corrigidos nesta etapa.
 | 🔧 Bloqueio de 5 minutos após **20 erros do mesmo IP**, somando todos os e-mails (evita testar uma senha em muitas contas) | Corrigido |
 | Sessão renovada a cada login; logout invalida a sessão e o token | OK |
 | Administrador desativado perde o acesso na próxima página | OK |
+| Senha trocada (na Equipe, em Minha senha ou pelo terminal) encerra as outras sessões daquele usuário | OK |
 | `admin:password` encerra todas as sessões abertas | OK |
 | Painel sem cache, fora do Google (`noindex`) e sem poder ser embutido em outro site | OK |
-| Não existe cadastro de administrador pela web (apenas `php artisan admin:create`) | OK |
+| Cadastro de usuários pela web só na aba **Equipe**, só para o Dono (não pode ser delegada) | OK |
+| O Dono não consegue se rebaixar nem se desativar, e a loja sempre fica com pelo menos um Dono ativo | OK |
 
 ## 2. Permissões
 
-| Área | Dono | Administrador |
+O Dono acessa tudo. Cada Administrador acessa só as áreas marcadas na aba **Equipe**; cada rota do painel
+exige a permissão da sua área (gate `area.<chave>`), não basta esconder o menu.
+
+| Área (chave) | Dono | Administrador |
 |---|---|---|
-| Pedidos, produtos, categorias, planos, banners, logs | ✔ | ✔ |
-| Ver CPF completo de um pedido (fica registrado nos Logs) | ✔ | ✘ |
-| Webhooks e Configurações | ✔ | ✘ |
+| Pedidos (`orders`), Jogadores (`customers`), Doações (`topups`) | ✔ | se marcado |
+| Estornar (`orders.refund`), Ver CPF (`orders.cpf`), Ajustar saldo (`customers.balance`), Bloquear (`customers.block`) | ✔ | se marcado **e** com a área principal |
+| Produtos, Categorias, Planos VIP, Banners, Logs | ✔ | se marcado |
+| Cupons, Doações e bônus, Webhooks, Configurações | ✔ | se marcado |
+| Equipe (usuários e permissões) | ✔ | ✘ nunca |
 | Marcar pedido como pago | ✘ (apenas a integração de pagamento) | ✘ |
 
-🔧 O formulário de Configurações agora recusa quem não é Dono **antes** de validar os campos.
+Administradores antigos (sem áreas salvas) mantêm o acesso de antes: pedidos, jogadores, doações, produtos,
+categorias, planos, banners e logs.
+
+🔧 Os formulários protegidos recusam quem não tem a área **antes** de validar os campos.
 Um teste automático percorre **todas** as rotas do painel e confirma que nenhuma abre sem login.
 
 ## 3. API pública (`/api/v1`)

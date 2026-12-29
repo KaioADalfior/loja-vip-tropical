@@ -56,7 +56,7 @@ class CustomerController extends Controller
     /** Ajuste manual de saldo (somente Dono, com motivo; fica no extrato e nos Logs). */
     public function adjust(Request $request, Customer $customer, Wallet $wallet, AuditLogger $audit): RedirectResponse
     {
-        Gate::authorize('manage-settings');
+        Gate::authorize('area.customers.balance');
 
         $data = $request->validate([
             'direction' => ['required', 'in:credit,debit'],
@@ -92,7 +92,7 @@ class CustomerController extends Controller
 
     public function block(Request $request, Customer $customer, AuditLogger $audit): RedirectResponse
     {
-        Gate::authorize('manage-settings');
+        Gate::authorize('area.customers.block');
 
         $reason = trim((string) $request->validate(['block_reason' => ['required', 'string', 'min:5', 'max:200']], [], ['block_reason' => 'motivo'])['block_reason']);
         $customer->forceFill(['is_blocked' => true, 'blocked_reason' => $reason, 'remember_token' => null])->save();
@@ -103,7 +103,7 @@ class CustomerController extends Controller
 
     public function unblock(Customer $customer, AuditLogger $audit): RedirectResponse
     {
-        Gate::authorize('manage-settings');
+        Gate::authorize('area.customers.block');
 
         $customer->forceFill(['is_blocked' => false, 'blocked_reason' => null])->save();
         $audit->record('customer.unblocked', "Jogador {$customer->displayName()} desbloqueado", $customer, ['discord' => $customer->discord_id]);

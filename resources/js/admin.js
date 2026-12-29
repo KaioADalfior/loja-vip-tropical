@@ -115,8 +115,41 @@ function initFlash() {
     });
 }
 
+/* Equipe: esconde as áreas quando o nível é Dono e trava as sub-permissões sem a área principal */
+function initTeamForm() {
+    const form = document.querySelector('[data-team-form]');
+    if (!form) return;
+
+    const permissions = form.querySelector('[data-permissions]');
+    const ownerNote = form.querySelector('[data-owner-note]');
+
+    const syncRole = () => {
+        const checked = form.querySelector('[data-role-input]:checked');
+        if (!checked) return; // a própria conta do Dono não mostra a escolha
+        const owner = checked.value === 'owner';
+        if (permissions) permissions.hidden = owner;
+        if (ownerNote) ownerNote.hidden = !owner;
+    };
+
+    const syncSubs = () => {
+        form.querySelectorAll('[data-parent]').forEach((label) => {
+            const parent = form.querySelector(`[data-perm="${label.dataset.parent}"]`);
+            const input = label.querySelector('input');
+            const enabled = Boolean(parent && parent.checked);
+            input.disabled = !enabled;
+            label.classList.toggle('is-disabled', !enabled);
+        });
+    };
+
+    form.querySelectorAll('[data-role-input]').forEach((input) => input.addEventListener('change', syncRole));
+    form.querySelectorAll('[data-perm]').forEach((input) => input.addEventListener('change', syncSubs));
+    syncRole();
+    syncSubs();
+}
+
 initSidebar();
 initConfirm();
+initTeamForm();
 initSlug();
 initImageInputs();
 initSecretFields();

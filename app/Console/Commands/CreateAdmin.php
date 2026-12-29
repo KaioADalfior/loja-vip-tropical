@@ -78,6 +78,6 @@ class CreateAdmin extends Command
 
     public static function passwordRule(): Password
     {
-        return Password::min(10)->mixedCase()->numbers();
+        return Admin::passwordRule();
     }
 }

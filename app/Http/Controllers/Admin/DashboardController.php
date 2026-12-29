@@ -18,23 +18,31 @@ class DashboardController extends Controller
 {
     public function __invoke(\Illuminate\Http\Request $request): View
     {
-        $categories = Category::ordered()->with('parent')->withCount('products')->get();
+        /** @var Admin $admin */
+        $admin = $request->user('admin');
+        $can = fn (string $area) => $admin->canAccess($area);
+
+        // Cada quadro só é calculado e mostrado para quem tem a área correspondente.
+        $stats = [
+            ['area' => 'products', 'label' => 'Produtos ativos', 'value' => fn () => Product::where('is_active', true)->count(), 'total' => fn () => Product::count(), 'icon' => 'package', 'route' => 'admin.products.index'],
+            ['area' => 'categories', 'label' => 'Categorias', 'value' => fn () => Category::where('is_active', true)->count(), 'total' => fn () => Category::count(), 'icon' => 'folder', 'route' => 'admin.categories.index'],
+            ['area' => 'plans', 'label' => 'Planos VIP ativos', 'value' => fn () => VipPlan::where('is_active', true)->count(), 'total' => fn () => VipPlan::count(), 'icon' => 'crown', 'route' => 'admin.plans.index'],
+            ['area' => 'products', 'label' => 'Visitas a produtos (7 dias)', 'value' => fn () => (int) ProductViewStat::where('date', '>=', now()->subDays(6)->toDateString())->sum('views'), 'total' => null, 'icon' => 'eye', 'route' => 'admin.products.index'],
+            ['area' => 'orders', 'label' => 'Pedidos pagos', 'value' => fn () => Order::where('status', Order::STATUS_PAID)->count(), 'total' => fn () => Order::count(), 'icon' => 'receipt', 'route' => 'admin.orders.index'],
+            ['area' => 'customers', 'label' => 'Jogadores', 'value' => fn () => \App\Models\Customer::count(), 'total' => null, 'icon' => 'users', 'route' => 'admin.customers.index'],
+        ];
 
         return view('admin.dashboard', [
-            'stats' => [
-                ['label' => 'Produtos ativos', 'value' => Product::where('is_active', true)->count(), 'total' => Product::count(), 'icon' => 'package', 'route' => 'admin.products.index'],
-                ['label' => 'Categorias', 'value' => $categories->where('is_active', true)->count(), 'total' => $categories->count(), 'icon' => 'folder', 'route' => 'admin.categories.index'],
-                ['label' => 'Planos VIP ativos', 'value' => VipPlan::where('is_active', true)->count(), 'total' => VipPlan::count(), 'icon' => 'crown', 'route' => 'admin.plans.index'],
-                ['label' => 'Visitas a produtos (7 dias)', 'value' => (int) ProductViewStat::where('date', '>=', now()->subDays(6)->toDateString())->sum('views'), 'total' => null, 'icon' => 'eye', 'route' => 'admin.products.index'],
-                ['label' => 'Pedidos pagos', 'value' => Order::where('status', Order::STATUS_PAID)->count(), 'total' => Order::count(), 'icon' => 'receipt', 'route' => 'admin.orders.index'],
-                ['label' => 'Jogadores', 'value' => \App\Models\Customer::count(), 'total' => null, 'icon' => 'users', 'route' => 'admin.customers.index'],
-            ],
+            'stats' => collect($stats)->filter(fn ($stat) => $can($stat['area']))
+                ->map(fn ($stat) => ['value' => ($stat['value'])(), 'total' => $stat['total'] ? ($stat['total'])() : null] + $stat)
+                ->values()->all(),
+            'can' => $can,
             'missingWebhooks' => collect(DiscordWebhook::EVENTS)
                 ->filter(fn ($v, $event) => ! DiscordWebhook::where('event', $event)->exists())
                 ->map(fn ($v) => $v[0])->values(),
-            'recentLogs' => AuditLog::with('admin')->latest('id')->limit(8)->get(),
-            'notificationFailures' => OrderNotification::where('status', 'failed')->count(),
-            'recentProducts' => Product::with('category.parent')->latest('updated_at')->limit(5)->get(),
+            'recentLogs' => $can('logs') ? AuditLog::with('admin')->latest('id')->limit(8)->get() : null,
+            'notificationFailures' => $can('orders') ? OrderNotification::where('status', 'failed')->count() : 0,
+            'recentProducts' => $can('products') ? Product::with('category.parent')->latest('updated_at')->limit(5)->get() : null,
             'adminCount' => Admin::where('is_active', true)->count(),
             'securityWarnings' => $this->securityWarnings($request),
         ]);

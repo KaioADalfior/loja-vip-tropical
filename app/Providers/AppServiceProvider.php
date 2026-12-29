@@ -80,11 +80,14 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(20)->by('checkout-day:'.$request->ip()),
         ]);
 
-        // Apenas o Dono altera as configurações gerais da loja.
-        Gate::define('manage-settings', fn (Admin $admin) => $admin->isOwner());
+        // Permissão por área do painel ("area.orders", "area.orders.refund"...): o Dono acessa tudo,
+        // os demais só o que o Dono marcou na aba Equipe.
+        foreach (array_keys(Admin::AREAS) as $area) {
+            Gate::define("area.{$area}", fn (Admin $admin) => $admin->canAccess($area));
+        }
 
-        // Cupons de desconto mexem no valor das vendas: também só o Dono.
-        Gate::define('manage-coupons', fn (Admin $admin) => $admin->isOwner());
+        // A Equipe (criar usuários e dar acessos) é só do Dono e não pode ser delegada.
+        Gate::define('manage-team', fn (Admin $admin) => $admin->isOwner());
 
         // Disponibiliza as configurações públicas da loja para as views da loja e do painel.
         View::composer(['components.layouts.store', 'components.store.*', 'store.*', 'components.layouts.admin', 'admin.*'], function ($view) {

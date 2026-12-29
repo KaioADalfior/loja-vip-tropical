@@ -100,7 +100,7 @@
                 <p class="admin-card__text">Dados completos de cada compra ficam no pedido (LGPD).</p>
             </section>
 
-            @can('manage-settings')
+            @can('area.customers.balance')
                 <section class="admin-card">
                     <h2 class="admin-card__title"><x-icon name="sliders-horizontal" /> Ajustar saldo</h2>
                     <p class="admin-card__text">Use para TPP de evento, correções ou devoluções. Fica no extrato do jogador e nos Logs.</p>
@@ -124,7 +124,9 @@
                         <x-ui.button type="submit" size="sm" icon="check">Aplicar ajuste</x-ui.button>
                     </form>
                 </section>
+            @endcan
 
+            @can('area.customers.block')
                 <section class="admin-card">
                     <h2 class="admin-card__title"><x-icon name="shield-alert" /> Acesso</h2>
                     @if ($customer->is_blocked)

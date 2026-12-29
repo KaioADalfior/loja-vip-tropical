@@ -639,3 +639,136 @@
 .admin-badge-stack .admin-badge {
     margin: 2px 4px 2px 0;
 }
+
+/* Equipe (usuários do painel e permissões por área) */
+.admin-form--narrow {
+    max-width: 560px;
+}
+
+.admin-team-roles {
+    display: grid;
+    gap: 10px;
+}
+
+@media (min-width: 640px) {
+    .admin-team-roles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.admin-team-role {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    cursor: pointer;
+    background: var(--c-bg-2);
+    border: 1px solid var(--c-border-strong);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.admin-team-role:has(input:checked) {
+    border-color: var(--c-blue);
+    box-shadow: 0 0 0 3px var(--c-blue-a20);
+}
+
+.admin-team-role input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    appearance: none;
+    cursor: pointer;
+    background: var(--c-bg);
+    border: 2px solid var(--c-border-strong);
+    border-radius: 50%;
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.admin-team-role input:checked {
+    background: var(--c-blue);
+    border-color: var(--c-blue);
+    box-shadow: inset 0 0 0 3px var(--c-bg);
+}
+
+.admin-team-role input:focus-visible {
+    outline: 2px solid var(--c-blue-hover);
+    outline-offset: 2px;
+}
+
+.admin-team-role span {
+    display: grid;
+    gap: 2px;
+    font-size: var(--fs-sm);
+}
+
+.admin-team-role small {
+    font-size: 0.75rem;
+    color: var(--c-text-3);
+}
+
+.admin-perm-group {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.admin-perm-group + .admin-perm-group {
+    margin-top: 6px;
+    padding-top: 18px;
+    border-top: 1px solid var(--c-border);
+}
+
+.admin-perm-group legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 4px;
+    padding: 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--c-text-3);
+}
+
+.admin-perm-list {
+    display: grid;
+    gap: 14px;
+    clear: both;
+}
+
+.admin-perm.is-sub {
+    margin-left: 30px;
+}
+
+.admin-perm.is-disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.admin-team-areas {
+    max-width: 440px;
+    white-space: normal;
+}
+
+.admin-table tr.is-muted > td {
+    opacity: 0.6;
+}
+
+[data-owner-note] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+[data-owner-note][hidden] {
+    display: none;
+}
+
+[data-permissions][hidden] {
+    display: none;
+}

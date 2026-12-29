@@ -56,7 +56,7 @@ class OrderController extends Controller
     /** Mostra o CPF completo uma vez (somente Dono). Fica registrado nos logs. */
     public function revealCpf(Order $order, AuditLogger $audit): RedirectResponse
     {
-        Gate::authorize('manage-settings');
+        Gate::authorize('area.orders.cpf');
 
         $audit->record('order.cpf_viewed', "CPF do pedido {$order->code} visualizado", $order, ['pedido' => $order->code]);
 
@@ -79,7 +79,7 @@ class OrderController extends Controller
     /** Devolve os Tropical Points de um pedido pago ao saldo do jogador (somente Dono). */
     public function refund(Request $request, Order $order, AuditLogger $audit, Wallet $wallet, OrderNotifier $notifier): RedirectResponse
     {
-        Gate::authorize('manage-settings');
+        Gate::authorize('area.orders.refund');
         $admin = $request->user('admin');
 
         $refunded = DB::transaction(function () use ($order, $wallet, $admin) {

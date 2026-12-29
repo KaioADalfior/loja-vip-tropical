@@ -68,10 +68,17 @@ php artisan admin:create
 | `php artisan admin:create` | Cria um administrador (o primeiro vira Dono). Use `--owner` para criar outro Dono |
 | `php artisan admin:password email@exemplo.com` | Redefine a senha e encerra as sessões abertas |
 
-Papéis:
+Os demais usuários são criados pelo próprio painel, na aba **Equipe** (só o Dono vê):
 
-- **Dono:** acesso total, inclusive **Webhooks** e **Configurações** (nome, logo, Discord, e-mail, desconto VIP).
-- **Administrador:** pedidos, produtos, categorias, planos, banners e logs.
+- **Dono:** acesso total, inclusive a **Equipe** (criar usuários, trocar senhas, desativar e escolher o que cada um vê).
+- **Administrador:** acessa só as áreas que o Dono marcar, uma a uma: Pedidos (com Estornar e Ver CPF à parte),
+  Jogadores (com Ajustar saldo e Bloquear à parte), Doações, Produtos, Categorias, Planos VIP, Banners, Cupons,
+  Doações e bônus, Webhooks, Configurações e Logs. O menu e o início do painel mostram só o que foi liberado.
+- Administradores criados antes da Equipe (pelo terminal) ficam com o acesso de antes: pedidos, jogadores, doações,
+  produtos, categorias, planos, banners e logs. O Dono pode mudar isso editando o usuário.
+- Cada usuário troca a própria senha no ícone de chave, no topo do painel (**Minha senha**).
+- Não há exclusão: **desativar** tira o acesso na hora e mantém o histórico nos Logs. Trocar a senha de alguém
+  encerra as sessões abertas dele.
 
 Segurança do login: senha com hash bcrypt, bloqueio por 5 minutos após 5 tentativas incorretas,
 mensagem genérica de erro, sessão renovada a cada login e páginas do painel sem cache e fora do Google.

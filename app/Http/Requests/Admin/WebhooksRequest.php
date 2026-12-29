@@ -11,7 +11,7 @@ class WebhooksRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return Gate::allows('manage-settings');
+        return Gate::allows('area.webhooks');
     }
 
     protected function prepareForValidation(): void

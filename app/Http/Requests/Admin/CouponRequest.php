@@ -16,7 +16,7 @@ class CouponRequest extends FormRequest
 
     public function authorize(): bool
     {
-        return (bool) $this->user('admin')?->can('manage-coupons');
+        return (bool) $this->user('admin')?->can('area.coupons');
     }
 
     protected function prepareForValidation(): void

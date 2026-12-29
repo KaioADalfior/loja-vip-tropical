@@ -74,6 +74,7 @@ class AuthController extends Controller
         /** @var Admin $admin */
         $admin = Auth::guard('admin')->user();
         $admin->forceFill(['last_login_at' => now(), 'last_login_ip' => $request->ip()])->saveQuietly();
+        \App\Http\Middleware\EnsureAdminIsActive::rememberPassword($request, $admin);
 
         $audit->record('admin.login', "{$admin->name} entrou no painel", $admin, admin: $admin);
 

@@ -10,7 +10,7 @@ class StoreSettingsRequest extends FormRequest
     /** Somente o Dono (antes mesmo de validar os campos). */
     public function authorize(): bool
     {
-        return Gate::allows('manage-settings');
+        return Gate::allows('area.settings');
     }
 
     protected function prepareForValidation(): void

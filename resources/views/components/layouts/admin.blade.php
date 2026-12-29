@@ -1,23 +1,23 @@
 @props(['title' => 'Painel'])
 @php
     $admin = auth('admin')->user();
-    $nav = [
-        ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'layout-dashboard', 'label' => 'Dashboard'],
-        ['route' => 'admin.orders.index', 'match' => 'admin.orders.*', 'icon' => 'receipt', 'label' => 'Pedidos'],
-        ['route' => 'admin.customers.index', 'match' => 'admin.customers.*', 'icon' => 'users', 'label' => 'Jogadores'],
-        ['route' => 'admin.topups.index', 'match' => 'admin.topups.*', 'icon' => 'heart', 'label' => 'Doações'],
-        ['route' => 'admin.products.index', 'match' => 'admin.products.*', 'icon' => 'package', 'label' => 'Produtos'],
-        ['route' => 'admin.categories.index', 'match' => 'admin.categories.*', 'icon' => 'folder', 'label' => 'Categorias'],
-        ['route' => 'admin.plans.index', 'match' => 'admin.plans.*', 'icon' => 'crown', 'label' => 'Planos VIP'],
-        ['route' => 'admin.banners.index', 'match' => 'admin.banners.*', 'icon' => 'image', 'label' => 'Banners'],
-        ['route' => 'admin.logs.index', 'match' => 'admin.logs.*', 'icon' => 'scroll-text', 'label' => 'Logs'],
-    ];
-    if ($admin?->isOwner()) {
-        $nav[] = ['route' => 'admin.coupons.index', 'match' => 'admin.coupons.*', 'icon' => 'ticket', 'label' => 'Cupons'];
-        $nav[] = ['route' => 'admin.credits.edit', 'match' => 'admin.credits.*', 'icon' => 'gift', 'label' => 'Doações e bônus'];
-        $nav[] = ['route' => 'admin.webhooks.edit', 'match' => 'admin.webhooks.*', 'icon' => 'webhook', 'label' => 'Webhooks'];
-        $nav[] = ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'icon' => 'settings', 'label' => 'Configurações'];
-    }
+    // Cada item aparece só para quem tem a área (o Dono vê tudo). "Equipe" é só do Dono.
+    $nav = array_values(array_filter([
+        ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'layout-dashboard', 'label' => 'Dashboard', 'area' => null],
+        ['route' => 'admin.orders.index', 'match' => 'admin.orders.*', 'icon' => 'receipt', 'label' => 'Pedidos', 'area' => 'orders'],
+        ['route' => 'admin.customers.index', 'match' => 'admin.customers.*', 'icon' => 'users', 'label' => 'Jogadores', 'area' => 'customers'],
+        ['route' => 'admin.topups.index', 'match' => 'admin.topups.*', 'icon' => 'heart', 'label' => 'Doações', 'area' => 'topups'],
+        ['route' => 'admin.products.index', 'match' => 'admin.products.*', 'icon' => 'package', 'label' => 'Produtos', 'area' => 'products'],
+        ['route' => 'admin.categories.index', 'match' => 'admin.categories.*', 'icon' => 'folder', 'label' => 'Categorias', 'area' => 'categories'],
+        ['route' => 'admin.plans.index', 'match' => 'admin.plans.*', 'icon' => 'crown', 'label' => 'Planos VIP', 'area' => 'plans'],
+        ['route' => 'admin.banners.index', 'match' => 'admin.banners.*', 'icon' => 'image', 'label' => 'Banners', 'area' => 'banners'],
+        ['route' => 'admin.logs.index', 'match' => 'admin.logs.*', 'icon' => 'scroll-text', 'label' => 'Logs', 'area' => 'logs'],
+        ['route' => 'admin.coupons.index', 'match' => 'admin.coupons.*', 'icon' => 'ticket', 'label' => 'Cupons', 'area' => 'coupons'],
+        ['route' => 'admin.credits.edit', 'match' => 'admin.credits.*', 'icon' => 'gift', 'label' => 'Doações e bônus', 'area' => 'credits'],
+        ['route' => 'admin.webhooks.edit', 'match' => 'admin.webhooks.*', 'icon' => 'webhook', 'label' => 'Webhooks', 'area' => 'webhooks'],
+        ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'icon' => 'settings', 'label' => 'Configurações', 'area' => 'settings'],
+        $admin?->isOwner() ? ['route' => 'admin.team.index', 'match' => 'admin.team.*', 'icon' => 'shield', 'label' => 'Equipe', 'area' => null] : null,
+    ], fn ($item) => $item && ($item['area'] === null || $admin?->canAccess($item['area']))));
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR" class="admin-scale">
@@ -78,6 +78,9 @@
                     <strong>{{ $admin->name }}</strong>
                     <small>{{ \App\Models\Admin::ROLES[$admin->role] ?? $admin->role }}</small>
                 </span>
+                <a href="{{ route('admin.password.edit') }}" @class(['admin-icon-btn', 'is-active' => request()->routeIs('admin.password.*')]) title="Minha senha">
+                    <x-icon name="key-round" /><span class="visually-hidden">Minha senha</span>
+                </a>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
                     <button type="submit" class="admin-icon-btn" title="Sair">

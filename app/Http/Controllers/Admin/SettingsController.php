@@ -24,14 +24,14 @@ class SettingsController extends Controller
 
     public function edit(StoreSettings $settings): View
     {
-        Gate::authorize('manage-settings');
+        Gate::authorize('area.settings');
 
         return view('admin.settings.edit', ['settings' => $settings]);
     }
 
     public function update(StoreSettingsRequest $request, StoreSettings $settings, AuditLogger $audit): RedirectResponse
     {
-        Gate::authorize('manage-settings');
+        Gate::authorize('area.settings');
 
         $changed = [];
 

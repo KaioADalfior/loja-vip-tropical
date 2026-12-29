@@ -43,7 +43,7 @@
                                 <tr>
                                     <th scope="row" colspan="4" class="num">
                                         Cupom
-                                        @if ($order->coupon && auth('admin')->user()?->can('manage-coupons'))
+                                        @if ($order->coupon && auth('admin')->user()?->can('area.coupons'))
                                             <a href="{{ route('admin.coupons.edit', $order->coupon) }}" class="admin-link">{{ $order->couponLabel() }}</a>
                                         @else
                                             {{ $order->couponLabel() }}
@@ -140,7 +140,7 @@
                                 <code class="admin-cpf">{{ $revealedCpf }}</code>
                             @else
                                 <code class="admin-cpf">{{ $order->maskedCpf() }}</code>
-                                @can('manage-settings')
+                                @can('area.orders.cpf')
                                     <form method="POST" action="{{ route('admin.orders.reveal-cpf', $order) }}" class="admin-inline-form">
                                         @csrf
                                         <button type="submit" class="admin-link-btn"><x-icon name="eye" /> Mostrar</button>
@@ -155,11 +155,11 @@
                     <div><dt>WhatsApp</dt><dd>{{ \App\Support\Mask::formatPhone($order->customer_phone) ?? '—' }}</dd></div>
                     <div><dt>IP</dt><dd class="admin-muted">{{ $order->ip_address ?? '—' }}</dd></div>
                 </dl>
-                <p class="admin-card__text">Dados pessoais protegidos pela LGPD. Use apenas para atender este pedido.@can('manage-settings') Ver o CPF completo fica registrado nos logs.@endcan</p>
+                <p class="admin-card__text">Dados pessoais protegidos pela LGPD. Use apenas para atender este pedido.@can('area.orders.cpf') Ver o CPF completo fica registrado nos logs.@endcan</p>
             </section>
 
             @if ($order->isPaid() && $order->payment_provider === \App\Models\Order::PROVIDER_CREDITS && $order->customer_id)
-                @can('manage-settings')
+                @can('area.orders.refund')
                     <form method="POST" action="{{ route('admin.orders.refund', $order) }}" data-confirm="Estornar {{ $order->formattedTotal() }} para a conta do jogador e cancelar o pedido {{ $order->code }}?">
                         @csrf
                         <x-ui.button type="submit" variant="ghost" icon="refresh-cw" class="admin-btn-danger">Estornar em TPP</x-ui.button>

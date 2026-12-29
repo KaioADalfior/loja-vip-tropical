@@ -17,7 +17,7 @@ class CouponController extends Controller
 {
     public function index(): View
     {
-        Gate::authorize('manage-coupons');
+        Gate::authorize('area.coupons');
 
         $coupons = Coupon::withUses()->latest()->get();
         $paidWithCoupon = Order::whereNotNull('coupon_id')->where('status', Order::STATUS_PAID);
@@ -34,7 +34,7 @@ class CouponController extends Controller
 
     public function create(): View
     {
-        Gate::authorize('manage-coupons');
+        Gate::authorize('area.coupons');
 
         return view('admin.coupons.form', ['coupon' => new Coupon(['is_active' => true, 'percent' => 10, 'max_uses_per_customer' => 1]), 'orders' => collect()]);
     }
@@ -52,7 +52,7 @@ class CouponController extends Controller
 
     public function edit(Coupon $coupon): View
     {
-        Gate::authorize('manage-coupons');
+        Gate::authorize('area.coupons');
 
         $coupon->loadCount(['orders as uses_count' => fn ($q) => $q->whereIn('status', Coupon::COUNTED_STATUSES)]);
 
@@ -77,7 +77,7 @@ class CouponController extends Controller
 
     public function destroy(Request $request, Coupon $coupon, AuditLogger $audit): RedirectResponse
     {
-        Gate::authorize('manage-coupons');
+        Gate::authorize('area.coupons');
 
         // Cupom já usado fica no histórico: desative em vez de excluir.
         if ($coupon->orders()->exists()) {

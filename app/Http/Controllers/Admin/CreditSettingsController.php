@@ -20,14 +20,14 @@ class CreditSettingsController extends Controller
 
     public function edit(CreditSettings $credits): View
     {
-        Gate::authorize('manage-settings');
+        Gate::authorize('area.credits');
 
         return view('admin.credits.edit', ['credits' => $credits]);
     }
 
     public function update(Request $request, CreditSettings $credits, AuditLogger $audit): RedirectResponse
     {
-        Gate::authorize('manage-settings');
+        Gate::authorize('area.credits');
 
         $data = $request->validate([
             'min' => ['required', 'string', 'max:12'],
