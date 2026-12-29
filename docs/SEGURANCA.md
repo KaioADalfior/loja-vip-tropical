@@ -27,13 +27,13 @@ exige a permissão da sua área (gate `area.<chave>`), não basta esconder o men
 | Área (chave) | Dono | Administrador |
 |---|---|---|
 | Pedidos (`orders`), Jogadores (`customers`), Doações (`topups`) | ✔ | se marcado |
-| Estornar (`orders.refund`), Ver CPF (`orders.cpf`), Ajustar saldo (`customers.balance`), Bloquear (`customers.block`) | ✔ | se marcado **e** com a área principal |
+| Estornar (`orders.refund`), Entregas na cidade (`orders.deliveries`), Ver CPF (`orders.cpf`), Ajustar saldo (`customers.balance`), Bloquear (`customers.block`) | ✔ | se marcado **e** com a área principal |
 | Produtos, Categorias, Planos VIP, Banners, Logs | ✔ | se marcado |
 | Cupons, Doações e bônus, Webhooks, Configurações | ✔ | se marcado |
 | Equipe (usuários e permissões) | ✔ | ✘ nunca |
 | Marcar pedido como pago | ✘ (apenas a integração de pagamento) | ✘ |
 
-Administradores antigos (sem áreas salvas) mantêm o acesso de antes: pedidos, jogadores, doações, produtos,
+Administradores antigos (sem áreas salvas) mantêm o acesso de antes: pedidos (com entregas), jogadores, doações, produtos,
 categorias, planos, banners e logs.
 
 🔧 Os formulários protegidos recusam quem não tem a área **antes** de validar os campos.

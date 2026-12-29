@@ -23,6 +23,7 @@ class Admin extends Authenticatable
     public const AREAS = [
         'orders' => ['label' => 'Pedidos', 'hint' => 'Ver pedidos, cancelar os pendentes e reenviar avisos ao Discord.', 'group' => 'Atendimento'],
         'orders.refund' => ['label' => 'Estornar pedidos', 'hint' => 'Devolve os TPP ao jogador e cancela o pedido.', 'group' => 'Atendimento', 'parent' => 'orders'],
+        'orders.deliveries' => ['label' => 'Entregas na cidade', 'hint' => 'Entregar de novo um item com problema ou cancelar uma entrega pendente.', 'group' => 'Atendimento', 'parent' => 'orders'],
         'orders.cpf' => ['label' => 'Ver CPF completo', 'hint' => 'Cada vez que alguém vê, fica registrado nos Logs.', 'group' => 'Atendimento', 'parent' => 'orders'],
         'customers' => ['label' => 'Jogadores', 'hint' => 'Ver contas, saldo e extrato.', 'group' => 'Atendimento'],
         'customers.balance' => ['label' => 'Ajustar saldo', 'hint' => 'Adicionar ou remover TPP de um jogador.', 'group' => 'Atendimento', 'parent' => 'customers'],
@@ -40,7 +41,7 @@ class Admin extends Authenticatable
     ];
 
     /** Acesso dos administradores criados antes da aba Equipe (permissions = null). */
-    public const DEFAULT_PERMISSIONS = ['orders', 'customers', 'topups', 'products', 'categories', 'plans', 'banners', 'logs'];
+    public const DEFAULT_PERMISSIONS = ['orders', 'orders.deliveries', 'customers', 'topups', 'products', 'categories', 'plans', 'banners', 'logs'];
 
     protected $fillable = ['name', 'email', 'password', 'role', 'permissions', 'is_active'];
 

@@ -68,32 +68,21 @@ Route::middleware(['auth:admin', 'admin.active'])->group(function () {
             ->parameters(['banners' => 'banner'])->except('show')->names('banners');
     });
 
-<<<<<<< HEAD
     Route::middleware('can:area.settings')->group(function () {
         Route::get('/configuracoes', [SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/configuracoes', [SettingsController::class, 'update'])->name('settings.update');
     });
-=======
-    // Pedidos dos jogadores (pagos com créditos)
-    Route::get('/pedidos', [OrderController::class, 'index'])->name('orders.index');
-    Route::get('/pedidos/{order}', [OrderController::class, 'show'])->name('orders.show');
-    Route::post('/pedidos/{order}/cancelar', [OrderController::class, 'cancel'])->name('orders.cancel');
-    Route::post('/pedidos/{order}/estornar', [OrderController::class, 'refund'])->middleware('throttle:10,1')->name('orders.refund');
-    Route::post('/pedidos/{order}/entregas/{delivery}/reenviar', [OrderController::class, 'retryDelivery'])->middleware('throttle:20,1')->name('orders.deliveries.retry');
-    Route::post('/pedidos/{order}/entregas/{delivery}/cancelar', [OrderController::class, 'cancelDelivery'])->middleware('throttle:20,1')->name('orders.deliveries.cancel');
-    Route::post('/pedidos/{order}/revelar-cpf', [OrderController::class, 'revealCpf'])->middleware('throttle:10,1')->name('orders.reveal-cpf');
-    Route::post('/pedidos/{order}/reenviar-discord/{event}', [OrderController::class, 'resendDiscord'])
-        ->whereIn('event', \App\Models\DiscordWebhook::ORDER_EVENTS)->middleware('throttle:5,1')->name('orders.resend-discord');
->>>>>>> 28f90b47d43baf4ec2eaed9d3e99c87abd3efa9c
 
     Route::get('/logs', LogController::class)->middleware('can:area.logs')->name('logs.index');
 
-    // Pedidos dos jogadores (pagos com Tropical Points). Estornar e ver CPF têm permissão própria.
+    // Pedidos dos jogadores (pagos com Tropical Points). Estornar, entregas e ver CPF têm permissão própria.
     Route::middleware('can:area.orders')->group(function () {
         Route::get('/pedidos', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/pedidos/{order}', [OrderController::class, 'show'])->name('orders.show');
         Route::post('/pedidos/{order}/cancelar', [OrderController::class, 'cancel'])->name('orders.cancel');
         Route::post('/pedidos/{order}/estornar', [OrderController::class, 'refund'])->middleware(['can:area.orders.refund', 'throttle:10,1'])->name('orders.refund');
+        Route::post('/pedidos/{order}/entregas/{delivery}/reenviar', [OrderController::class, 'retryDelivery'])->middleware(['can:area.orders.deliveries', 'throttle:20,1'])->name('orders.deliveries.retry');
+        Route::post('/pedidos/{order}/entregas/{delivery}/cancelar', [OrderController::class, 'cancelDelivery'])->middleware(['can:area.orders.deliveries', 'throttle:20,1'])->name('orders.deliveries.cancel');
         Route::post('/pedidos/{order}/revelar-cpf', [OrderController::class, 'revealCpf'])->middleware(['can:area.orders.cpf', 'throttle:10,1'])->name('orders.reveal-cpf');
         Route::post('/pedidos/{order}/reenviar-discord/{event}', [OrderController::class, 'resendDiscord'])
             ->whereIn('event', \App\Models\DiscordWebhook::ORDER_EVENTS)->middleware('throttle:5,1')->name('orders.resend-discord');

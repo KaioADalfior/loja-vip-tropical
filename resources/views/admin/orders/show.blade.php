@@ -105,7 +105,9 @@
                                     <strong>{{ $delivery->product_name }}</strong>
                                     <span class="admin-badge delivery-{{ $delivery->status }}">{{ $delivery->statusLabel() }}</span>
                                 </span>
-                                @if (in_array($delivery->status, [\App\Models\Delivery::FAILED, \App\Models\Delivery::CANCELED], true))
+                                @if (! auth('admin')->user()->can('area.orders.deliveries'))
+                                    {{-- Sem a permissão "Entregas na cidade": só acompanha. --}}
+                                @elseif (in_array($delivery->status, [\App\Models\Delivery::FAILED, \App\Models\Delivery::CANCELED], true))
                                     <form method="POST" action="{{ route('admin.orders.deliveries.retry', [$order, $delivery]) }}" data-confirm="Enviar de novo a entrega de {{ $delivery->product_name }} para o servidor?">
                                         @csrf
                                         <button type="submit" class="admin-link-btn"><x-icon name="refresh-cw" /> Entregar de novo</button>

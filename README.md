@@ -71,10 +71,10 @@ php artisan admin:create
 Os demais usuários são criados pelo próprio painel, na aba **Equipe** (só o Dono vê):
 
 - **Dono:** acesso total, inclusive a **Equipe** (criar usuários, trocar senhas, desativar e escolher o que cada um vê).
-- **Administrador:** acessa só as áreas que o Dono marcar, uma a uma: Pedidos (com Estornar e Ver CPF à parte),
+- **Administrador:** acessa só as áreas que o Dono marcar, uma a uma: Pedidos (com Estornar, Entregas na cidade e Ver CPF à parte),
   Jogadores (com Ajustar saldo e Bloquear à parte), Doações, Produtos, Categorias, Planos VIP, Banners, Cupons,
   Doações e bônus, Webhooks, Configurações e Logs. O menu e o início do painel mostram só o que foi liberado.
-- Administradores criados antes da Equipe (pelo terminal) ficam com o acesso de antes: pedidos, jogadores, doações,
+- Administradores criados antes da Equipe (pelo terminal) ficam com o acesso de antes: pedidos (com entregas), jogadores, doações,
   produtos, categorias, planos, banners e logs. O Dono pode mudar isso editando o usuário.
 - Cada usuário troca a própria senha no ícone de chave, no topo do painel (**Minha senha**).
 - Não há exclusão: **desativar** tira o acesso na hora e mantém o histórico nos Logs. Trocar a senha de alguém

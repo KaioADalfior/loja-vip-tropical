@@ -81,22 +81,17 @@ class AppServiceProvider extends ServiceProvider
             Limit::perDay(20)->by('checkout-day:'.$request->ip()),
         ]);
 
-<<<<<<< HEAD
-        // Permissão por área do painel ("area.orders", "area.orders.refund"...): o Dono acessa tudo,
-        // os demais só o que o Dono marcou na aba Equipe.
-        foreach (array_keys(Admin::AREAS) as $area) {
-            Gate::define("area.{$area}", fn (Admin $admin) => $admin->canAccess($area));
-        }
-=======
         // Pedido pago → entregas no servidor FiveM (produtos com código de entrega). Veja docs/ENTREGA-FIVEM.md.
         Event::listen(\App\Events\OrderPaid::class, fn (\App\Events\OrderPaid $event) => $this->app->make(\App\Services\Delivery\DeliveryScheduler::class)->schedule($event->order));
 
         // Servidor FiveM buscando entregas: 120 consultas por minuto por IP.
         RateLimiter::for('fivem', fn (Request $request) => Limit::perMinute(120)->by('fivem:'.$request->ip()));
 
-        // Apenas o Dono altera as configurações gerais da loja.
-        Gate::define('manage-settings', fn (Admin $admin) => $admin->isOwner());
->>>>>>> 28f90b47d43baf4ec2eaed9d3e99c87abd3efa9c
+        // Permissão por área do painel ("area.orders", "area.orders.refund"...): o Dono acessa tudo,
+        // os demais só o que o Dono marcou na aba Equipe.
+        foreach (array_keys(Admin::AREAS) as $area) {
+            Gate::define("area.{$area}", fn (Admin $admin) => $admin->canAccess($area));
+        }
 
         // A Equipe (criar usuários e dar acessos) é só do Dono e não pode ser delegada.
         Gate::define('manage-team', fn (Admin $admin) => $admin->isOwner());

@@ -257,6 +257,26 @@ class FivemDeliveryTest extends TestCase
         $this->post("/painel/pedidos/{$other->id}/entregas/{$delivery->id}/cancelar")->assertNotFound();
     }
 
+    public function test_entregas_no_painel_respeitam_a_permissao_da_equipe(): void
+    {
+        Product::where('slug', 'vortex-gt-r')->update(['delivery_code' => 'veiculo:adder']);
+        $order = $this->buy();
+        $delivery = Delivery::sole();
+
+        // Só "Pedidos": acompanha a entrega, mas não reenvia nem cancela.
+        $viewer = Admin::create(['name' => 'Suporte', 'email' => 'suporte@teste.com', 'password' => 'SenhaForte123', 'role' => 'admin', 'is_active' => true, 'permissions' => ['orders']]);
+        $this->actingAs($viewer, 'admin');
+        $this->get("/painel/pedidos/{$order->id}")->assertOk()->assertSee('Aguardando entrega')->assertDontSee('Cancelar entrega');
+        $this->post("/painel/pedidos/{$order->id}/entregas/{$delivery->id}/cancelar")->assertForbidden();
+        $this->assertSame(Delivery::PENDING, $delivery->fresh()->status);
+
+        // Com "Entregas na cidade": pode cancelar.
+        $viewer->update(['permissions' => ['orders', 'orders.deliveries']]);
+        $this->get("/painel/pedidos/{$order->id}")->assertSee('Cancelar entrega');
+        $this->post("/painel/pedidos/{$order->id}/entregas/{$delivery->id}/cancelar")->assertSessionHas('success');
+        $this->assertSame(Delivery::CANCELED, $delivery->fresh()->status);
+    }
+
     public function test_reenviar_nao_funciona_em_pedido_estornado(): void
     {
         Product::where('slug', 'vortex-gt-r')->update(['delivery_code' => 'veiculo:adder']);

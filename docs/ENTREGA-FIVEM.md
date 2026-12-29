@@ -55,6 +55,9 @@ na finalização. O servidor confere se o passaporte pertence à mesma conta do 
 | Erro definitivo (passaporte errado, Discord diferente, já tem o veículo...) | "Problema na entrega" com o motivo. Corrija e use **Entregar de novo**, ou estorne |
 | Estorno em TPP | Entregas que ainda não aconteceram são canceladas. Se algo já foi entregue, o painel avisa para retirar manualmente |
 
+No painel, **Entregar de novo** e **Cancelar entrega** só aparecem para o Dono e para quem tem a permissão
+**Entregas na cidade** (aba Equipe). Quem tem só "Pedidos" acompanha a entrega, mas não mexe.
+
 O servidor guarda cada entrega feita (KVP do recurso): se a loja cair no meio, ele só confirma de novo,
 nunca entrega em dobro.
 
