@@ -73,6 +73,12 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    /** Entregas no servidor FiveM (uma por item com código de entrega). */
+    public function deliveries(): HasMany
+    {
+        return $this->hasMany(Delivery::class);
+    }
+
     /** Envios ao Discord (realizado, cancelado, pago). */
     public function notifications(): HasMany
     {

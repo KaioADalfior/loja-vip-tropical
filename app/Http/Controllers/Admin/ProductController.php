@@ -132,6 +132,7 @@ class ProductController extends Controller
         $data['benefits'] = $data['benefits'] ?? [];
         $data['details'] = $data['details'] ?? [];
         $data['sort_order'] = $data['sort_order'] ?? 0;
+        $data['delivery_code'] = \App\Support\DeliveryCode::normalize($data['delivery_code'] ?? null);
 
         return $data;
     }

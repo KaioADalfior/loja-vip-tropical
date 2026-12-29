@@ -98,6 +98,23 @@
             </section>
 
             <section class="admin-card">
+                <h2 class="admin-card__title">Entrega no servidor</h2>
+                <x-admin.field name="delivery_code" label="Código de entrega" hint="Entregue automaticamente na cidade quando o pedido é pago. Vazio = entrega manual pela equipe. Separe várias entregas com ponto e vírgula.">
+                    <textarea id="delivery_code" name="delivery_code" rows="3" maxlength="{{ \App\Support\DeliveryCode::MAX_LENGTH }}" spellcheck="false" autocomplete="off" placeholder="vip:Ouro:30;diamantes:500">{{ old('delivery_code', $product->delivery_code) }}</textarea>
+                </x-admin.field>
+                <ul class="admin-card__text admin-delivery-help">
+                    <li><code>veiculo:adder</code> veículo na garagem</li>
+                    <li><code>vip:Ouro:30</code> grupo por 30 dias (soma se já tiver)</li>
+                    <li><code>diamantes:500</code> diamantes na conta</li>
+                    <li><code>dinheiro:100000</code> dinheiro no banco</li>
+                    <li><code>item:dollar:5000</code> item no inventário (jogador na cidade)</li>
+                </ul>
+                @if ($product->delivery_code)
+                    <p class="admin-card__text">Entrega atual: <strong>{{ \App\Support\DeliveryCode::describe($product->delivery_code) }}</strong></p>
+                @endif
+            </section>
+
+            <section class="admin-card">
                 <h2 class="admin-card__title">Imagem</h2>
                 <x-admin.field name="image" label="Imagem do produto" hint="JPG, PNG ou WEBP, até 4 MB. Sem imagem, a loja usa uma arte ilustrativa.">
                     <x-admin.image-input name="image" :current="$product->image ? asset($product->image) : null" removable />

@@ -48,6 +48,30 @@
                 <div class="mt-2 flex items-baseline justify-between border-t border-sand-200 pt-4">
                     <span class="font-semibold">Total</span><span class="text-2xl font-extrabold tracking-tight">{{ $order->formattedTotal() }}</span>
                 </div>
+
+                @if ($order->deliveries->isNotEmpty())
+                    <div class="mt-6 border-t border-sand-200 pt-4">
+                        <h3 class="flex items-center gap-2 font-semibold text-ink-900"><x-icon name="truck" class="size-[18px]" /> Entrega na cidade</h3>
+                        <ul class="mt-2 space-y-1.5 text-sm">
+                            @foreach ($order->deliveries as $delivery)
+                                <li class="flex justify-between gap-3">
+                                    <span class="text-ink-600">{{ $delivery->product_name }}</span>
+                                    <span @class([
+                                        'font-semibold',
+                                        'text-palm-700' => $delivery->status === \App\Models\Delivery::DELIVERED,
+                                        'text-ink-500' => $delivery->status !== \App\Models\Delivery::DELIVERED,
+                                    ])>{{ match ($delivery->status) {
+                                        \App\Models\Delivery::DELIVERED => 'Entregue',
+                                        \App\Models\Delivery::CANCELED => 'Cancelada',
+                                        \App\Models\Delivery::FAILED => 'Em análise pela equipe',
+                                        default => 'A caminho',
+                                    } }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <p class="mt-2 text-xs text-ink-500">Itens de inventário chegam quando você estiver na cidade com o passaporte {{ $order->character_id }}.</p>
+                    </div>
+                @endif
             </section>
 
             <aside class="space-y-4 rounded-3xl border border-sand-200 bg-white p-6" aria-labelledby="dados-title">
